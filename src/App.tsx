@@ -1,0 +1,487 @@
+import {useCallback,useEffect,useMemo,useState} from 'react';
+import {Link,Navigate,Route,Routes,useLocation,useNavigate,useParams,useSearchParams} from 'react-router-dom';
+import {ArrowRight,CaretDown,Check,Handbag,List,MagnifyingGlass,MagnifyingGlassPlus,Minus,Plus,X} from '@phosphor-icons/react';
+import type {BagLine,Product} from './types/catalog';
+import {CategoryLanding} from './CategoryLanding';
+import {getProducts} from './services/catalog';
+import {loadBag,saveBag} from './features/cart/storage';
+import {useScrollReveal} from './hooks/useScrollReveal';
+import {formatPrice} from './utils/money';
+import {ProductCard} from './components/ProductCard';
+import {Home} from './components/Home';
+import {CATEGORIES,MENU,SERVICE_MENU} from './catalogue';
+import {isBrand} from './brands';
+import {Checkout} from './components/Checkout';
+import {GuestOrder} from './components/GuestOrder';
+import {PolicyPage} from './components/PolicyPage';
+import {PrintCube} from './components/PrintCube';
+import {Lightbox} from './components/Lightbox';
+import {ProductVideo} from './components/ProductVideo';
+import {ServicePage} from './components/ServicePage';
+
+const STORE='3D Evolution';
+
+function ScrollReset(){
+ const {pathname}=useLocation();
+ useEffect(()=>{window.scrollTo(0,0)},[pathname]);
+ return null;
+}
+
+function Header({count}:{count:number}){
+ const [menu,setMenu]=useState(false);
+ // Which range is expanded in the drawer. Desktop opens on hover and ignores this.
+ const [openRange,setOpenRange]=useState('');
+ const [query,setQuery]=useState('');
+ const navigate=useNavigate();
+ const {pathname,search:queryString}=useLocation();
+ // Which entry the visitor is inside, so the bar can mark it rather than looking
+ // identical on every screen.
+ const activeCategory=new URLSearchParams(queryString).get('category')||'';
+ const activeUtility=SERVICE_MENU.find(item=>item.children.some(c=>c.to===pathname))?.name||'';
+ function closeMenu(){setMenu(false);setOpenRange('')}
+ // A clicked link keeps focus, and the panel opens on focus for keyboard users, so
+ // without this the menu you just left stays open beside the one you move to.
+ function leave(event:React.MouseEvent<HTMLAnchorElement>){closeMenu();event.currentTarget.blur()}
+ function search(event:React.FormEvent){
+  event.preventDefault();
+  navigate(query.trim()?`/shop?q=${encodeURIComponent(query.trim())}`:'/shop');
+  closeMenu();
+ }
+ return <header className="site-header">
+  <div className="header-inner">
+   <button className="menu-toggle" aria-label="Menu" aria-expanded={menu}
+           onClick={()=>{setMenu(value=>!value);setOpenRange('')}}>
+    {menu?<X size={21}/>:<List size={21}/>}
+   </button>
+   <Link className="wordmark" to="/" aria-label="3D Evolution, home"><img src="/3d-evolution-logo.jpg" alt="3D Evolution" width="362" height="126"/></Link>
+   <nav className={`primary-nav${menu?' open':''}`} aria-label="Product ranges">
+    {MENU.map(range=>{
+     const open=openRange===range.name;
+     const current=activeCategory===range.name;
+     return <div key={range.name} className={`nav-range${open?' open':''}${current?' current':''}`}>
+      <Link to={`/shop?category=${encodeURIComponent(range.name)}`} onClick={leave}
+            aria-current={current?'page':undefined}>{range.name}</Link>
+      {range.children.length>0&&<>
+       {/* Drawer-only control: the range name stays a link, this opens its brands.
+           Desktop hides it and keeps the hover dropdown. */}
+       <button className="nav-range-toggle" type="button" aria-expanded={open}
+               aria-label={`${open?'Hide':'Show'} ${range.name} brands`}
+               onClick={()=>setOpenRange(current=>current===range.name?'':range.name)}>
+        <CaretDown size={14} weight="bold"/>
+       </button>
+       <div className="nav-submenu">
+        {range.children.map(child=>
+         <Link key={child} onClick={leave}
+               to={`/shop?category=${encodeURIComponent(range.name)}&brand=${encodeURIComponent(child)}`}>{child}</Link>)}
+       </div>
+      </>}
+     </div>;
+    })}
+    <div className={`nav-range${pathname==='/shop'&&!activeCategory?' current':''}`}><Link to="/shop" onClick={leave}>All products</Link></div>
+    {/* Not product ranges, so they sit apart on the right and stay out of CATEGORIES. */}
+    {SERVICE_MENU.map(item=>{
+     const open=openRange===item.name;
+     const current=activeUtility===item.name;
+     return <div key={item.name} className={`nav-range nav-utility${open?' open':''}${current?' current':''}`}>
+      <Link to={item.to} onClick={leave} aria-current={current?'page':undefined}>{item.name}</Link>
+      <button className="nav-range-toggle" type="button" aria-expanded={open}
+              aria-label={`${open?'Hide':'Show'} ${item.name} links`}
+              onClick={()=>setOpenRange(current=>current===item.name?'':item.name)}>
+       <CaretDown size={14} weight="bold"/>
+      </button>
+      <div className="nav-submenu">
+       {item.children.map(child=><Link key={child.to} to={child.to} onClick={leave}>{child.label}</Link>)}
+      </div>
+     </div>;
+    })}
+   </nav>
+   <form className="header-search" onSubmit={search} role="search">
+    <MagnifyingGlass size={17}/>
+    <input value={query} onChange={event=>setQuery(event.target.value)} placeholder="Search printers, filament, resin…" aria-label="Search products"/>
+   </form>
+   {/* Keyed on the count so React remounts them and the CSS animation replays on
+       every change, not only when the badge first appears. */}
+   <Link className="bag-link" to="/bag" aria-label={`Bag, ${count} ${count===1?'item':'items'}`}>
+    <span className="bag-glyph" key={`glyph-${count}`}><Handbag size={21}/></span>
+    {count>0&&<em key={count}>{count}</em>}
+   </Link>
+  </div>
+ </header>;
+}
+
+function Footer(){
+ return <footer className="site-footer">
+  <div className="footer-inner">
+   <div>
+    <Link className="wordmark" to="/" aria-label="3D Evolution, home"><img src="/3d-evolution-logo.jpg" alt="3D Evolution" width="362" height="126"/></Link>
+    <p>Printers, filament, resin and the tools around them.<br/>A unit of Wyngroups.</p>
+   </div>
+   <div>
+    <h3>Shop</h3>
+    {CATEGORIES.slice(0,5).map(name=><Link key={name} to={`/shop?category=${encodeURIComponent(name)}`}>{name}</Link>)}
+   </div>
+   <div>
+    <h3>Your order</h3>
+    <Link to="/bag">Shopping bag</Link>
+    <Link to="/track-order">Track order</Link>
+    <Link to="/checkout">Guest checkout</Link>
+    <Link to="/about">About us</Link>
+   </div>
+   <div className="footer-note">
+    <h3>Contact</h3>
+    <a href="mailto:3devolution.in@gmail.com">3devolution.in@gmail.com</a>
+    <address>11L Saint Thomas Road, Palayamkottai,<br/>Tirunelveli, Tamil Nadu 627002, India</address>
+    <p>UPI, card and net banking via Razorpay.<br/>Cash on delivery available.</p>
+   </div>
+  </div>
+  <div className="footer-base">
+   <small>© {new Date().getFullYear()}, {STORE}</small>
+   <small><Link to="/policies/privacy-policy">Privacy policy</Link> · <Link to="/policies/terms">Terms</Link> · <Link to="/policies/returns">Returns</Link></small>
+   <small>Designed and developed by <a href="https://wynstack.com" target="_blank" rel="noreferrer">Wynstack</a></small>
+  </div>
+ </footer>;
+}
+
+/** Catalogue browsing: search, category, brand and price, all reflected in the URL. */
+function Shop({products}:{products:Product[]}){
+ const [params,setParams]=useSearchParams();
+ const category=params.get('category')||'';
+ const brand=params.get('brand')||'';
+ const query=(params.get('q')||'').toLowerCase();
+ const sort=params.get('sort')||'featured';
+ const maxPrice=Number(params.get('max')||0);
+
+ const brands=useMemo(()=>[...new Set(products.map(p=>p.brand).filter(Boolean))].sort(),[products]);
+ const visible=useMemo(()=>{
+  let list=products.filter(product=>
+   (!category||product.category===category)&&
+   // "TinkerX" has to bring back every TinkerX material, while "TinkerX PLA"
+   // from the nav still narrows to just that one.
+   (!brand||isBrand(brand,product.brand))&&
+   (!maxPrice||product.price<=maxPrice)&&
+   (!query||`${product.name} ${product.brand} ${product.category} ${product.tags.join(' ')}`.toLowerCase().includes(query)));
+  if(sort==='low')list=[...list].sort((a,b)=>a.price-b.price);
+  if(sort==='high')list=[...list].sort((a,b)=>b.price-a.price);
+  if(sort==='name')list=[...list].sort((a,b)=>a.name.localeCompare(b.name));
+  // A sold-out product is still worth showing, but not first.
+  return [...list].sort((a,b)=>Number(b.in_stock)-Number(a.in_stock));
+ },[products,category,brand,query,sort,maxPrice]);
+
+ function set(key:string,value:string){
+  const next=new URLSearchParams(params);
+  if(value)next.set(key,value); else next.delete(key);
+  setParams(next,{replace:true});
+ }
+
+ return <main className="page-wrap shop-page">
+  <p className="breadcrumb"><Link to="/">Home</Link> / {category||brand||(query?`“${params.get('q')}”`:'All products')}</p>
+  <div className="shop-head">
+   <h1>{category||brand||(query?`Results for “${params.get('q')}”`:'All products')}</h1>
+   <span className="shop-count">{visible.length} {visible.length===1?'product':'products'}</span>
+  </div>
+
+  <div className="shop-filters">
+   <select aria-label="Category" value={category} onChange={event=>set('category',event.target.value)}>
+    <option value="">All categories</option>
+    {CATEGORIES.map(name=><option key={name} value={name}>{name}</option>)}
+   </select>
+   <select aria-label="Brand" value={brand} onChange={event=>set('brand',event.target.value)}>
+    <option value="">All brands</option>
+    {brands.map(name=><option key={name} value={name}>{name}</option>)}
+   </select>
+   <select aria-label="Maximum price" value={String(maxPrice||'')} onChange={event=>set('max',event.target.value)}>
+    <option value="">Any price</option>
+    <option value="2000">Under ₹2,000</option>
+    <option value="10000">Under ₹10,000</option>
+    <option value="50000">Under ₹50,000</option>
+    <option value="100000">Under ₹1,00,000</option>
+   </select>
+   <select aria-label="Sort by" value={sort} onChange={event=>set('sort',event.target.value)}>
+    <option value="featured">Featured</option>
+    <option value="low">Price, low to high</option>
+    <option value="high">Price, high to low</option>
+    <option value="name">Name A–Z</option>
+   </select>
+   {/* maxPrice is a Number, so a bare && would render a literal 0 when unset */}
+   {Boolean(category||brand||query||maxPrice)&&<button className="text-link" onClick={()=>setParams({},{replace:true})}>Clear all</button>}
+  </div>
+
+  {visible.length
+   ? <div className="product-grid">{visible.map(product=><ProductCard key={product.id} product={product}/>)}</div>
+   : <div className="empty-state"><h2>Nothing matches those filters.</h2><p>Try a wider price range or another category.</p>
+      <button className="button" onClick={()=>setParams({},{replace:true})}>Clear filters</button></div>}
+ </main>;
+}
+
+/** Keyed by the URL so a new product starts with its own selection. */
+function DetailRoute(props:{products:Product[];onAdd:(line:BagLine)=>void}){
+ const {id}=useParams();
+ return <Detail key={id} id={id} {...props}/>;
+}
+
+function Detail({id,products,onAdd}:{id?:string;products:Product[];onAdd:(line:BagLine)=>void}){
+ const product=products.find(item=>item.id===id);
+ const [chosen,setChosen]=useState('');
+ const [shot,setShot]=useState('');
+ const [zoom,setZoom]=useState(false);
+ // Holds the button in its confirmed state long enough to read, then releases it.
+ const [added,setAdded]=useState(false);
+ useEffect(()=>{
+  if(!added)return;
+  const timer=window.setTimeout(()=>setAdded(false),1800);
+  return ()=>window.clearTimeout(timer);
+ },[added]);
+ if(!product)return <main className="page-wrap"><div className="empty-state"><h1>We could not find that product.</h1>
+  <Link className="button" to="/shop">Back to all products</Link></div></main>;
+
+ const options=product.options;
+ const single=options.length===1;
+ const selected=single?options[0]:options.find(option=>option.id===chosen);
+ const gallery=[product.image,...product.gallery].filter(Boolean);
+ // The chosen shot and the lightbox share one index, so paging in one moves the other.
+ const current=Math.max(0,gallery.indexOf(shot));
+ const price=selected?selected.price:product.price;
+
+ return <main className="page-wrap detail-page">
+  <p className="breadcrumb">
+   <Link to="/">Home</Link> / <Link to={`/shop?category=${encodeURIComponent(product.category)}`}>{product.category}</Link> / {product.name}
+  </p>
+  <div className="detail-layout">
+   <div className="detail-gallery">
+    <button className="detail-photo-button" onClick={()=>setZoom(true)} aria-label={`Zoom into ${product.name}`}>
+     <img className="detail-photo" src={gallery[current]} alt={product.name}/>
+     <span className="detail-zoom-badge"><MagnifyingGlassPlus size={16}/></span>
+    </button>
+    {gallery.length>1&&<div className="detail-thumbs">
+     {gallery.slice(0,6).map(src=>
+      <button key={src} className={gallery[current]===src?'active':''} onClick={()=>setShot(src)} aria-label="Show photo">
+       <img src={src} alt="" loading="lazy"/>
+      </button>)}
+    </div>}
+   </div>
+   {zoom&&<Lightbox
+    images={gallery}
+    index={current}
+    alt={product.name}
+    onIndex={next=>setShot(gallery[next])}
+    onClose={()=>setZoom(false)}/>}
+
+   <div className="detail-info">
+    {product.brand&&<p className="eyebrow">{product.brand}</p>}
+    <h1>{product.name}</h1>
+    <p className="detail-price">
+     <strong>{formatPrice(price)}</strong>
+     {product.compare_at&&product.compare_at>price&&<s>{formatPrice(product.compare_at)}</s>}
+    </p>
+    <p className={`detail-stock${product.in_stock?'':' out'}`}>{product.in_stock?'In stock':'Sold out'}</p>
+
+    {!single&&<div className="detail-options">
+     <span className="detail-options-label">Choose an option</span>
+     <div className="option-list">
+      {options.map(option=>
+       <button key={option.id} disabled={!option.in_stock}
+               className={`option${chosen===option.id?' active':''}${option.in_stock?'':' out'}`}
+               onClick={()=>setChosen(option.id)}>
+        {option.label}{!option.in_stock&&<em>Sold out</em>}
+       </button>)}
+     </div>
+    </div>}
+
+    <button className={`button detail-add${added?' is-added':''}`} disabled={!product.in_stock||!selected||!selected.in_stock}
+            onClick={()=>{if(!selected)return;onAdd({productId:product.id,option:selected.id,quantity:1});setAdded(true)}}>
+     <span className="detail-add-label">
+      {product.in_stock?(selected?'Add to bag':'Choose an option'):'Sold out'}
+     </span>
+     {/* The live region is the toast, so this confirmation is decorative only. */}
+     <span className="detail-add-done" aria-hidden="true"><Check size={19} weight="bold"/> Added</span>
+    </button>
+
+    <ProductVideo url={product.video_url} title={product.name}/>
+    {product.description&&<div className="detail-description"><h2>About this product</h2><p>{product.description}</p></div>}
+    <dl className="detail-facts">
+     <div><dt>Category</dt><dd>{product.category}</dd></div>
+     {product.brand&&<div><dt>Brand</dt><dd>{product.brand}</dd></div>}
+     {selected&&<div><dt>SKU</dt><dd>{selected.sku}</dd></div>}
+    </dl>
+   </div>
+  </div>
+ </main>;
+}
+
+function Bag({products,bag,onChange}:{products:Product[];bag:BagLine[];onChange:(bag:BagLine[])=>void}){
+ const lines=bag.map(line=>({line,product:products.find(item=>item.id===line.productId)}))
+                .filter((entry):entry is {line:BagLine;product:Product}=>Boolean(entry.product));
+ const total=lines.reduce((sum,{line,product})=>{
+  const option=product.options.find(item=>item.id===line.option);
+  return sum+(option?option.price:product.price)*line.quantity;
+ },0);
+
+ function setQuantity(target:BagLine,quantity:number){
+  onChange(quantity<1
+   ? bag.filter(line=>!(line.productId===target.productId&&line.option===target.option))
+   : bag.map(line=>line.productId===target.productId&&line.option===target.option?{...line,quantity}:line));
+ }
+
+ if(!lines.length)return <main className="page-wrap"><div className="empty-state">
+  <PrintCube/><h1>Your bag is empty.</h1>
+  <p>Printers, filament and resin are a click away.</p>
+  <Link className="button" to="/shop">Browse the shop <ArrowRight size={17}/></Link>
+ </div></main>;
+
+ const count=lines.reduce((sum,{line})=>sum+line.quantity,0);
+
+ return <main className="page-wrap bag-page">
+  <header className="bag-head">
+   <h1>Your bag</h1>
+   <p>{count} {count===1?'item':'items'}</p>
+  </header>
+  <div className="bag-grid">
+   <section className="bag-lines" aria-label="Items in your bag">
+    {lines.map(({line,product},position)=>{
+     const option=product.options.find(item=>item.id===line.option);
+     const unit=option?option.price:product.price;
+     return <article
+      key={`${line.productId}-${line.option}`}
+      className="bag-line reveal"
+      style={{'--stagger':`${Math.min(position,6)*55}ms`} as React.CSSProperties}>
+      <Link className="bag-line-photo" to={`/product/${product.id}`}>
+       <img src={product.image} alt="" width="96" height="96" loading="lazy"/>
+      </Link>
+      <div className="bag-line-info">
+       {product.brand&&<span className="bag-line-brand">{product.brand}</span>}
+       <Link to={`/product/${product.id}`}>{product.name}</Link>
+       {option&&option.label!==product.name&&<small>{option.label}</small>}
+       <span className="bag-line-unit">{formatPrice(unit)} each</span>
+      </div>
+      <div className="bag-line-controls">
+       <div className="bag-line-quantity">
+        <button aria-label="Reduce quantity" onClick={()=>setQuantity(line,line.quantity-1)}><Minus size={14}/></button>
+        {/* Keyed like the header badge, so the figure pops on every change. */}
+        <span key={line.quantity}>{line.quantity}</span>
+        <button aria-label="Increase quantity" onClick={()=>setQuantity(line,line.quantity+1)}><Plus size={14}/></button>
+       </div>
+       <strong className="bag-line-total" key={unit*line.quantity}>{formatPrice(unit*line.quantity)}</strong>
+      </div>
+      <button className="bag-line-remove" onClick={()=>setQuantity(line,0)} aria-label={`Remove ${product.name}`}><X size={15}/></button>
+     </article>;
+    })}
+   </section>
+
+   <aside className="bag-summary" aria-label="Order summary">
+    <h2>Order summary</h2>
+    <p className="bag-row"><span>Subtotal</span><span>{formatPrice(total)}</span></p>
+    <p className="bag-row muted"><span>Shipping</span><span>Calculated at checkout</span></p>
+    <p className="bag-total"><span>Total</span><strong>{formatPrice(total)}</strong></p>
+    <Link className="button bag-checkout" to="/checkout">Checkout <ArrowRight size={17}/></Link>
+    <Link className="bag-continue" to="/shop">Continue shopping</Link>
+    <ul className="bag-trust">
+     <li><Check size={14}/> UPI, card and net banking via Razorpay</li>
+     <li><Check size={14}/> Cash on delivery available</li>
+     <li><Check size={14}/> Tracked dispatch from our own warehouse</li>
+    </ul>
+   </aside>
+  </div>
+
+  {/* Mobile only: the summary sits below a long list of items, so the CTA is
+      pinned instead. The one inside the summary is hidden at this width so the
+      page never shows two identical Checkout buttons. */}
+  <div className="bag-sticky">
+   <div className="bag-sticky-total">
+    <span>Total</span>
+    <strong>{formatPrice(total)}</strong>
+   </div>
+   <Link className="button bag-sticky-checkout" to="/checkout">Checkout <ArrowRight size={17}/></Link>
+  </div>
+ </main>;
+}
+
+function About(){
+ return <main className="page-wrap prose-page">
+  <h1>About {STORE}</h1>
+  <p>We supply 3D printers, resin, filament and the tools around them to hobbyists, makers and professionals across India. Everything we list is stocked and shipped by us, so what you order is what leaves our warehouse.</p>
+  <p>3D Evolution is a unit of Wyngroups.</p>
+  <Link className="button" to="/shop">Browse the shop <ArrowRight size={17}/></Link>
+ </main>;
+}
+
+function NotFound(){
+ return <main className="page-wrap"><div className="empty-state">
+  <h1>That page does not exist.</h1>
+  <Link className="button" to="/">Back to the shop</Link>
+ </div></main>;
+}
+
+export default function App(){
+ const [products,setProducts]=useState<Product[]>([]);
+ const [bag,setBag]=useState<BagLine[]>(loadBag);
+ const [loading,setLoading]=useState(true);
+ const [error,setError]=useState('');
+ const [notice,setNotice]=useState('');
+
+ const fetchCatalogue=useCallback((signal?:AbortSignal)=>
+  getProducts(signal)
+   .then(list=>{setProducts(list);setError('')})
+   .catch((e:Error)=>{if(e.name!=='AbortError')setError(e.message)})
+   .finally(()=>setLoading(false)),[]);
+ useEffect(()=>{
+  const controller=new AbortController();
+  void fetchCatalogue(controller.signal);
+  return ()=>controller.abort();
+ },[fetchCatalogue]);
+ function retry(){setLoading(true);setError('');void fetchCatalogue()}
+ useEffect(()=>{saveBag(bag)},[bag]);
+ // Sections fade up as they come into view; re-scan when the route or the catalogue changes.
+ const {pathname}=useLocation();
+ useScrollReveal([pathname,products.length,bag.length]);
+
+ // Drop anything whose product or option has left the catalogue.
+ const validBag=useMemo(()=>bag.filter(line=>{
+  const product=products.find(item=>item.id===line.productId);
+  return !products.length||(product&&product.options.some(option=>option.id===line.option));
+ }),[bag,products]);
+
+ function add(line:BagLine){
+  setBag(current=>{
+   const existing=current.find(item=>item.productId===line.productId&&item.option===line.option);
+   return existing
+    ? current.map(item=>item===existing?{...item,quantity:Math.min(10,item.quantity+line.quantity)}:item)
+    : [...current,line];
+  });
+  setNotice('Added to your bag');
+  window.setTimeout(()=>setNotice(''),2600);
+ }
+
+ return <>
+  <a className="skip-link" href="#content">Skip to content</a>
+  <ScrollReset/>
+  <Header count={validBag.reduce((total,line)=>total+line.quantity,0)}/>
+  <div id="content">
+   {loading&&!products.length
+    ? <div className="loading-state" role="status"><PrintCube label="Warming up the shop…"/></div>
+    : error&&!products.length
+     ? <div className="empty-state" role="alert"><h1>We couldn’t load the shop.</h1><p>{error}</p>
+        <button className="button" onClick={retry}>Try again</button></div>
+     : <Routes>
+        <Route path="/" element={<Home products={products}/>}/>
+        <Route path="/shop" element={<Shop products={products}/>}/>
+        <Route path="/product/:id" element={<DetailRoute products={products} onAdd={add}/>}/>
+        <Route path="/bag" element={<Bag products={products} bag={validBag} onChange={setBag}/>}/>
+        <Route path="/checkout/*" element={<Checkout products={products} bag={validBag} onPlaced={()=>setBag([])}/>}/>
+        <Route path="/track-order" element={<GuestOrder/>}/>
+        <Route path="/policies/:slug" element={<PolicyPage/>}/>
+        <Route path="/about" element={<About/>}/>
+        <Route path="/services/:slug" element={<ServicePage/>}/>
+        <Route path="/support/:slug" element={<ServicePage/>}/>
+        {/* The admin publishes category landing pages at this path and links to them,
+            so the storefront has to answer it. */}
+        <Route path="/category/:slug" element={<CategoryLanding products={products}/>}/>
+        <Route path="/collections" element={<Navigate to="/shop" replace/>}/>
+        <Route path="*" element={<NotFound/>}/>
+       </Routes>}
+  </div>
+  <Footer/>
+  <div className={`toast${notice?' visible':''}`} role="status">
+   {notice&&<><Check size={18}/>{notice}<Link to="/bag">View bag</Link></>}
+  </div>
+ </>;
+}

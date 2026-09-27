@@ -1,0 +1,14 @@
+export type ProductOption = {id:string; label:string; price:number; in_stock:boolean; sku:string};
+export type Product = {
+ id:string; name:string; category:string; brand:string;
+ price:number; compare_at:number|null;
+ image:string; gallery:string[]; video_url?:string;
+ options:ProductOption[]; in_stock:boolean; featured:boolean; tags:string[]; description:string;
+};
+/** A bag line points at a product and the option chosen on it. */
+export type BagLine = {productId:string; option:string; quantity:number};
+/** A homepage hero slide, managed from the admin content manager. */
+export type Banner = {
+ title:string; subtitle:string; eyebrow:string;
+ button_label:string; placement:string; section:string; image:string; link_url:string;
+};
