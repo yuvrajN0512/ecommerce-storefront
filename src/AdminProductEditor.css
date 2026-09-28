@@ -10,3 +10,15 @@
  text-transform:uppercase;color:#8d8d8d;grid-column:1/-1}
 .yeditor-group:first-child{margin-top:0}
 .yeditor-private{font-weight:500;color:#9a9a9a;text-transform:none;letter-spacing:0;font-size:11px}
+
+/* ---------- a variant's swatch colour and its own photographs ----------
+   One product now carries a whole colour family, so the colour and the
+   pictures are set per variant rather than per product. */
+.yeditor-swatch-field{display:flex;align-items:center;gap:8px}
+.yeditor-swatch-field input[type=color]{width:39px!important;min-width:39px;padding:3px;cursor:pointer}
+.yeditor-swatch-field button{font-size:10px;color:#6d6d6d;text-decoration:underline;white-space:nowrap}
+.yeditor-variant-fields label:has(textarea){grid-column:1/-1}
+/* the row in the variant table reads as swatch then name */
+.yeditor-variant-name{display:flex;align-items:center;gap:9px}
+.yeditor-swatch{flex:0 0 auto;width:17px;height:17px;border-radius:50%;
+ box-shadow:inset 0 0 0 1px rgba(0,0,0,.2)}

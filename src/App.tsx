@@ -5,9 +5,12 @@ import type {BagLine,Product} from './types/catalog';
 import {CategoryLanding} from './CategoryLanding';
 import {getProducts} from './services/catalog';
 import {loadBag,saveBag} from './features/cart/storage';
+import {AddToBagProvider} from './features/cart/context';
 import {useScrollReveal} from './hooks/useScrollReveal';
 import {formatPrice} from './utils/money';
 import {ProductCard} from './components/ProductCard';
+import {VariantPicker} from './components/VariantPicker';
+import {readAxes,variantFor,openingAxes,type Axes} from './utils/variants';
 import {Home} from './components/Home';
 import {CATEGORIES,MENU,SERVICE_MENU} from './catalogue';
 import {isBrand} from './brands';
@@ -221,7 +224,8 @@ function DetailRoute(props:{products:Product[];onAdd:(line:BagLine)=>void}){
 
 function Detail({id,products,onAdd}:{id?:string;products:Product[];onAdd:(line:BagLine)=>void}){
  const product=products.find(item=>item.id===id);
- const [chosen,setChosen]=useState('');
+ const [axes,setAxes]=useState<Axes|null>(null);
+ const [quantity,setQuantity]=useState(1);
  const [shot,setShot]=useState('');
  const [zoom,setZoom]=useState(false);
  // Holds the button in its confirmed state long enough to read, then releases it.
@@ -234,12 +238,24 @@ function Detail({id,products,onAdd}:{id?:string;products:Product[];onAdd:(line:B
  if(!product)return <main className="page-wrap"><div className="empty-state"><h1>We could not find that product.</h1>
   <Link className="button" to="/shop">Back to all products</Link></div></main>;
 
- const options=product.options;
- const single=options.length===1;
- const selected=single?options[0]:options.find(option=>option.id===chosen);
- const gallery=[product.image,...product.gallery].filter(Boolean);
+ // The opening selection is derived, not stored, so a product that loads after
+ // first paint still lands on a buyable variant without an effect to sync it.
+ const chosen=axes||openingAxes(product);
+ const {hasChoice}=readAxes(product);
+ const selected=variantFor(product,chosen);
+ // The strip belongs to the colour on show, not to the product: one product
+ // now carries a whole family, and listing every colourway turned the page
+ // into a wall of spools that said nothing about the one being bought.
+ // A product with no colourways keeps its own gallery.
+ const gallery=[...new Set((selected?.gallery?.length
+   ? selected.gallery
+   : [product.image,...product.gallery]).filter(Boolean))];
+ // A thumbnail the customer picked wins, but only while it belongs to the
+ // colour on show — choosing a new colour clears it.
+ const shown=(shot&&gallery.includes(shot))?shot:(gallery[0]||'');
+ const shownAlt=selected?.option_two?`${product.name} in ${selected.option_two}`:product.name;
  // The chosen shot and the lightbox share one index, so paging in one moves the other.
- const current=Math.max(0,gallery.indexOf(shot));
+ const current=Math.max(0,gallery.indexOf(shown));
  const price=selected?selected.price:product.price;
 
  return <main className="page-wrap detail-page">
@@ -249,11 +265,14 @@ function Detail({id,products,onAdd}:{id?:string;products:Product[];onAdd:(line:B
   <div className="detail-layout">
    <div className="detail-gallery">
     <button className="detail-photo-button" onClick={()=>setZoom(true)} aria-label={`Zoom into ${product.name}`}>
-     <img className="detail-photo" src={gallery[current]} alt={product.name}/>
+     {/* the picture changes with the colour, so the alt text has to say which */}
+     <img className="detail-photo" src={gallery[current]} alt={shownAlt}/>
      <span className="detail-zoom-badge"><MagnifyingGlassPlus size={16}/></span>
     </button>
+    {/* Uncapped: every thumbnail is now a colourway, so trimming the strip
+        would hide colours and leave the chosen one with nothing highlighted. */}
     {gallery.length>1&&<div className="detail-thumbs">
-     {gallery.slice(0,6).map(src=>
+     {gallery.map(src=>
       <button key={src} className={gallery[current]===src?'active':''} onClick={()=>setShot(src)} aria-label="Show photo">
        <img src={src} alt="" loading="lazy"/>
       </button>)}
@@ -262,7 +281,7 @@ function Detail({id,products,onAdd}:{id?:string;products:Product[];onAdd:(line:B
    {zoom&&<Lightbox
     images={gallery}
     index={current}
-    alt={product.name}
+    alt={shownAlt}
     onIndex={next=>setShot(gallery[next])}
     onClose={()=>setZoom(false)}/>}
 
@@ -275,26 +294,28 @@ function Detail({id,products,onAdd}:{id?:string;products:Product[];onAdd:(line:B
     </p>
     <p className={`detail-stock${product.in_stock?'':' out'}`}>{product.in_stock?'In stock':'Sold out'}</p>
 
-    {!single&&<div className="detail-options">
-     <span className="detail-options-label">Choose an option</span>
-     <div className="option-list">
-      {options.map(option=>
-       <button key={option.id} disabled={!option.in_stock}
-               className={`option${chosen===option.id?' active':''}${option.in_stock?'':' out'}`}
-               onClick={()=>setChosen(option.id)}>
-        {option.label}{!option.in_stock&&<em>Sold out</em>}
-       </button>)}
-     </div>
-    </div>}
+    {hasChoice&&<VariantPicker product={product} axes={chosen}
+      onChange={next=>{setAxes(next);setShot('')}}/>}
 
-    <button className={`button detail-add${added?' is-added':''}`} disabled={!product.in_stock||!selected||!selected.in_stock}
-            onClick={()=>{if(!selected)return;onAdd({productId:product.id,option:selected.id,quantity:1});setAdded(true)}}>
+    <div className="detail-buy">
+     {/* Ten is the ceiling the order API enforces per product and option. */}
+     <div className="quantity-stepper">
+      <button type="button" aria-label="One fewer" disabled={quantity<=1}
+              onClick={()=>setQuantity(q=>Math.max(1,q-1))}><Minus size={15}/></button>
+      <span aria-live="polite">{quantity}</span>
+      <button type="button" aria-label="One more" disabled={quantity>=10}
+              onClick={()=>setQuantity(q=>Math.min(10,q+1))}><Plus size={15}/></button>
+     </div>
+
+     <button className={`button detail-add${added?' is-added':''}`} disabled={!product.in_stock||!selected||!selected.in_stock}
+            onClick={()=>{if(!selected)return;onAdd({productId:product.id,option:selected.id,quantity});setAdded(true)}}>
      <span className="detail-add-label">
-      {product.in_stock?(selected?'Add to bag':'Choose an option'):'Sold out'}
+      {product.in_stock?(selected?.in_stock?'Add to bag':(selected?'Sold out':'Choose an option')):'Sold out'}
      </span>
      {/* The live region is the toast, so this confirmation is decorative only. */}
      <span className="detail-add-done" aria-hidden="true"><Check size={19} weight="bold"/> Added</span>
-    </button>
+     </button>
+    </div>
 
     <ProductVideo url={product.video_url} title={product.name}/>
     {product.description&&<div className="detail-description"><h2>About this product</h2><p>{product.description}</p></div>}
@@ -440,7 +461,7 @@ export default function App(){
   return !products.length||(product&&product.options.some(option=>option.id===line.option));
  }),[bag,products]);
 
- function add(line:BagLine){
+ const add=useCallback((line:BagLine)=>{
   setBag(current=>{
    const existing=current.find(item=>item.productId===line.productId&&item.option===line.option);
    return existing
@@ -449,9 +470,9 @@ export default function App(){
   });
   setNotice('Added to your bag');
   window.setTimeout(()=>setNotice(''),2600);
- }
+ },[]);
 
- return <>
+ return <AddToBagProvider value={add}>
   <a className="skip-link" href="#content">Skip to content</a>
   <ScrollReset/>
   <Header count={validBag.reduce((total,line)=>total+line.quantity,0)}/>
@@ -483,5 +504,5 @@ export default function App(){
   <div className={`toast${notice?' visible':''}`} role="status">
    {notice&&<><Check size={18}/>{notice}<Link to="/bag">View bag</Link></>}
   </div>
- </>;
+ </AddToBagProvider>;
 }

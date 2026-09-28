@@ -7,9 +7,8 @@ import {HeroBanner} from './HeroBanner';
 import {PromoSlot} from './PromoBanner';
 import {usePromoBanners} from '../hooks/usePromoBanners';
 import {ServiceSection,NumbersBand} from './HomeSections';
-import {formatPrice} from '../utils/money';
 import {CATEGORIES,CATEGORY_IMAGES,CATEGORY_TINTS} from '../catalogue';
-import {BRANDS,brandLogo,isBrand} from '../brands';
+import {BRANDS,brandLogo,brandTint,isBrand} from '../brands';
 
 const PROMISES=[
  {title:'Genuine stock',body:'Every printer, resin and filament comes from the authorised distributor.'},
@@ -42,7 +41,6 @@ export function Home({products}:{products:Product[]}){
    }).filter(entry=>entry.count>0),
    brandCounts:BRANDS.map(name=>({name,count:products.filter(p=>isBrand(name,p.brand)).length}))
     .filter(entry=>entry.count>0),
-   cheapestPrinter:Math.min(...inStock.filter(p=>p.category==='3D Printer').map(p=>p.price),Infinity),
   };
  },[products]);
 
@@ -51,8 +49,6 @@ export function Home({products}:{products:Product[]}){
   <h1 className="sr-only">3D Evolution — 3D printers, resin, filament and maker supplies in India</h1>
   <HeroBanner/>
 
-  {Number.isFinite(shelves.cheapestPrinter)&&
-   <p className="hero-note">{products.filter(p=>p.in_stock).length} products in stock · printers from {formatPrice(shelves.cheapestPrinter)}</p>}
 
   <section className="band reveal">
    <div className="section-head">
@@ -68,7 +64,6 @@ export function Home({products}:{products:Product[]}){
       {entry.image&&<span className="tile-photo"><img src={entry.image} alt="" loading="lazy"/></span>}
       <span className="tile-text">
        <span className="range-name">{entry.name}</span>
-       <span className="range-count">{entry.count} {entry.count===1?'product':'products'}</span>
       </span>
      </Link>)}
    </div>
@@ -88,9 +83,11 @@ export function Home({products}:{products:Product[]}){
    <div className="section-head"><h2>Shop by brand</h2></div>
    <div className="maker-grid">
     {shelves.brandCounts.map(entry=>
-     <Link key={entry.name} className="maker-tile" to={`/shop?brand=${encodeURIComponent(entry.name)}`}>
+     <Link key={entry.name} className="maker-tile" to={`/shop?brand=${encodeURIComponent(entry.name)}`}
+      style={brandTint(entry.name)
+       ? {'--tint':brandTint(entry.name)!.ink,'--tint-wash':brandTint(entry.name)!.wash} as CSSProperties
+       : undefined}>
       <BrandLogo name={entry.name}/>
-      <small>{entry.count} products</small>
      </Link>)}
    </div>
   </section>

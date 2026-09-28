@@ -1,9 +1,13 @@
-export type ProductOption = {id:string; label:string; price:number; in_stock:boolean; sku:string};
+/** One buyable row. `id` is the SKU: it is the only value that identifies a
+ *  single variant once a product carries both a size and a colour. */
+export type ProductOption = {id:string; label:string; price:number; in_stock:boolean; sku:string;
+ option_one:string; option_two:string; color_hex:string; image:string; gallery:string[]};
 export type Product = {
  id:string; name:string; category:string; brand:string;
  price:number; compare_at:number|null;
  image:string; gallery:string[]; video_url?:string;
- options:ProductOption[]; in_stock:boolean; featured:boolean; tags:string[]; description:string;
+ options:ProductOption[]; option_one_name:string; option_two_name:string;
+ in_stock:boolean; featured:boolean; tags:string[]; description:string;
 };
 /** A bag line points at a product and the option chosen on it. */
 export type BagLine = {productId:string; option:string; quantity:number};
