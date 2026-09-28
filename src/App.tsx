@@ -292,6 +292,7 @@ function Detail({id,products,onAdd}:{id?:string;products:Product[];onAdd:(line:B
      <strong>{formatPrice(price)}</strong>
      {product.compare_at&&product.compare_at>price&&<s>{formatPrice(product.compare_at)}</s>}
     </p>
+    {product.is_preorder&&<p className="detail-preorder">Pre-order</p>}
     <p className={`detail-stock${product.in_stock?'':' out'}`}>{product.in_stock?'In stock':'Sold out'}</p>
 
     {hasChoice&&<VariantPicker product={product} axes={chosen}

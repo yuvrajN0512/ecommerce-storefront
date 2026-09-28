@@ -18,8 +18,8 @@ export function ProductCard({product,compact=false}:{product:Product;compact?:bo
  return <article className={`product-card${compact?' compact':''}${product.in_stock?'':' is-out'}`}>
   <Link to={`/product/${product.id}`} className="product-photo" aria-label={`View ${product.name}`}>
    <img src={product.image} alt={product.name} loading="lazy" width="600" height="600"/>
-   {!product.in_stock&&<span className="product-flag out">Sold out</span>}
-   {product.in_stock&&saving>0&&<span className="product-flag save">−{saving}%</span>}
+   {product.is_preorder?<span className="product-flag preorder">Pre-order</span>:!product.in_stock&&<span className="product-flag out">Sold out</span>}
+   {!product.is_preorder&&product.in_stock&&saving>0&&<span className="product-flag save">−{saving}%</span>}
   </Link>
   <div className="product-info">
    {product.brand&&<small className="product-brand">{product.brand}</small>}

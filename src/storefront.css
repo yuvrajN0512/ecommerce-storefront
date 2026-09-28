@@ -1404,3 +1404,6 @@ html,body{background:#fff}
  .detail-buy{gap:10px}
  .detail-buy .detail-add{flex:1 1 160px}
 }
+
+/* Product labels managed by staff. */
+.product-flag.preorder{background:#0b0b0b;color:#fff}.detail-preorder{display:inline-block;background:#0b0b0b;color:#fff;border-radius:4px;padding:5px 10px;font-size:13px;font-weight:600}

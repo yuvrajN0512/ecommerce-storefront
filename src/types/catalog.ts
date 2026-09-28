@@ -7,7 +7,7 @@ export type Product = {
  price:number; compare_at:number|null;
  image:string; gallery:string[]; video_url?:string;
  options:ProductOption[]; option_one_name:string; option_two_name:string;
- in_stock:boolean; featured:boolean; tags:string[]; description:string;
+ in_stock:boolean; is_preorder?:boolean; featured:boolean; tags:string[]; description:string;
 };
 /** A bag line points at a product and the option chosen on it. */
 export type BagLine = {productId:string; option:string; quantity:number};
