@@ -15,7 +15,10 @@ export async function apiPost<T>(path:string,body:unknown,signal?:AbortSignal):P
  const base=(import.meta.env.VITE_API_BASE_URL || '/api/v1').replace(/\/$/,'');
  const response=await fetch(`${base}/${path.replace(/^\//,'')}`,{
   method:'POST',signal,credentials:'include',
-  headers:{Accept:'application/json','Content-Type':'application/json'},
+  // Django sets this cookie on the session endpoint; the account and order
+  // endpoints are CSRF-protected because they act on a signed-in session.
+  headers:{Accept:'application/json','Content-Type':'application/json',
+           'X-CSRFToken':decodeURIComponent(document.cookie.split('; ').find(part=>part.startsWith('csrftoken='))?.split('=')[1]||'')},
   body:JSON.stringify(body),
  });
  const data=await response.json().catch(()=>null);

@@ -8,6 +8,8 @@ import {categoryBrands,navigationCategories} from './services/categories';
 import {getProducts} from './services/catalog';
 import {loadBag,saveBag} from './features/cart/storage';
 import {AddToBagProvider} from './features/cart/context';
+import {AccountProvider,useAccountContext} from './features/account/context';
+import {useAccount} from './hooks/useAccount';
 import {useScrollReveal} from './hooks/useScrollReveal';
 import {formatPrice} from './utils/money';
 import {ProductCard} from './components/ProductCard';
@@ -23,6 +25,8 @@ import {PrintCube} from './components/PrintCube';
 import {Lightbox} from './components/Lightbox';
 import {ProductVideo} from './components/ProductVideo';
 import {DeliveryEstimate,type Quote} from './components/DeliveryEstimate';
+import {Account} from './components/Account';
+import {SignIn} from './components/SignIn';
 import {ServicePage} from './components/ServicePage';
 
 const STORE='3D Evolution';
@@ -31,6 +35,40 @@ function ScrollReset(){
  const {pathname}=useLocation();
  useEffect(()=>{window.scrollTo(0,0)},[pathname]);
  return null;
+}
+
+/** Sign in, or who is signed in.
+ *
+ *  Ordering needs an account, so this is not decoration: a shopper who has not
+ *  signed in is told here rather than at the end of checkout, where finding out
+ *  costs them the whole form. Nothing is shown until the session check lands, so
+ *  somebody already signed in never sees a "Sign in" button flash first.
+ */
+function AccountButton(){
+ const {account,ready,busy,error,signOut}=useAccountContext();
+ const [open,setOpen]=useState(false);
+ if(!ready)return <span className="account-slot" aria-hidden="true"/>;
+ // A failure here used to be silent, which looked identical to the button not
+ // working: the popup would close and nothing on the page would change.
+ if(!account)return <div className="account-signin-wrap">
+  <Link className="account-signin" to="/signin">Sign in</Link>
+  {error&&<p className="account-signin-error" role="alert">{error}</p>}
+ </div>;
+ const initial=(account.name||account.email||'?').slice(0,1).toUpperCase();
+ return <div className={`account-menu${open?' open':''}`}>
+  <button type="button" className="account-chip" aria-expanded={open}
+          aria-label={`Account, ${account.email}`} onClick={()=>setOpen(value=>!value)}>
+   {account.photo_url
+    ? <img src={account.photo_url} alt="" referrerPolicy="no-referrer"/>
+    : <span className="account-initial">{initial}</span>}
+  </button>
+  <div className="account-panel">
+   <p className="account-name">{account.name||'Signed in'}</p>
+   <p className="account-email">{account.email}</p>
+   <Link className="account-orders-link" to="/account" onClick={()=>setOpen(false)}>Your orders</Link>
+   <button type="button" disabled={busy} onClick={()=>{setOpen(false);void signOut()}}>Sign out</button>
+  </div>
+ </div>;
 }
 
 function Header({count,products}:{count:number;products:Product[]}){
@@ -116,6 +154,7 @@ function Header({count,products}:{count:number;products:Product[]}){
    </form>
    {/* Keyed on the count so React remounts them and the CSS animation replays on
        every change, not only when the badge first appears. */}
+   <AccountButton/>
    <Link className="bag-link" to="/bag" aria-label={`Bag, ${count} ${count===1?'item':'items'}`}>
     <span className="bag-glyph" key={`glyph-${count}`}><Handbag size={21}/></span>
     {count>0&&<em key={count}>{count}</em>}
@@ -141,8 +180,9 @@ function Footer(){
    <div>
     <h3>Your order</h3>
     <Link to="/bag">Shopping bag</Link>
+    <Link to="/account">Your orders</Link>
     <Link to="/track-order">Track order</Link>
-    <Link to="/checkout">Guest checkout</Link>
+    <Link to="/checkout">Checkout</Link>
     <Link to="/about">About us</Link>
    </div>
    <div className="footer-note">
@@ -464,6 +504,8 @@ function NotFound(){
 export default function App(){
  const [products,setProducts]=useState<Product[]>([]);
  const [bag,setBag]=useState<BagLine[]>(loadBag);
+ // One session check for the whole app; the header and checkout share it.
+ const accountState=useAccount();
  const [loading,setLoading]=useState(true);
  const [error,setError]=useState('');
  const [notice,setNotice]=useState('');
@@ -501,7 +543,8 @@ export default function App(){
   window.setTimeout(()=>setNotice(''),2600);
  },[]);
 
- return <AddToBagProvider value={add}>
+ return <AccountProvider value={accountState}>
+  <AddToBagProvider value={add}>
   <a className="skip-link" href="#content">Skip to content</a>
   <ScrollReset/>
   <Header count={validBag.reduce((total,line)=>total+line.quantity,0)} products={products}/>
@@ -517,6 +560,8 @@ export default function App(){
         <Route path="/product/:id" element={<DetailRoute products={products} onAdd={add}/>}/>
         <Route path="/bag" element={<Bag products={products} bag={validBag} onChange={setBag}/>}/>
         <Route path="/checkout/*" element={<Checkout products={products} bag={validBag} onPlaced={()=>setBag([])}/>}/>
+        <Route path="/signin" element={<SignIn/>}/>
+        <Route path="/account" element={<Account/>}/>
         <Route path="/track-order" element={<GuestOrder/>}/>
         <Route path="/policies/:slug" element={<PolicyPage/>}/>
         <Route path="/about" element={<About/>}/>
@@ -532,5 +577,6 @@ export default function App(){
   <div className={`toast${notice?' visible':''}`} role="status">
    {notice&&<><Check size={18}/>{notice}<Link to="/bag">View bag</Link></>}
   </div>
- </AddToBagProvider>;
+ </AddToBagProvider>
+ </AccountProvider>;
 }

@@ -29,6 +29,10 @@ The homepage has eight discovery sections: a three-slide hero carousel, Men/Wome
 
 ## Checkout decision (21 September 2026)
 
+**Superseded on 30 September 2026: ordering now requires a Google sign-in. See
+"Sign-in is required to order" at the end of this file.** The original decision
+follows, for the reasoning it records.
+
 Customers must be able to order as guests; no account or sign-in is required. The current frontend preview may collect details for an on-page review, but it must not claim to place an order or charge a customer until the Django checkout and payment/COD processing are connected.
 
 The guest checkout is a three-step flow: delivery address, a dedicated payment-method page, and order review. Payment choices include UPI, card, net banking, and cash on delivery as preview preferences. Never collect card numbers, UPI credentials, or claim that a payment/order completed before the backend and payment provider are integrated.
@@ -649,3 +653,120 @@ category's variants are 0 g. That is correct for now -- filament is the weight-p
 range -- but a category given bands whose products have no weight will land every
 order in the lowest band. The Resin category has no products at all yet, so its bands
 do nothing until some are filed under it with weights set.
+
+## Sign-in is required to order (30 September 2026)
+
+This reverses the guest-checkout decision of 21 September, at the owner's
+request. Google sign-in through Firebase is the only method; there is no
+password and no phone sign-in.
+
+A customer is a `Customer` row keyed on the **Firebase UID**, never the email.
+Google addresses can change, and matching on one would let a changed address
+orphan somebody's history.
+
+The browser gets an ID token from Firebase and sends it once; the server verifies
+it against Google's certificates and returns a session cookie. Nothing the
+browser claims is trusted before that check -- a client can assert any identity.
+The token is not kept afterwards: a Django session is what the staff side already
+uses, so one session and CSRF setup covers both, and a second source of truth in
+the browser would only invite the two to disagree about who is signed in.
+
+`checkout_order` refuses an anonymous caller with 401 **before reading the
+payload**, so probing it reveals nothing about what the endpoint accepts. It also
+enforces CSRF explicitly: DRF only does that when it has authenticated a Django
+user, and a customer is not one, so nothing else would have checked it.
+`SESSION_COOKIE_SAMESITE="Lax"` is the first lock and this is the second.
+
+The email is copied onto the order rather than read through the relation, so a
+later change of Google address cannot rewrite where an old receipt was sent. The
+mobile is still collected per delivery, because an address can be somebody
+else's; the account keeps the last one only to prefill the next checkout.
+
+**The five orders placed before this are left unlinked**, by choice. They stay in
+the admin and remain findable on Track order by number and mobile, and they are
+not claimed by whoever later signs in with a matching number -- nobody should
+inherit an order by reusing a phone number.
+
+## Order emails through Brevo (30 September 2026)
+
+Email is a second channel on the existing notification outbox, beside WhatsApp,
+not a replacement. `queue_notification` queues one event per channel the order
+can be reached on, and the unique constraint on (order, event_type, channel)
+keeps re-queuing safe. Declining WhatsApp still gets the email, and an order with
+no email still gets the WhatsApp message.
+
+`send_order_email` is the counterpart to `send_whatsapp` and deliberately the
+same shape: it reports what is queued, and refuses to send until `BREVO_API_KEY`
+is set so a half-finished setup parks nothing in review.
+
+**The WhatsApp worker had to be scoped to its own channel.** It filtered on
+status alone, so adding a second channel to the same outbox would have had it
+trying to send emails over Meta.
+
+Credentials for both are named in `.env.example` and are not in the repository:
+`GOOGLE_APPLICATION_CREDENTIALS` or `FIREBASE_CREDENTIALS` for the service
+account, `BREVO_API_KEY` with a sender address Brevo has verified, and the four
+`VITE_FIREBASE_*` values for the browser. The `VITE_` ones ship in the bundle by
+design; they identify the project and authorise nothing, because the server
+verifies the token.
+
+## The account page (30 September 2026)
+
+`/account` is where a signed-in customer finds their own orders: number, date,
+destination, status, items, delivery, payment and tracking, with a progress rail
+per order. Reached from the account menu in the header and from the footer.
+
+**History is scoped to `customer=`, never to the email or the mobile.** Matching
+on either would hand somebody another person's order the moment a number was
+recycled or a Google address changed hands.
+
+The rail only renders while an order is still moving. Cancelled, returned and
+refunded are ends rather than steps, and showing a progress bar on one would be
+telling somebody their parcel is on its way.
+
+`customer_order_shape()` in views.py is the one definition of what an order looks
+like to a customer, shared by this page and the Track order lookup so the two
+cannot drift. It deliberately leaves out the staff note, the idempotency key, the
+request hash, the provider references, the email and the mobile; a test asserts
+none of them appear.
+
+The empty state names the Track order page, because the orders placed before
+sign-in existed belong to no account and would otherwise look lost.
+
+## The sign-in page, and why sign-in is a redirect (30 September 2026)
+
+`/signin` is a real page, not only a button. Signing in navigates away to Google
+and has to come back somewhere, and this is where the return leg lands before
+forwarding the customer on. The header, the checkout gate and the account gate
+all link to it rather than starting the flow themselves.
+
+`?next=` says where to go afterwards, and **only a path on this site is
+accepted**. It arrives in the URL, so without that check a crafted link could
+carry somebody off to another domain the instant they signed in, which is the
+shape of a phishing hop. `//evil.com` is a URL rather than a path and is refused
+with the rest.
+
+**Popup sign-in did not work and was replaced.** `signInWithPopup` needs the
+opened window to post its result back; when that message never arrives the
+promise never settles -- neither resolving nor rejecting -- so the button sat on
+"Signing in..." forever with nothing to report and no request ever reaching the
+server. The redirect flow has no second window to lose track of.
+
+**The cause of both was the auth handler being third-party.** It lives on
+`<project>.firebaseapp.com`, and browser storage partitioning stops a
+third-party origin handing its result back. Vite now proxies `/__/auth` and
+`/__/firebase` to Firebase, so the handler runs on this origin, and
+`VITE_FIREBASE_AUTH_DOMAIN` is this host rather than firebaseapp.com. That is
+Firebase's own recommendation. **A deployment needs the same proxy and its own
+domain in Firebase's authorised list.**
+
+Two guards came out of this and should stay:
+
+* `completeSignIn` has a 12-second timeout. A promise that never settles is
+  worse than one that fails, because a failure can at least be shown; without it
+  the page froze on "Checking your account...".
+* The header renders its sign-in error. It used to swallow them, which was
+  indistinguishable from the button doing nothing.
+
+`.signin-card` sets `box-sizing:border-box` explicitly. The storefront has no
+global reset, so padding would otherwise be added to a 100% width.

@@ -1434,3 +1434,144 @@ html,body{background:#fff}
  .bag-estimate form{grid-template-columns:1fr 1fr}
  .bag-estimate button{grid-column:1 / -1}
 }
+
+/* ---------- account and the checkout gate (30 September 2026) ----------
+   Ordering needs a Google account now. The header carries the sign-in, and
+   checkout asks before the form rather than after it, because finding out at
+   the end would cost the customer everything they had just typed. */
+.account-slot{display:block;width:34px;height:34px}
+.account-signin{border:1px solid #2f2f2f;border-radius:9px;background:transparent;color:#e8e8e8;
+ font-size:13px;font-weight:600;padding:8px 13px;cursor:pointer;white-space:nowrap}
+.account-signin:hover:not(:disabled){border-color:#4a4a4a;background:#1c1c1c;color:#fff}
+.account-signin:disabled{opacity:.6;cursor:default}
+
+.account-menu{position:relative}
+.account-chip{width:34px;height:34px;border-radius:50%;border:1px solid #2f2f2f;background:#1c1c1c;
+ padding:0;overflow:hidden;cursor:pointer;display:grid;place-items:center}
+.account-chip img{width:100%;height:100%;object-fit:cover}
+.account-initial{font-size:13px;font-weight:650;color:#e8e8e8}
+.account-chip:hover{border-color:#4a4a4a}
+.account-panel{position:absolute;right:0;top:calc(100% + 9px);z-index:60;display:none;min-width:210px;
+ padding:13px;background:#141414;border:1px solid #262626;border-radius:11px;
+ box-shadow:0 22px 44px rgba(0,0,0,.55)}
+.account-menu.open .account-panel,.account-menu:focus-within .account-panel{display:block}
+.account-name{margin:0;font-size:13.5px;font-weight:650;color:#fff}
+.account-email{margin:3px 0 11px;font-size:12px;color:#9a9a9a;word-break:break-all}
+.account-panel button{width:100%;border:1px solid #333;border-radius:8px;background:transparent;
+ color:#e0e0e0;font-size:12.5px;padding:8px;cursor:pointer}
+.account-panel button:hover:not(:disabled){background:#1f1f1f;color:#fff}
+
+.checkout-gate{max-width:440px;margin:38px auto 80px;text-align:center}
+.checkout-gate h1{font:800 clamp(26px,3.6vw,36px)/1.08 'Archivo',system-ui,sans-serif;
+ letter-spacing:-.03em;color:var(--ink);margin:0 0 10px}
+.checkout-gate p{margin:0 0 22px;font-size:14.5px;line-height:1.6;color:var(--ink-2)}
+.checkout-gate .button{width:100%;justify-content:center}
+.checkout-gate-error{margin:14px 0 0;font-size:13px;color:var(--red,#a33f39)}
+.checkout-gate-back{display:inline-block;margin-top:18px;font-size:13px;color:var(--ink-3)}
+
+@media(max-width:640px){
+ /* the label would crowd the search and bag on a phone */
+ .account-signin{font-size:0;padding:8px 10px}
+ .account-signin::after{content:'Sign in';font-size:12px}
+}
+
+/* ---------- the account page (30 September 2026) ----------
+   Where a signed-in customer finds their own orders. The progress rail only
+   appears while an order is still moving; showing it on a cancelled one would
+   be telling somebody their parcel is on its way. */
+.account-page{padding-bottom:80px}
+.account-head{display:flex;align-items:flex-start;justify-content:space-between;gap:20px;
+ margin:30px 0 26px;padding-bottom:22px;border-bottom:1px solid var(--line-soft)}
+.account-head h1{font:800 clamp(26px,3.6vw,38px)/1.05 'Archivo',system-ui,sans-serif;
+ letter-spacing:-.03em;color:var(--ink);margin:6px 0 0}
+.account-head-email{margin:8px 0 0;font-size:13.5px;color:var(--ink-3)}
+.account-signout{flex:none;border:1px solid var(--line);border-radius:9px;background:#fff;
+ color:var(--ink-2);font-size:13px;padding:9px 14px;cursor:pointer}
+.account-signout:hover:not(:disabled){border-color:var(--ink-3);color:var(--ink)}
+.account-error{font-size:13.5px;color:var(--red,#a33f39)}
+
+.account-gate{max-width:420px;margin:48px auto 90px;text-align:center}
+.account-gate h1{font:800 clamp(26px,3.6vw,36px)/1.08 'Archivo',system-ui,sans-serif;
+ letter-spacing:-.03em;color:var(--ink);margin:0 0 10px}
+.account-gate p{margin:0 0 22px;font-size:14.5px;line-height:1.6;color:var(--ink-2)}
+.account-gate .button{width:100%;justify-content:center}
+.account-gate-back{display:inline-block;margin-top:18px;font-size:13px;color:var(--ink-3)}
+
+.account-order{border:1px solid var(--line-soft);border-radius:14px;padding:18px;margin-bottom:14px}
+.account-order-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.account-order-head strong{display:block;font-size:15px;font-weight:700;color:var(--ink)}
+.account-order-head small{display:block;margin-top:4px;font-size:12.5px;color:var(--ink-3)}
+.account-order-meta{display:flex;align-items:center;gap:12px}
+.account-order-meta strong{font-size:16px;font-variant-numeric:tabular-nums}
+.account-state{font-size:12px;font-weight:600;border-radius:20px;padding:4px 11px;white-space:nowrap}
+.account-state.live{background:#eaf4ee;color:#2f6b47}
+.account-state.ended{background:#f2f2f2;color:#6f6f6f}
+
+/* The rail: a filled dot per stage reached, joined by the line behind them. */
+.account-track{list-style:none;display:flex;gap:0;margin:18px 0 4px;padding:0;overflow-x:auto}
+.account-track li{flex:1;min-width:76px;position:relative;padding-top:20px;text-align:center;
+ font-size:11.5px;color:var(--ink-4,#9a9a9a)}
+.account-track li span{position:absolute;top:4px;left:50%;transform:translateX(-50%);
+ width:11px;height:11px;border-radius:50%;background:#e2e2e2;z-index:1}
+.account-track li::before{content:'';position:absolute;top:9px;left:0;right:50%;height:2px;background:#e9e9e9}
+.account-track li:first-child::before{display:none}
+.account-track li.done{color:var(--ink-2);font-weight:600}
+.account-track li.done span{background:var(--accent,#c3330f)}
+.account-track li.done::before{background:var(--accent,#c3330f)}
+
+.account-items{list-style:none;margin:16px 0 0;padding:14px 0 0;border-top:1px solid var(--line-soft)}
+.account-items li{display:flex;justify-content:space-between;gap:16px;padding:5px 0;font-size:13.5px;color:var(--ink-2)}
+.account-items li span:last-child{font-variant-numeric:tabular-nums;white-space:nowrap}
+.account-items-shipping{color:var(--ink-3)}
+
+.account-order-foot{display:flex;flex-wrap:wrap;align-items:center;gap:14px;margin-top:14px;
+ padding-top:13px;border-top:1px solid var(--line-soft);font-size:12.5px;color:var(--ink-3)}
+.account-order-foot a{display:inline-flex;align-items:center;gap:5px;color:var(--accent,#c3330f);font-weight:600}
+.account-return{color:var(--ink-2)}
+
+.account-orders-link{display:block;margin-bottom:8px;padding:8px;border:1px solid #333;
+ border-radius:8px;text-align:center;font-size:12.5px;color:#e0e0e0}
+.account-orders-link:hover{background:#1f1f1f;color:#fff}
+
+@media(max-width:640px){
+ .account-head{flex-direction:column;gap:14px}
+ .account-order-head{gap:10px}
+}
+
+/* A failed sign-in must say so. It used to fail silently in the header, which
+   was indistinguishable from the button doing nothing at all. */
+.account-signin-wrap{position:relative}
+.account-signin-error{position:absolute;right:0;top:calc(100% + 8px);z-index:70;
+ width:max-content;max-width:300px;margin:0;padding:9px 11px;font-size:12px;line-height:1.45;
+ background:#2a1210;border:1px solid #5b2520;border-radius:9px;color:#ffb4ab}
+
+/* ---------- the sign-in page (30 September 2026) ----------
+   A page rather than only a button, because signing in navigates away to Google
+   and has to come back somewhere: this is where the return leg lands, and it
+   forwards to wherever the customer was going. */
+.signin-page{padding-bottom:90px}
+/* border-box because this storefront has no global reset: without it the 32px
+   padding is added to the 100% width and the card runs off a phone screen. */
+.signin-card{box-sizing:border-box;width:100%;max-width:440px;margin:28px auto 0;padding:32px;
+ text-align:center;border:1px solid var(--line-soft);border-radius:18px}
+.signin-card h1{font:800 clamp(24px,3.2vw,32px)/1.12 'Archivo',system-ui,sans-serif;
+ letter-spacing:-.03em;color:var(--ink);margin:8px 0 12px}
+.signin-lead{margin:0 0 24px;font-size:14.5px;line-height:1.6;color:var(--ink-2)}
+.signin-button{width:100%;justify-content:center}
+.signin-error{margin:14px 0 0;font-size:13px;line-height:1.5;color:var(--red,#a33f39)}
+
+.signin-reasons{list-style:none;margin:26px 0 0;padding:22px 0 0;border-top:1px solid var(--line-soft);
+ display:grid;gap:10px;text-align:left}
+.signin-reasons li{display:flex;align-items:flex-start;gap:9px;font-size:13.5px;line-height:1.5;color:var(--ink-2)}
+.signin-reasons svg{flex:none;margin-top:2px;color:#2f6b47}
+
+.signin-privacy{display:flex;align-items:flex-start;gap:8px;margin:20px 0 0;
+ font-size:12.5px;line-height:1.5;color:var(--ink-3);text-align:left}
+.signin-privacy svg{flex:none;margin-top:2px}
+
+.signin-guest{width:100%;max-width:440px;margin:20px auto 0;font-size:13px;line-height:1.6;
+ color:var(--ink-3);text-align:center}
+
+@media(max-width:640px){
+ .signin-card{padding:24px 20px;margin-top:18px}
+}

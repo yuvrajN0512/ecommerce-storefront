@@ -1,4 +1,5 @@
 import {useEffect,useState,type FormEvent} from 'react';
+import {useAccountContext} from '../features/account/context';
 import {Link,useLocation,useNavigate} from 'react-router-dom';
 import {ArrowLeft,ArrowRight,DeviceMobile,Handbag,Money} from '@phosphor-icons/react';
 import type {BagLine,Product} from '../types/catalog';
@@ -29,6 +30,9 @@ type RazorpayWindow=Window&{Razorpay?:new(options:Record<string,unknown>)=>{open
 async function loadRazorpay(){if((window as RazorpayWindow).Razorpay)return;await new Promise<void>((resolve,reject)=>{const script=document.createElement('script');script.src='https://checkout.razorpay.com/v1/checkout.js';script.onload=()=>resolve();script.onerror=()=>reject(new Error('Razorpay checkout could not load.'));document.head.appendChild(script)})}
 async function post<T>(path:string,body:unknown,key?:string):Promise<T>{const csrf=document.cookie.split('; ').find(part=>part.startsWith('csrftoken='))?.split('=')[1]||'';const response=await fetch(`/api/v1/${path}`,{method:'POST',credentials:'include',headers:{'Content-Type':'application/json',...(csrf?{'X-CSRFToken':decodeURIComponent(csrf)}:{}),...(key?{'Idempotency-Key':key}:{})},body:JSON.stringify(body)});const data=await response.json().catch(()=>({detail:'The store could not respond.'}));if(!response.ok)throw new Error(typeof data.detail==='string'?data.detail:Object.values(data).flat().join(' ')||'Please try again.');return data as T}
 export function Checkout({products,bag,onPlaced}:{products:Product[];bag:BagLine[];onPlaced:()=>void}){
+ const {account,ready:accountReady,error:accountError}=useAccountContext();
+ // The account remembers the last number ordered to, so a returning customer
+ // does not retype it. Everything else is per-delivery and stays blank.
  const [address,setAddress]=useState<Address>(initialAddress);
  const [addressReady,setAddressReady]=useState(false);
  const [method,setMethod]=useState<PaymentMethod|null>(null);
@@ -48,10 +52,26 @@ export function Checkout({products,bag,onPlaced}:{products:Product[];bag:BagLine
  function continueToReview(){if(!method)return;navigate('/checkout/review');window.scrollTo(0,0)}
  async function placeOrder(){if(!method)return;setBusy(true);setFailure('');try{const next=await post<PlacedOrder>('orders/',{items:cart,pincode:address.pincode,name:address.name,phone:address.phone,address:address.address,city:address.city,state:address.state,payment_method:method,coupon_code:coupon,whatsapp_opt_in:whatsappOptIn},orderKey);if(method==='cod'){setPlaced(next);onPlaced();return}if(!next.razorpay_order_id||!next.razorpay_key_id)throw new Error('Razorpay is not configured for this order.');await loadRazorpay();const Razorpay=(window as RazorpayWindow).Razorpay;if(!Razorpay)throw new Error('Razorpay checkout could not load.');const payment=new Razorpay({key:next.razorpay_key_id,amount:next.total_paise,currency:'INR',name:'3D Evolution',description:`Order ${next.number}`,order_id:next.razorpay_order_id,prefill:{name:address.name,contact:address.phone},modal:{ondismiss:()=>setFailure('Payment was not completed. You can try again before this order expires.')},handler:async(result:RazorpayResult)=>{setBusy(true);try{const verified=await post<PlacedOrder>('payments/razorpay/verify/',result);setPlaced({...verified,payment_method:method,payment_status:'paid'});onPlaced()}catch(e){setFailure((e as Error).message)}finally{setBusy(false)}}});payment.on('payment.failed',()=>setFailure('Payment failed. Please try again.'));payment.open()}catch(e){setFailure((e as Error).message)}finally{setBusy(false)}}
  if(placed)return <main className="page-wrap checkout-page"><div className="empty-state"><h1>Order placed.</h1><p>Your 3D Evolution order <strong>{placed.number}</strong> has been received. Total: {formatPrice(placed.total_paise/100)}. Please save this number for your records.</p><p>Payment: {placed.payment_method==='cod'?'cash on delivery':'paid online'}.</p><Link className="button" to="/track-order">Track your order <ArrowRight/></Link><p><Link to="/shop">Continue shopping</Link></p></div></main>;
+ // Ordering needs an account, so the ask comes before the form rather than
+ // after it: finding out at the end would cost the customer everything they
+ // had just typed.
+ if(!accountReady)return <main className="page-wrap checkout-page"><p className="checkout-step-intro">Checking your account…</p></main>;
+ if(!account)return <main className="page-wrap checkout-page">
+  <Link to="/bag" className="breadcrumb"><ArrowLeft size={18}/> Back to bag</Link>
+  <div className="checkout-gate">
+   <h1>Sign in to check out</h1>
+   <p>Your order, its updates and your delivery details are kept with your Google account. It takes one tap.</p>
+   {/* Through the sign-in page, so the Google redirect returns somewhere that
+       knows to send them back here afterwards. */}
+   <Link className="button" to="/signin?next=/checkout">Continue with Google</Link>
+   {accountError&&<p className="checkout-gate-error" role="alert">{accountError}</p>}
+   <Link className="checkout-gate-back" to="/bag">Back to your bag</Link>
+  </div>
+ </main>;
  if(!bag.length)return <main className="page-wrap"><div className="empty-state"><Handbag size={44} weight="light"/><h1>Your bag is empty.</h1><p>Add something you love before checking out.</p><Link className="button" to="/shop">Browse the collection <ArrowRight/></Link></div></main>;
  return <main className="page-wrap checkout-page">
   <Link to="/bag" className="breadcrumb"><ArrowLeft size={18}/> Back to bag</Link>
-  <p className="eyebrow">NO ACCOUNT NEEDED</p><h1>Guest checkout</h1>
+  <p className="eyebrow">SIGNED IN AS {account.email.toUpperCase()}</p><h1>Checkout</h1>
   <nav className="checkout-steps" aria-label="Checkout progress"><span className={step==='delivery'?'active':'done'}><b>1</b> Delivery</span><span className={step==='payment'?'active':step==='review'?'done':''}><b>2</b> Payment</span><span className={step==='review'?'active':''}><b>3</b> Review</span></nav>
   <div className="checkout-layout"><div>{failure&&<p className="error" role="alert">{failure}</p>}
    {step==='delivery'&&<form className="checkout-form" onSubmit={continueToPayment}><p className="eyebrow">STEP 1 OF 3</p><h2>Delivery address</h2><p className="checkout-step-intro">Where should we send your order? You can check everything before continuing.</p><div className="checkout-fields">{fields.map(field=><label className={field.full?'full':''} key={field.name}>{field.label}<input name={field.name} type={field.type||'text'} autoComplete={field.autoComplete} inputMode={field.name==='phone'||field.name==='pincode'?'numeric':undefined} pattern={field.pattern} title={field.title} maxLength={field.name==='pincode'?6:undefined} value={address[field.name]} onChange={event=>{setAddress(current=>({...current,[field.name]:field.name==='pincode'?event.target.value.replace(/\D/g,'').slice(0,6):event.target.value}));setAddressReady(false)}} required minLength={field.name==='name'?2:undefined}/></label>)}</div><button className="button checkout-review-button" type="submit" disabled={busy}>{busy?"Checking delivery…":"Continue to payment"} <ArrowRight size={19}/></button><p className="sample-note">{"Your PIN and cart will be checked against live inventory before payment selection."}</p></form>}
