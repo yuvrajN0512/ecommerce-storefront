@@ -5,7 +5,7 @@ type Api=<T>(path:string,method?:string,body?:unknown)=>Promise<T>;
 type Props={
  label:string;
  value:string;
- folder:'products'|'collections'|'banners'|'categories';
+ folder:'products'|'banners'|'categories';
  onChange:(url:string)=>void;
  required?:boolean;
  hint?:string;

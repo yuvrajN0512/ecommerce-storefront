@@ -6,9 +6,17 @@ import {ProductCard} from './ProductCard';
 import {HeroBanner} from './HeroBanner';
 import {PromoSlot} from './PromoBanner';
 import {usePromoBanners} from '../hooks/usePromoBanners';
+import {useCategories} from '../hooks/useCategories';
+import {categoryProducts} from '../services/categories';
 import {ServiceSection,NumbersBand} from './HomeSections';
-import {CATEGORIES,CATEGORY_IMAGES,CATEGORY_TINTS} from '../catalogue';
+import {CATEGORY_IMAGES,CATEGORY_TINTS} from '../catalogue';
 import {BRANDS,brandLogo,brandTint,isBrand} from '../brands';
+
+/** The price cap for the "Printers under ..." shelf. Stated once: it was written
+ *  into the filter and again into the heading, so changing one would have left
+ *  the other advertising a different price. */
+const AFFORDABLE_CAP=50000;
+const AFFORDABLE_LABEL=new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR',maximumFractionDigits:0}).format(AFFORDABLE_CAP);
 
 const PROMISES=[
  {title:'Genuine stock',body:'Every printer, resin and filament comes from the authorised distributor.'},
@@ -25,24 +33,44 @@ const FAQ=[
 
 export function Home({products}:{products:Product[]}){
  const promos=usePromoBanners();
+ const categories=useCategories();
  const shelves=useMemo(()=>{
   const inStock=products.filter(p=>p.in_stock);
   const byCategory=(name:string)=>inStock.filter(p=>p.category===name);
   return {
-   latest:inStock.slice(0,8),
+   // The owner's pick for "Browse our latest products". With nothing ticked it
+   // falls back to the first eight in stock, which is what the shelf always was,
+   // so the row is never empty on a store that has not chosen any.
+   latest:(inStock.filter(p=>p.show_in_latest).length?inStock.filter(p=>p.show_in_latest):inStock).slice(0,8),
    hot:inStock.filter(p=>p.featured).slice(0,8),
-   affordable:inStock.filter(p=>['3D Printer','Resin Printer'].includes(p.category)&&p.price<=50000).slice(0,8),
+   // Nothing to tick: a printer priced at or under the cap appears here as soon
+   // as it is in stock. The categories are matched by name rather than a fixed
+   // list of two, so a printer range added in the admin later qualifies without
+   // an edit here.
+   affordable:inStock.filter(p=>p.category.toLowerCase().includes('printer')&&p.price<=AFFORDABLE_CAP).slice(0,8),
    filament:byCategory('Filament').slice(0,8),
-   // A range or brand is shown with one of its own products, never a stock photo.
-   categoryCounts:CATEGORIES.map(name=>{
-    const inRange=products.filter(p=>p.category===name);
-    const picked=CATEGORY_IMAGES[name]||(inRange.find(p=>p.in_stock&&p.image)||inRange[0])?.image||'';
-    return {name,count:inRange.length,image:picked};
-   }).filter(entry=>entry.count>0),
+   // A brand is shown with one of its own products, never a stock photo.
    brandCounts:BRANDS.map(name=>({name,count:products.filter(p=>isBrand(name,p.brand)).length}))
     .filter(entry=>entry.count>0),
   };
  },[products]);
+
+ /** The "Shop by category" tiles, straight from the admin.
+  *
+  *  These used to come from the `CATEGORIES` constant in catalogue.ts, so a
+  *  category added, renamed or hidden in the admin changed nothing here. They
+  *  are the active categories now, in the admin's own display order, and every
+  *  tile opens that category's landing page — which is admin-managed too, and
+  *  says so plainly when nothing has been assigned to it yet.
+  *
+  *  Artwork falls back the way it always did: the admin's own image first, then
+  *  a local override, then a photograph of something in the category. */
+ const categoryTiles=useMemo(()=>categories.map(category=>{
+  const inRange=categoryProducts(category,products);
+  const image=category.image_url||CATEGORY_IMAGES[category.name]
+   ||(inRange.find(item=>item.in_stock&&item.image)||inRange[0])?.image||'';
+  return {name:category.name,slug:category.slug,count:inRange.length,image};
+ }),[categories,products]);
 
  return <main>
   {/* the banner carries artwork only, so the page heading lives here for search and screen readers */}
@@ -56,12 +84,20 @@ export function Home({products}:{products:Product[]}){
     <Link className="section-button" to="/shop">All products <ArrowRight size={15}/></Link>
    </div>
    <div className="range-grid">
-    {shelves.categoryCounts.map(entry=>
-     <Link key={entry.name} className="range-tile" to={`/shop?category=${encodeURIComponent(entry.name)}`}
+    {categoryTiles.map(entry=>
+     <Link key={entry.slug} className="range-tile" to={`/category/${entry.slug}`}
       style={CATEGORY_TINTS[entry.name]
        ? {'--tint':CATEGORY_TINTS[entry.name].ink,'--tint-wash':CATEGORY_TINTS[entry.name].wash} as CSSProperties
        : undefined}>
-      {entry.image&&<span className="tile-photo"><img src={entry.image} alt="" loading="lazy"/></span>}
+      {/* The circle is always drawn. A category the owner has just added has no
+          artwork and may have no products to borrow a photograph from, and
+          without this its tile collapsed to bare floating text that broke the
+          row. Initials hold the shape until an image is set in the admin. */}
+      <span className="tile-photo">
+       {entry.image
+        ? <img src={entry.image} alt="" loading="lazy"/>
+        : <span className="tile-initial" aria-hidden="true">{initials(entry.name)}</span>}
+      </span>
       <span className="tile-text">
        <span className="range-name">{entry.name}</span>
       </span>
@@ -79,14 +115,12 @@ export function Home({products}:{products:Product[]}){
 
   <PromoSlot slot="hot" promos={promos}/>
 
-  <section className="band reveal">
+  <section className="band reveal brand-band">
    <div className="section-head"><h2>Shop by brand</h2></div>
    <div className="maker-grid">
     {shelves.brandCounts.map(entry=>
      <Link key={entry.name} className="maker-tile" to={`/shop?brand=${encodeURIComponent(entry.name)}`}
-      style={brandTint(entry.name)
-       ? {'--tint':brandTint(entry.name)!.ink,'--tint-wash':brandTint(entry.name)!.wash} as CSSProperties
-       : undefined}>
+      style={brandTint(entry.name) ? {'--tint':brandTint(entry.name)!.ink} as CSSProperties : undefined}>
       <BrandLogo name={entry.name}/>
      </Link>)}
    </div>
@@ -94,7 +128,7 @@ export function Home({products}:{products:Product[]}){
 
   <PromoSlot slot="brands" promos={promos}/>
 
-  {shelves.affordable.length>0&&<Shelf title="Printers under ₹50,000" link="/shop?category=3D+Printer" items={shelves.affordable}/>}
+  {shelves.affordable.length>0&&<Shelf title={`Printers under ${AFFORDABLE_LABEL}`} link="/shop?category=3D+Printer" items={shelves.affordable}/>}
 
   <PromoSlot slot="affordable" promos={promos}/>
 
@@ -119,7 +153,7 @@ export function Home({products}:{products:Product[]}){
   <PromoSlot slot="filament" promos={promos}/>
 
   <NumbersBand products={shelves.latest.length?products.filter(p=>p.in_stock).length:0}
-   brands={shelves.brandCounts.length} categories={shelves.categoryCounts.length}/>
+   brands={shelves.brandCounts.length} categories={categoryTiles.length}/>
 
   <PromoSlot slot="numbers" promos={promos}/>
 
@@ -139,6 +173,11 @@ export function Home({products}:{products:Product[]}){
    </div>
   </section>
  </main>;
+}
+
+/** Up to two initials for a category with no artwork yet. */
+function initials(name:string):string{
+ return name.split(/\s+/).filter(Boolean).slice(0,2).map(word=>word[0]).join('').toUpperCase();
 }
 
 function Shelf({title,link,items}:{title:string;link:string;items:Product[]}){

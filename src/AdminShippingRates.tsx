@@ -1,5 +1,7 @@
 import {useCallback,useEffect,useMemo,useState,type FormEvent} from 'react';
 import {MapPin,Truck,WarningCircle} from '@phosphor-icons/react';
+import {AdminWeightRates} from './AdminWeightRates';
+import {INDIAN_STATES} from './utils/states';
 
 type Api=<T>(path:string,method?:string,body?:unknown)=>Promise<T>;
 type Cat={id:number;name:string;home_state_shipping_fee_paise:number|null;standard_shipping_fee_paise:number|null};
@@ -8,7 +10,7 @@ type Page<T>={results:T[]};
 type Settings={home_state:string;home_state_shipping_fee_paise:number|null;standard_shipping_fee_paise:number;free_shipping_threshold_paise:number};
 
 const PRODUCT_SCOPE='All products';
-const INDIAN_STATES=['Andhra Pradesh','Arunachal Pradesh','Assam','Bihar','Chhattisgarh','Goa','Gujarat','Haryana','Himachal Pradesh','Jharkhand','Karnataka','Kerala','Madhya Pradesh','Maharashtra','Manipur','Meghalaya','Mizoram','Nagaland','Odisha','Punjab','Rajasthan','Sikkim','Tamil Nadu','Telangana','Tripura','Uttar Pradesh','Uttarakhand','West Bengal','Andaman and Nicobar Islands','Chandigarh','Dadra and Nagar Haveli and Daman and Diu','Delhi','Jammu and Kashmir','Ladakh','Lakshadweep','Puducherry'];
+
 
 // null (no rate set) and a missing field both mean "blank", never NaN in an input.
 const rupees=(paise:number|null|undefined)=>typeof paise!=='number'||!Number.isFinite(paise)?'':(paise/100).toFixed(2);
@@ -54,7 +56,20 @@ export function AdminShippingRates({api}:{api:Api}){
   cats.some((c,i)=>c.home!==savedCats[i]?.home||c.rest!==savedCats[i]?.rest)
  ),[saved,homeState,homeRate,restRate,threshold,cats,savedCats]);
 
- async function save(event:FormEvent){
+/** Put every field back to what was last saved.
+  *  Restores from the loaded settings rather than re-fetching, so Discard is
+  *  instant and cannot fail halfway. */
+ function reset(){
+  if(!saved)return;
+  setHomeState(saved.home_state||'Tamil Nadu');
+  setHomeRate(rupees(saved.home_state_shipping_fee_paise));
+  setRestRate(rupees(saved.standard_shipping_fee_paise));
+  setThreshold(rupees(saved.free_shipping_threshold_paise));
+  setCats(savedCats.map(row=>({...row})));
+  setError('');setMessage('');
+ }
+
+  async function save(event:FormEvent){
   event.preventDefault();
   setBusy(true);setError('');setMessage('');
   try{
@@ -202,6 +217,10 @@ export function AdminShippingRates({api}:{api:Api}){
    <small className="adm-ship-small">{thresholdOff?'Off — shipping is always charged':`Orders over ${money(paise(threshold))} ship free`}</small>
   </section>
 
+  {/* Its own records with their own endpoint, so it saves per band rather than
+      joining this form's single Save. */}
+  <AdminWeightRates api={api} homeState={homeState}/>
+
   <section className="adm-panel adm-ship-preview">
    <div className="adm-panel-head"><h2>What a customer pays</h2></div>
    <ul>
@@ -211,9 +230,15 @@ export function AdminShippingRates({api}:{api:Api}){
    </ul>
   </section>
 
-  <div className={`adm-ship-actions${dirty?' is-dirty':''}`}>
-   {dirty&&!busy&&<span className="adm-ship-dirty">Unsaved changes</span>}
-   <button className="adm-primary" disabled={busy}><Truck size={16}/> {busy?'Saving…':'Save'}</button>
-  </div>
+  {/* Shopify's contextual save bar: it exists only while something is unsaved.
+      It used to be rendered always and merely transparent until dirty, so the
+      Save button appeared to float loose over the rate inputs beneath it. */}
+  {(dirty||busy)&&<div className="adm-ship-actions is-dirty" role="status">
+   <span className="adm-ship-dirty">{busy?'Saving…':'Unsaved changes'}</span>
+   <div>
+    <button type="button" disabled={busy} onClick={reset}>Discard</button>
+    <button className="adm-primary" disabled={busy}><Truck size={16}/> {busy?'Saving…':'Save'}</button>
+   </div>
+  </div>}
  </form>;
 }

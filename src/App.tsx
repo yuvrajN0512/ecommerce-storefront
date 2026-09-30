@@ -1,8 +1,10 @@
 import {useCallback,useEffect,useMemo,useState} from 'react';
-import {Link,Navigate,Route,Routes,useLocation,useNavigate,useParams,useSearchParams} from 'react-router-dom';
+import {Link,Route,Routes,useLocation,useNavigate,useParams,useSearchParams} from 'react-router-dom';
 import {ArrowRight,CaretDown,Check,Handbag,List,MagnifyingGlass,MagnifyingGlassPlus,Minus,Plus,X} from '@phosphor-icons/react';
 import type {BagLine,Product} from './types/catalog';
 import {CategoryLanding} from './CategoryLanding';
+import {useCategories} from './hooks/useCategories';
+import {categoryBrands,navigationCategories} from './services/categories';
 import {getProducts} from './services/catalog';
 import {loadBag,saveBag} from './features/cart/storage';
 import {AddToBagProvider} from './features/cart/context';
@@ -12,7 +14,7 @@ import {ProductCard} from './components/ProductCard';
 import {VariantPicker} from './components/VariantPicker';
 import {readAxes,variantFor,openingAxes,type Axes} from './utils/variants';
 import {Home} from './components/Home';
-import {CATEGORIES,MENU,SERVICE_MENU} from './catalogue';
+import {SERVICE_MENU} from './catalogue';
 import {isBrand} from './brands';
 import {Checkout} from './components/Checkout';
 import {GuestOrder} from './components/GuestOrder';
@@ -20,6 +22,7 @@ import {PolicyPage} from './components/PolicyPage';
 import {PrintCube} from './components/PrintCube';
 import {Lightbox} from './components/Lightbox';
 import {ProductVideo} from './components/ProductVideo';
+import {DeliveryEstimate,type Quote} from './components/DeliveryEstimate';
 import {ServicePage} from './components/ServicePage';
 
 const STORE='3D Evolution';
@@ -30,7 +33,7 @@ function ScrollReset(){
  return null;
 }
 
-function Header({count}:{count:number}){
+function Header({count,products}:{count:number;products:Product[]}){
  const [menu,setMenu]=useState(false);
  // Which range is expanded in the drawer. Desktop opens on hover and ignores this.
  const [openRange,setOpenRange]=useState('');
@@ -39,6 +42,13 @@ function Header({count}:{count:number}){
  const {pathname,search:queryString}=useLocation();
  // Which entry the visitor is inside, so the bar can mark it rather than looking
  // identical on every screen.
+ const categories=useCategories();
+ // The ranges in the bar, from the admin rather than the MENU constant. Each one
+ // carries the makers actually stocked in it, so the dropdown cannot list a brand
+ // the shop no longer sells.
+ const ranges=useMemo(()=>navigationCategories(categories).map(category=>({
+  name:category.name,slug:category.slug,children:categoryBrands(category,products),
+ })),[categories,products]);
  const activeCategory=new URLSearchParams(queryString).get('category')||'';
  const activeUtility=SERVICE_MENU.find(item=>item.children.some(c=>c.to===pathname))?.name||'';
  function closeMenu(){setMenu(false);setOpenRange('')}
@@ -58,18 +68,20 @@ function Header({count}:{count:number}){
    </button>
    <Link className="wordmark" to="/" aria-label="3D Evolution, home"><img src="/3d-evolution-logo.jpg" alt="3D Evolution" width="362" height="126"/></Link>
    <nav className={`primary-nav${menu?' open':''}`} aria-label="Product ranges">
-    {MENU.map(range=>{
-     const open=openRange===range.name;
-     const current=activeCategory===range.name;
-     return <div key={range.name} className={`nav-range${open?' open':''}${current?' current':''}`}>
-      <Link to={`/shop?category=${encodeURIComponent(range.name)}`} onClick={leave}
+    {ranges.map(range=>{
+     const open=openRange===range.slug;
+     // Marked whether the visitor came via the range's landing page or the
+     // shop filtered to it, since the dropdown still links to the latter.
+     const current=activeCategory===range.name||pathname===`/category/${range.slug}`;
+     return <div key={range.slug} className={`nav-range${open?' open':''}${current?' current':''}`}>
+      <Link to={`/category/${range.slug}`} onClick={leave}
             aria-current={current?'page':undefined}>{range.name}</Link>
       {range.children.length>0&&<>
        {/* Drawer-only control: the range name stays a link, this opens its brands.
            Desktop hides it and keeps the hover dropdown. */}
        <button className="nav-range-toggle" type="button" aria-expanded={open}
                aria-label={`${open?'Hide':'Show'} ${range.name} brands`}
-               onClick={()=>setOpenRange(current=>current===range.name?'':range.name)}>
+               onClick={()=>setOpenRange(current=>current===range.slug?'':range.slug)}>
         <CaretDown size={14} weight="bold"/>
        </button>
        <div className="nav-submenu">
@@ -81,7 +93,7 @@ function Header({count}:{count:number}){
      </div>;
     })}
     <div className={`nav-range${pathname==='/shop'&&!activeCategory?' current':''}`}><Link to="/shop" onClick={leave}>All products</Link></div>
-    {/* Not product ranges, so they sit apart on the right and stay out of CATEGORIES. */}
+    {/* Not product ranges, so they sit apart on the right and stay out of the admin's categories. */}
     {SERVICE_MENU.map(item=>{
      const open=openRange===item.name;
      const current=activeUtility===item.name;
@@ -113,6 +125,9 @@ function Header({count}:{count:number}){
 }
 
 function Footer(){
+ // The first few navigation categories, so the footer follows the admin too
+ // rather than the first five names of a constant.
+ const footerCategories=navigationCategories(useCategories()).slice(0,5);
  return <footer className="site-footer">
   <div className="footer-inner">
    <div>
@@ -121,7 +136,7 @@ function Footer(){
    </div>
    <div>
     <h3>Shop</h3>
-    {CATEGORIES.slice(0,5).map(name=><Link key={name} to={`/shop?category=${encodeURIComponent(name)}`}>{name}</Link>)}
+    {footerCategories.map(category=><Link key={category.slug} to={`/category/${category.slug}`}>{category.name}</Link>)}
    </div>
    <div>
     <h3>Your order</h3>
@@ -147,6 +162,7 @@ function Footer(){
 
 /** Catalogue browsing: search, category, brand and price, all reflected in the URL. */
 function Shop({products}:{products:Product[]}){
+ const categoryNames=useCategories().map(category=>category.name);
  const [params,setParams]=useSearchParams();
  const category=params.get('category')||'';
  const brand=params.get('brand')||'';
@@ -186,7 +202,7 @@ function Shop({products}:{products:Product[]}){
   <div className="shop-filters">
    <select aria-label="Category" value={category} onChange={event=>set('category',event.target.value)}>
     <option value="">All categories</option>
-    {CATEGORIES.map(name=><option key={name} value={name}>{name}</option>)}
+    {categoryNames.map(name=><option key={name} value={name}>{name}</option>)}
    </select>
    <select aria-label="Brand" value={brand} onChange={event=>set('brand',event.target.value)}>
     <option value="">All brands</option>
@@ -331,6 +347,13 @@ function Detail({id,products,onAdd}:{id?:string;products:Product[];onAdd:(line:B
 }
 
 function Bag({products,bag,onChange}:{products:Product[];bag:BagLine[];onChange:(bag:BagLine[])=>void}){
+ // The quote is stored with the bag it was worked out for. Changing a quantity
+ // after checking makes the figure stale, so it is compared during render rather
+ // than cleared from an effect: there is no frame where an old price is shown
+ // against a new bag.
+ const signature=bag.map(line=>`${line.productId}:${line.option}:${line.quantity}`).join('|');
+ const [priced,setPriced]=useState<{signature:string;quote:Quote}|null>(null);
+ const quote=priced?.signature===signature?priced.quote:null;
  const lines=bag.map(line=>({line,product:products.find(item=>item.id===line.productId)}))
                 .filter((entry):entry is {line:BagLine;product:Product}=>Boolean(entry.product));
  const total=lines.reduce((sum,{line,product})=>{
@@ -392,8 +415,13 @@ function Bag({products,bag,onChange}:{products:Product[];bag:BagLine[];onChange:
    <aside className="bag-summary" aria-label="Order summary">
     <h2>Order summary</h2>
     <p className="bag-row"><span>Subtotal</span><span>{formatPrice(total)}</span></p>
-    <p className="bag-row muted"><span>Shipping</span><span>Calculated at checkout</span></p>
-    <p className="bag-total"><span>Total</span><strong>{formatPrice(total)}</strong></p>
+    {/* Until a PIN is checked there is no honest figure to show: delivery is
+        priced by the destination, which the bag does not know yet. */}
+    {quote
+     ? <p className="bag-row"><span>Shipping</span><span>{quote.shipping_paise===0?'Free':formatPrice(quote.shipping_paise/100)}</span></p>
+     : <p className="bag-row muted"><span>Shipping</span><span>Calculated at checkout</span></p>}
+    <DeliveryEstimate bag={bag} onQuote={next=>setPriced(next?{signature,quote:next}:null)}/>
+    <p className="bag-total"><span>Total</span><strong>{formatPrice((quote?quote.total_paise/100:total))}</strong></p>
     <Link className="button bag-checkout" to="/checkout">Checkout <ArrowRight size={17}/></Link>
     <Link className="bag-continue" to="/shop">Continue shopping</Link>
     <ul className="bag-trust">
@@ -476,7 +504,7 @@ export default function App(){
  return <AddToBagProvider value={add}>
   <a className="skip-link" href="#content">Skip to content</a>
   <ScrollReset/>
-  <Header count={validBag.reduce((total,line)=>total+line.quantity,0)}/>
+  <Header count={validBag.reduce((total,line)=>total+line.quantity,0)} products={products}/>
   <div id="content">
    {loading&&!products.length
     ? <div className="loading-state" role="status"><PrintCube label="Warming up the shop…"/></div>
@@ -497,7 +525,6 @@ export default function App(){
         {/* The admin publishes category landing pages at this path and links to them,
             so the storefront has to answer it. */}
         <Route path="/category/:slug" element={<CategoryLanding products={products}/>}/>
-        <Route path="/collections" element={<Navigate to="/shop" replace/>}/>
         <Route path="*" element={<NotFound/>}/>
        </Routes>}
   </div>

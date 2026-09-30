@@ -1,45 +1,269 @@
-import {useCallback,useEffect,useState,type FormEvent} from 'react';
-import {ArrowLeft,ArrowRight,Folder,ImageSquare,MagnifyingGlass,Plus,X} from '@phosphor-icons/react';
-import './AdminCategoriesManager.css';
+import {useCallback,useEffect,useMemo,useState,type FormEvent} from 'react';
+import {ArrowLeft,Folder,MagnifyingGlass,Plus} from '@phosphor-icons/react';
 import {AdminImageField} from './AdminImageField';
+import './AdminCategoriesManager.css';
 
 type Api=<T>(path:string,method?:string,body?:unknown)=>Promise<T>;
 type Page<T>={results:T[];next:string|null};
-type Category={id:number;name:string;slug:string;parent:number|null;description:string;sort_order:number;is_active:boolean};
-type Product={id:number;name:string;slug:string;status:string;image:string|null;image_url:string};
-type Collection={id:number;title:string;slug:string;description:string;image:string|null;image_url:string;products:number[];is_active:boolean;sort_order:number};
-type CategoryDraft={name:string;slug:string;parent:string;description:string;sort_order:string;is_active:boolean};
-type CollectionDraft={title:string;slug:string;description:string;image_url:string;products:number[];sort_order:string;is_active:boolean};
-const categoryBlank:CategoryDraft={name:'',slug:'',parent:'',description:'',sort_order:'0',is_active:true};
-const collectionBlank:CollectionDraft={title:'',slug:'',description:'',image_url:'',products:[],sort_order:'0',is_active:false};
+type Category={id:number;name:string;slug:string;parent:number|null;description:string;sort_order:number;is_active:boolean;show_in_navigation:boolean;image_url:string;headline:string;eyebrow:string;seo_title:string;seo_description:string;product_count:number;child_count:number};
+type Draft={name:string;slug:string;parent:string;description:string;sort_order:string;is_active:boolean;show_in_navigation:boolean;image_url:string;headline:string;eyebrow:string;seo_title:string;seo_description:string};
+
+const blank:Draft={name:'',slug:'',parent:'',description:'',sort_order:'0',is_active:true,show_in_navigation:false,image_url:'',headline:'',eyebrow:'',seo_title:'',seo_description:''};
 const slugify=(value:string)=>value.toLowerCase().trim().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
 
-export function AdminCategoriesManager({api}:{api:Api}){
- const [tab,setTab]=useState<'categories'|'collections'>('categories');
- const [categories,setCategories]=useState<Category[]>([]),[collections,setCollections]=useState<Collection[]>([]),[products,setProducts]=useState<Product[]>([]);
- const [categoryId,setCategoryId]=useState<number|null>(null),[collectionId,setCollectionId]=useState<number|null>(null);
- const [categoryDraft,setCategoryDraft]=useState<CategoryDraft>(categoryBlank),[collectionDraft,setCollectionDraft]=useState<CollectionDraft>(collectionBlank);
- const [categoryOpen,setCategoryOpen]=useState(false),[collectionOpen,setCollectionOpen]=useState(false),[search,setSearch]=useState(''),[productSearch,setProductSearch]=useState('');
- const [error,setError]=useState(''),[notice,setNotice]=useState(''),[busy,setBusy]=useState(false);
- const load=useCallback(async()=>{try{const [cats,cols,items]=await Promise.all([api<Page<Category>>('categories/'),api<Page<Collection>>('collections/'),api<Page<Product>>('products/')]);setCategories(cats.results);setCollections(cols.results);setProducts(items.results)}catch(e){setError((e as Error).message)}},[api]);
+/** Saved views, as Shopify's resource lists carry them. */
+const VIEWS=[
+ {key:'all',label:'All'},
+ {key:'active',label:'Active'},
+ {key:'hidden',label:'Hidden'},
+] as const;
+
+const SORTS=[
+ {key:'name',label:'Name A–Z'},
+ {key:'name_desc',label:'Name Z–A'},
+ {key:'products',label:'Most products'},
+ {key:'order',label:'Display order'},
+] as const;
+
+export function AdminCategoriesManager({api,canManage=true}:{api:Api;canManage?:boolean}){
+ const [categories,setCategories]=useState<Category[]>([]);
+ const [selectedId,setSelectedId]=useState<number|null>(null),[draft,setDraft]=useState<Draft>(blank);
+ const [open,setOpen]=useState(false);
+ const [view,setView]=useState<string>('all'),[sort,setSort]=useState<string>('name');
+ const [search,setSearch]=useState('');
+ const [picked,setPicked]=useState<number[]>([]);
+ const [busy,setBusy]=useState(false),[error,setError]=useState(''),[notice,setNotice]=useState('');
+
+ const load=useCallback(async()=>{
+  try{
+   const items:Category[]=[];
+   for(let page=1;page<=100;page++){
+    const data=await api<Page<Category>>(`categories/?page=${page}`);
+    items.push(...data.results);
+    if(!data.next)break;
+   }
+   setCategories(items);
+  }catch(e){setError((e as Error).message)}
+ },[api]);
  useEffect(()=>{const timer=setTimeout(()=>void load(),0);return()=>clearTimeout(timer)},[load]);
- const path=(item:Category)=>{const seen=new Set<number>();const names=[item.name];let parent=categories.find(cat=>cat.id===item.parent);while(parent&&!seen.has(parent.id)){seen.add(parent.id);names.unshift(parent.name);parent=categories.find(cat=>cat.id===parent?.parent)}return names.join(' / ')};
- function newCategory(){setCategoryId(null);setCategoryDraft(categoryBlank);setCategoryOpen(true);setError('');setNotice('')}
- function editCategory(item:Category){setCategoryId(item.id);setCategoryDraft({name:item.name,slug:item.slug,parent:item.parent?String(item.parent):'',description:item.description,sort_order:String(item.sort_order),is_active:item.is_active});setCategoryOpen(true);setError('');setNotice('')}
- async function saveCategory(event:FormEvent){event.preventDefault();setBusy(true);setError('');try{const payload={name:categoryDraft.name.trim(),slug:slugify(categoryDraft.slug||categoryDraft.name),parent:categoryDraft.parent?Number(categoryDraft.parent):null,description:categoryDraft.description.trim(),sort_order:Number(categoryDraft.sort_order),is_active:categoryDraft.is_active};await api(`categories/${categoryId?`${categoryId}/`:''}`,categoryId?'PATCH':'POST',payload);setCategoryOpen(false);setNotice(categoryId?'Category updated.':'Category created.');await load()}catch(e){setError((e as Error).message)}finally{setBusy(false)}}
- function newCollection(){setCollectionId(null);setCollectionDraft(collectionBlank);setCollectionOpen(true);setError('');setNotice('')}
- function editCollection(item:Collection){setCollectionId(item.id);setCollectionDraft({title:item.title,slug:item.slug,description:item.description,image_url:item.image_url,products:item.products,sort_order:String(item.sort_order),is_active:item.is_active});setCollectionOpen(true);setError('');setNotice('')}
- async function saveCollection(event:FormEvent){event.preventDefault();setBusy(true);setError('');try{const payload={title:collectionDraft.title.trim(),slug:slugify(collectionDraft.slug||collectionDraft.title),description:collectionDraft.description.trim(),image_url:collectionDraft.image_url.trim(),products:collectionDraft.products,sort_order:Number(collectionDraft.sort_order),is_active:collectionDraft.is_active};await api(`collections/${collectionId?`${collectionId}/`:''}`,collectionId?'PATCH':'POST',payload);setCollectionOpen(false);setNotice(collectionId?'Collection updated.':'Collection created.');await load()}catch(e){setError((e as Error).message)}finally{setBusy(false)}}
- async function toggleCategory(item:Category){setError('');try{await api(`categories/${item.id}/`,'PATCH',{is_active:!item.is_active});await load()}catch(e){setError((e as Error).message)}}
- async function toggleCollection(item:Collection){setError('');try{await api(`collections/${item.id}/`,'PATCH',{is_active:!item.is_active});await load()}catch(e){setError((e as Error).message)}}
- const visibleCategories=categories.filter(item=>path(item).toLowerCase().includes(search.toLowerCase())).sort((a,b)=>path(a).localeCompare(path(b)));
- const visibleProducts=products.filter(item=>`${item.name} ${item.slug}`.toLowerCase().includes(productSearch.toLowerCase()));
- // The category editor is its own screen, matching collections.
- return <div className="ycat">{!categoryOpen&&<><div className="ycat-head"><div><p className="ycat-kicker">CATALOGUE ORGANIZATION</p><h2>Categories & collections</h2><p>Give shoppers clear ways to discover your styles.</p></div><button className="adm-primary" onClick={tab==='categories'?newCategory:newCollection}><Plus size={17}/> {tab==='categories'?'Add category':'Create collection'}</button></div>
-  <div className="ycat-tabs" role="group" aria-label="Catalogue sections"><button className={tab==='categories'?'active':''} onClick={()=>{setTab('categories');setError('');setNotice('')}}>Categories <span>{categories.length}</span></button><button className={tab==='collections'?'active':''} onClick={()=>{setTab('collections');setError('');setNotice('')}}>Collections <span>{collections.length}</span></button></div>
-  {notice&&<p className="adm-success" role="status">{notice}</p>}{error&&!categoryOpen&&!collectionOpen&&<p className="adm-alert" role="alert">{error}</p>}
-  {tab==='categories'?<section className="ycat-panel"><div className="ycat-panel-head"><div><h3>Category tree</h3><p>Use parent categories to create paths such as Women / Dresses.</p></div><label className="ycat-search"><MagnifyingGlass size={17}/><input aria-label="Search categories" placeholder="Search categories" value={search} onChange={event=>setSearch(event.target.value)}/></label></div>{visibleCategories.length?<div className="ycat-list">{visibleCategories.map(item=><div className="ycat-row" key={item.id}><span className="ycat-icon"><Folder size={19}/></span><div className="ycat-row-main"><strong>{item.name}</strong><small><span className="ycat-trail">{path(item)}</span><code>/{item.slug}</code></small></div><span className={`ycat-state ${item.is_active?'active':'draft'}`}>{item.is_active?'Active':'Hidden'}</span><button className="ycat-text-button" onClick={()=>editCategory(item)}>Edit</button><button className="ycat-text-button" onClick={()=>void toggleCategory(item)}>{item.is_active?'Hide':'Show'}</button></div>)}</div>:<div className="ycat-empty"><Folder size={29}/><strong>No categories found</strong><p>Add a category or try another search.</p></div>}</section>:<section className="ycat-panel"><div className="ycat-panel-head"><div><h3>Manual collections</h3><p>Curate products for seasonal edits, campaigns, and featured groups.</p></div><span className="ycat-info">Only active collections appear in the live catalogue.</span></div>{collections.length?<div className="ycat-list">{collections.map(item=><div className="ycat-row" key={item.id}><span className="ycat-icon ycat-cover">{item.image||item.image_url?<img src={item.image||item.image_url} alt=""/>:<ImageSquare size={19}/>}</span><div className="ycat-row-main"><strong>{item.title}</strong><small><strong className="ycat-count">{item.products.length} product{item.products.length===1?"":"s"}</strong><code>/{item.slug}</code></small></div><span className={`ycat-state ${item.is_active?'active':'draft'}`}>{item.is_active?'Active':'Draft'}</span><button className="ycat-text-button" onClick={()=>editCollection(item)}>Edit</button><button className="ycat-text-button" onClick={()=>void toggleCollection(item)}>{item.is_active?'Unpublish':'Publish'}</button></div>)}</div>:<div className="ycat-empty"><ImageSquare size={29}/><strong>No collections yet</strong><p>Create a collection and choose the products to feature.</p><button onClick={newCollection}>Create collection <ArrowRight size={15}/></button></div>}</section>}</>}
-  {categoryOpen&&<section className="ycat-page" aria-label={categoryId?'Edit category':'Add category'}><button type="button" className="ycat-back" onClick={()=>setCategoryOpen(false)}><ArrowLeft size={16}/> Back to categories</button><div className="ycat-dialog-head"><div><p className="ycat-kicker">CATEGORY DETAILS</p><h3>{categoryId?'Edit category':'Add category'}</h3></div></div>{error&&<p className="adm-alert" role="alert">{error}</p>}<form onSubmit={saveCategory}><label>Name<input required maxLength={100} value={categoryDraft.name} onChange={event=>setCategoryDraft({...categoryDraft,name:event.target.value})} placeholder="Dresses"/></label><label>URL handle<input required value={categoryDraft.slug||slugify(categoryDraft.name)} onChange={event=>setCategoryDraft({...categoryDraft,slug:event.target.value})} placeholder="dresses"/></label><label>Parent category<select value={categoryDraft.parent} onChange={event=>setCategoryDraft({...categoryDraft,parent:event.target.value})}><option value="">Top level</option>{categories.filter(item=>item.id!==categoryId).map(item=><option key={item.id} value={item.id}>{path(item)}</option>)}</select></label><label>Description<textarea value={categoryDraft.description} onChange={event=>setCategoryDraft({...categoryDraft,description:event.target.value})} rows={3} placeholder="Optional category description"/></label><label>Display order<input type="number" min="0" step="1" value={categoryDraft.sort_order} onChange={event=>setCategoryDraft({...categoryDraft,sort_order:event.target.value})}/></label><label className="ycat-check"><input type="checkbox" checked={categoryDraft.is_active} onChange={event=>setCategoryDraft({...categoryDraft,is_active:event.target.checked})}/> Active category</label><div className="ycat-actions"><button type="button" onClick={()=>setCategoryOpen(false)}>Cancel</button><button className="adm-primary" disabled={busy}>{busy?'Saving…':'Save category'}</button></div></form></section>}
-  {collectionOpen&&<div className="ycat-overlay" onMouseDown={event=>{if(event.target===event.currentTarget)setCollectionOpen(false)}}><section className="ycat-dialog" role="dialog" aria-modal="true" aria-label={collectionId?'Edit collection':'Create collection'}><div className="ycat-dialog-head"><div><p className="ycat-kicker">MANUAL COLLECTION</p><h3>{collectionId?'Edit collection':'Create collection'}</h3></div><button aria-label="Close" onClick={()=>setCollectionOpen(false)}><X size={20}/></button></div>{error&&<p className="adm-alert" role="alert">{error}</p>}<form onSubmit={saveCollection}><label>Title<input required maxLength={160} value={collectionDraft.title} onChange={event=>setCollectionDraft({...collectionDraft,title:event.target.value})} placeholder="Everyday essentials"/></label><label>URL handle<input required value={collectionDraft.slug||slugify(collectionDraft.title)} onChange={event=>setCollectionDraft({...collectionDraft,slug:event.target.value})}/></label><label>Description<textarea value={collectionDraft.description} onChange={event=>setCollectionDraft({...collectionDraft,description:event.target.value})} rows={3}/></label><AdminImageField label="Cover image" folder="collections" value={collectionDraft.image_url} onChange={url=>setCollectionDraft({...collectionDraft,image_url:url})}/><div className="ycat-product-picker"><strong>Products <span>{collectionDraft.products.length} selected</span></strong><input aria-label="Find products for collection" placeholder="Search products" value={productSearch} onChange={event=>setProductSearch(event.target.value)}/><div>{visibleProducts.map(item=><label key={item.id}><input type="checkbox" checked={collectionDraft.products.includes(item.id)} onChange={event=>setCollectionDraft({...collectionDraft,products:event.target.checked?[...collectionDraft.products,item.id]:collectionDraft.products.filter(id=>id!==item.id)})}/><span>{item.name}<small>{item.status} · /{item.slug}</small></span></label>)}{!visibleProducts.length&&<p>No products found.</p>}</div></div><label>Display order<input type="number" min="0" step="1" value={collectionDraft.sort_order} onChange={event=>setCollectionDraft({...collectionDraft,sort_order:event.target.value})}/></label><label className="ycat-check"><input type="checkbox" checked={collectionDraft.is_active} onChange={event=>setCollectionDraft({...collectionDraft,is_active:event.target.checked})}/> Publish collection</label><div className="ycat-actions"><button type="button" onClick={()=>setCollectionOpen(false)}>Cancel</button><button className="adm-primary" disabled={busy}>{busy?'Saving…':'Save collection'}</button></div></form></section></div>}
- </div>
+
+ /** "Printers / Resin printers" for a child, and just the name for a top-level
+  *  row — the old trail repeated the name of every top-level category. */
+ const path=useCallback((item:Category)=>{
+  const seen=new Set<number>(),names=[item.name];
+  let parent=categories.find(cat=>cat.id===item.parent);
+  while(parent&&!seen.has(parent.id)){
+   seen.add(parent.id);
+   names.unshift(parent.name);
+   parent=categories.find(cat=>cat.id===parent?.parent);
+  }
+  return names.join(' / ');
+ },[categories]);
+
+ const visible=useMemo(()=>{
+  const term=search.trim().toLowerCase();
+  const rows=categories.filter(item=>
+   (view==='all'||(view==='active')===item.is_active)&&
+   (!term||path(item).toLowerCase().includes(term)||item.slug.includes(term)));
+  const by:Record<string,(a:Category,b:Category)=>number>={
+   name:(a,b)=>path(a).localeCompare(path(b)),
+   name_desc:(a,b)=>path(b).localeCompare(path(a)),
+   products:(a,b)=>(b.product_count??0)-(a.product_count??0)||path(a).localeCompare(path(b)),
+   order:(a,b)=>a.sort_order-b.sort_order||path(a).localeCompare(path(b)),
+  };
+  return [...rows].sort(by[sort]??by.name);
+ },[categories,view,search,sort,path]);
+
+ // A tick must never act on a row that is no longer listed, so the selection is
+ // dropped whenever the view, search or sort changes what is on screen.
+ function requery(apply:()=>void){setPicked([]);apply()}
+
+ const allShown=visible.length>0&&picked.length===visible.length;
+ function toggleAll(){setPicked(allShown?[]:visible.map(item=>item.id))}
+ function togglePick(id:number){setPicked(current=>current.includes(id)?current.filter(value=>value!==id):[...current,id])}
+
+ function start(item?:Category){
+  setSelectedId(item?.id??null);
+  setDraft(item?{name:item.name,slug:item.slug,parent:item.parent?String(item.parent):'',description:item.description,sort_order:String(item.sort_order),is_active:item.is_active,show_in_navigation:item.show_in_navigation,image_url:item.image_url||'',headline:item.headline||'',eyebrow:item.eyebrow||'',seo_title:item.seo_title||'',seo_description:item.seo_description||''}:blank);
+  setOpen(true);setError('');setNotice('');window.scrollTo(0,0);
+ }
+
+ async function save(event:FormEvent){
+  event.preventDefault();setBusy(true);setError('');
+  try{
+   await api(`categories/${selectedId?`${selectedId}/`:''}`,selectedId?'PATCH':'POST',{
+    name:draft.name.trim(),slug:slugify(draft.slug||draft.name),
+    parent:draft.parent?Number(draft.parent):null,
+    description:draft.description.trim(),sort_order:Number(draft.sort_order),
+    is_active:draft.is_active,show_in_navigation:draft.show_in_navigation,
+    image_url:draft.image_url.trim(),headline:draft.headline.trim(),eyebrow:draft.eyebrow.trim(),
+    seo_title:draft.seo_title.trim(),seo_description:draft.seo_description.trim(),
+   });
+   setOpen(false);setNotice(selectedId?'Category updated.':'Category created.');
+   await load();
+  }catch(e){setError((e as Error).message)}finally{setBusy(false)}
+ }
+
+ async function toggle(item:Category){
+  setError('');
+  try{
+   await api(`categories/${item.id}/`,'PATCH',{is_active:!item.is_active});
+   setNotice(item.is_active?'Category hidden.':'Category activated.');
+   await load();
+  }catch(e){setError((e as Error).message)}
+ }
+
+ /** Bulk activate or hide. Reports per category what did not happen and why
+  *  rather than claiming a clean sweep. */
+ async function bulkActive(next:boolean){
+  setBusy(true);setError('');setNotice('');
+  const chosen=categories.filter(item=>picked.includes(item.id));
+  const failures:string[]=[];
+  let changed=0;
+  for(const item of chosen){
+   if(item.is_active===next)continue;
+   try{await api(`categories/${item.id}/`,'PATCH',{is_active:next});changed+=1}
+   catch(e){failures.push(`${item.name}: ${(e as Error).message}`)}
+  }
+  setBusy(false);setPicked([]);
+  if(failures.length)setError(`${failures.length} of ${chosen.length} could not be changed. ${failures.join(' ')}`);
+  else setNotice(`${changed} categor${changed===1?'y':'ies'} ${next?'activated':'hidden'}.`);
+  await load();
+ }
+
+ if(open)return <div className="ycat">
+  <section className="ycat-page" aria-label={selectedId?'Edit category':'Add category'}>
+   <button type="button" className="ycat-back" onClick={()=>setOpen(false)}><ArrowLeft size={16}/> Categories</button>
+   <div className="ycat-dialog-head"><div><h3>{selectedId?draft.name||'Edit category':'Add category'}</h3></div></div>
+   {error&&<p className="adm-alert" role="alert">{error}</p>}
+   <form onSubmit={save}>
+    {/* Shopify's editor shape: the record's own fields in the main column,
+        the decisions about it in cards down the side. */}
+    <div className="ycat-editor">
+     <div className="ycat-main">
+      <section className="ycat-card">
+       <h4>Category</h4>
+       <label>Name<input required maxLength={100} disabled={!canManage} value={draft.name} onChange={event=>setDraft({...draft,name:event.target.value})} placeholder="Resin printers"/></label>
+       <label>Description<textarea disabled={!canManage} value={draft.description} onChange={event=>setDraft({...draft,description:event.target.value})} rows={4}/></label>
+      </section>
+      <section className="ycat-card">
+       <h4>Storefront page</h4>
+       {/* These three were model fields the admin never exposed, so the tile on
+           the homepage and the hero on /category/<handle> could not be changed
+           without editing the database. */}
+       <label>Eyebrow<input maxLength={80} disabled={!canManage} value={draft.eyebrow} onChange={event=>setDraft({...draft,eyebrow:event.target.value})} placeholder="3D EVOLUTION"/></label>
+       <label>Headline<input maxLength={180} disabled={!canManage} value={draft.headline} onChange={event=>setDraft({...draft,headline:event.target.value})} placeholder="Falls back to the category name"/></label>
+      </section>
+      <section className="ycat-card">
+       <h4>Search engine listing</h4>
+       <label>URL handle<input required disabled={!canManage} value={draft.slug||slugify(draft.name)} onChange={event=>setDraft({...draft,slug:event.target.value})}/></label>
+       <p className="ycat-help">/category/{slugify(draft.slug||draft.name)||'handle'}</p>
+       <label>Page title<input maxLength={180} disabled={!canManage} value={draft.seo_title} onChange={event=>setDraft({...draft,seo_title:event.target.value})}/></label>
+       <label>Meta description<textarea maxLength={320} disabled={!canManage} value={draft.seo_description} onChange={event=>setDraft({...draft,seo_description:event.target.value})} rows={2}/></label>
+      </section>
+     </div>
+     <aside className="ycat-side">
+      <section className="ycat-card">
+       <h4>Status</h4>
+       <label className="ycat-check"><input type="checkbox" disabled={!canManage} checked={draft.is_active} onChange={event=>setDraft({...draft,is_active:event.target.checked})}/> Active</label>
+       <p className="ycat-help">A hidden category stays in the admin but its storefront page 404s.</p>
+       <label className="ycat-check"><input type="checkbox" disabled={!canManage} checked={draft.show_in_navigation} onChange={event=>setDraft({...draft,show_in_navigation:event.target.checked})}/> Show in navigation</label>
+      </section>
+      <section className="ycat-card">
+       <h4>Category image</h4>
+       {canManage
+        ? <AdminImageField label="Image" folder="categories" value={draft.image_url} onChange={url=>setDraft({...draft,image_url:url})}/>
+        : draft.image_url
+         ? <img src={draft.image_url} alt={draft.name} style={{maxWidth:'100%',borderRadius:8}}/>
+         : <p className="ycat-help">No image</p>}
+       <p className="ycat-help">Used for the homepage tile and the category page. Without one the tile falls back to a photograph of something in the category.</p>
+      </section>
+      <section className="ycat-card">
+       <h4>Organization</h4>
+       <label>Parent category
+        <select disabled={!canManage} value={draft.parent} onChange={event=>setDraft({...draft,parent:event.target.value})}>
+         <option value="">Top level</option>
+         {categories.filter(item=>item.id!==selectedId).map(item=><option key={item.id} value={item.id}>{path(item)}</option>)}
+        </select>
+       </label>
+       <label>Display order<input type="number" min="0" disabled={!canManage} value={draft.sort_order} onChange={event=>setDraft({...draft,sort_order:event.target.value})}/></label>
+      </section>
+     </aside>
+    </div>
+    <div className="ycat-actions">
+     <button type="button" onClick={()=>setOpen(false)}>Cancel</button>
+     {canManage&&<button className="adm-primary" disabled={busy}>{busy?'Saving…':'Save'}</button>}
+    </div>
+   </form>
+  </section>
+ </div>;
+
+ return <div className="ycat">
+  <div className="ycat-head">
+   <div><h2>Categories</h2><p>Organize the product catalogue into a clear hierarchy.</p></div>
+   {canManage&&<button className="adm-primary" onClick={()=>start()}><Plus size={17}/> Add category</button>}
+  </div>
+  {notice&&<p className="adm-success" role="status">{notice}</p>}
+  {error&&<p className="adm-alert" role="alert">{error}</p>}
+
+  <section className="ycat-panel">
+   <div className="ycat-views" role="group" aria-label="Category views">
+    {VIEWS.map(item=><button key={item.key} className={view===item.key?'active':''}
+      onClick={()=>requery(()=>setView(item.key))}>
+     {item.label}<span>{item.key==='all'?categories.length:categories.filter(row=>row.is_active===(item.key==='active')).length}</span>
+    </button>)}
+   </div>
+
+   <div className="ycat-filters">
+    <label className="ycat-search">
+     <MagnifyingGlass size={17}/>
+     <input aria-label="Search categories" placeholder="Search and filter categories" value={search} onChange={event=>requery(()=>setSearch(event.target.value))}/>
+    </label>
+    <select aria-label="Sort categories" value={sort} onChange={event=>requery(()=>setSort(event.target.value))}>
+     {SORTS.map(item=><option key={item.key} value={item.key}>{item.label}</option>)}
+    </select>
+   </div>
+
+   {picked.length>0&&canManage&&<div className="ycat-bulk" role="status">
+    <span>{picked.length} selected</span>
+    <div>
+     <button type="button" disabled={busy} onClick={()=>void bulkActive(true)}>Activate</button>
+     <button type="button" disabled={busy} onClick={()=>void bulkActive(false)}>Hide</button>
+     <button type="button" disabled={busy} onClick={()=>setPicked([])}>Clear</button>
+    </div>
+   </div>}
+
+   {visible.length?<div className="ycat-table-wrap">
+    <table>
+     <thead><tr>
+      {canManage&&<th className="ycat-tick"><input type="checkbox" aria-label="Select all categories" checked={allShown} onChange={toggleAll}/></th>}
+      <th>Category</th><th>Handle</th><th>Parent</th>
+      <th className="ycat-num">Products</th><th>Navigation</th><th>Status</th><th></th>
+     </tr></thead>
+     <tbody>{visible.map(item=>{
+      const parent=categories.find(cat=>cat.id===item.parent);
+      return <tr key={item.id} className={picked.includes(item.id)?'ycat-picked':undefined}>
+       {canManage&&<td className="ycat-tick"><input type="checkbox" aria-label={`Select ${item.name}`} checked={picked.includes(item.id)} onChange={()=>togglePick(item.id)}/></td>}
+       <td>
+        <button className="ycat-title" onClick={()=>start(item)}>
+         <span className="ycat-icon"><Folder size={18}/></span>
+         <strong>{item.name}</strong>
+        </button>
+       </td>
+       <td><code>/{item.slug}</code></td>
+       <td className="ycat-muted">{parent?parent.name:'—'}</td>
+       <td className="ycat-num">{item.product_count??0}</td>
+       <td className="ycat-muted">{item.show_in_navigation?'Shown':'—'}</td>
+       <td><span className={`ycat-state ${item.is_active?'active':'draft'}`}>{item.is_active?'Active':'Hidden'}</span></td>
+       <td>{canManage&&<button className="ycat-text-button" onClick={()=>void toggle(item)}>{item.is_active?'Hide':'Show'}</button>}</td>
+      </tr>;
+     })}</tbody>
+    </table>
+   </div>:<div className="ycat-empty">
+    <Folder size={29}/>
+    <strong>No categories found</strong>
+    <p>Add a category or try another search.</p>
+   </div>}
+  </section>
+ </div>;
 }

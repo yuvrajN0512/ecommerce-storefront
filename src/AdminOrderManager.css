@@ -11,3 +11,22 @@
 .yorders-row:hover .yorders-row-arrow{color:#4a4a4a;transform:translateX(2px)}
 .yorders-row-arrow{transition:color .14s,transform .14s}
 .yorders-check{cursor:default}
+
+.yorders-head-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.yorders-ship-manual{margin-top:18px;padding:16px;border:1px solid #e2e2e2;border-radius:8px}
+.yorders-ship-manual>strong{font-size:13px}
+.yorders-ship-manual>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:13px 0}
+.yorders-ship-manual label,.yorders-return label{display:grid;gap:6px;font-size:12px;font-weight:600}
+.yorders-ship-manual input,.yorders-return input,.yorders-return textarea,.yorders-note{width:100%;min-width:0;border:1px solid #d7d7d7;border-radius:8px;padding:10px 12px;background:#fff;color:#303030;font:inherit;font-size:13px}
+.yorders-ship-manual button{margin-top:4px}
+.yorders-return>p{font-size:13px;line-height:1.6;white-space:pre-wrap}
+.yorders-return .yorders-actions{align-items:center}
+.yorders-activity ol{list-style:none;margin:16px 0 0;padding:0;border-left:2px solid #e5e5e5}
+.yorders-activity li{position:relative;display:grid;gap:3px;margin:0 0 17px 17px;font-size:12px}
+.yorders-activity li::before{content:'';position:absolute;left:-23px;top:3px;width:9px;height:9px;border-radius:50%;background:#777}
+.yorders-activity li:last-child{margin-bottom:0}
+.yorders-activity time,.yorders-activity li span{color:#858585}
+.yorders-note{resize:vertical;margin:8px 0 10px}
+.yorders-payment-review{display:grid;justify-items:start;gap:8px;margin-top:14px}
+.yorders-payment-review p{margin:0;font-size:12px;color:#666}
+@media(max-width:700px){.yorders-head-actions{width:100%}.yorders-ship-manual>div{grid-template-columns:1fr}}

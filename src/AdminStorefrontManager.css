@@ -1,0 +1,100 @@
+/* ---------- Online store (30 September 2026) ----------
+   The one place the owner edits what the storefront shows. Built on the same
+   resource-list shape as Inventory, Categories and Customers so the admin reads
+   as one product: saved views, a filter bar, a table, bulk actions, and an
+   editor with the record's own fields in the main column and the decisions
+   about it in cards down the side. */
+.ystore{max-width:1180px;color:#313131}
+.ystore button{cursor:pointer}
+
+.ystore-head{display:flex;align-items:center;justify-content:space-between;gap:18px;margin-bottom:24px}
+.ystore-head h2{font:600 31px -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;letter-spacing:-.6px;margin:0}
+.ystore-head p{font-size:12.5px;color:#8c8c8c;margin:7px 0 0}
+.ystore-head-actions{display:flex;align-items:center;gap:10px}
+.ystore-view{display:inline-flex;align-items:center;border:1px solid #e0e0e0;border-radius:8px;
+ padding:9px 13px;font-size:12.5px;color:#4e4e4e;background:#fff;text-decoration:none}
+.ystore-view:hover{border-color:#cfcfcf;background:#f6f6f6;color:#1c1c1c}
+
+.ystore-panel{background:#fff;border:1px solid #e2e2e2;border-radius:12px;box-shadow:0 4px 16px #1c352009;overflow:hidden}
+
+.ystore-views{display:flex;gap:2px;overflow-x:auto;border-bottom:1px solid #e2e2e2;padding:0 13px}
+.ystore-views button{padding:13px 15px;border:0;border-bottom:2px solid transparent;background:none;
+ font-size:13px;color:#868686;white-space:nowrap}
+.ystore-views button.active{border-bottom-color:#5d5d5d;color:#484848;font-weight:650}
+.ystore-views button span{display:inline-block;margin-left:6px;padding:1px 6px;border-radius:9px;
+ background:#ececec;color:#6e6e6e;font-size:10px;font-variant-numeric:tabular-nums}
+
+.ystore-filters{display:flex;gap:9px;flex-wrap:wrap;padding:17px;border-bottom:1px solid #ebebeb}
+.ystore-search{display:flex;align-items:center;gap:8px;flex:1;min-width:240px;
+ border:1px solid #e0e0e0;border-radius:8px;padding:0 11px;color:#949494}
+.ystore-search input{flex:1;min-width:0;border:0;background:transparent;outline:0;padding:10px 0;font-size:13px}
+
+.ystore-bulk{display:flex;align-items:center;justify-content:space-between;gap:14px;
+ padding:11px 18px;background:#f6f6f6;border-bottom:1px solid #e6e6e6;font-size:12px;color:#4a4a4a}
+.ystore-bulk>div{display:flex;gap:8px}
+.ystore-bulk button{border:1px solid #d9d9d9;border-radius:7px;padding:7px 12px;background:#fff;color:#454545;font-size:12px}
+.ystore-bulk button:disabled{opacity:.5;cursor:default}
+
+.ystore-table-wrap{overflow-x:auto}
+.ystore table{width:100%;min-width:840px;border-collapse:collapse;text-align:left}
+.ystore th{font-size:12px;font-weight:600;color:#8f8f8f;background:#f8f8f8;padding:13px}
+.ystore td{font-size:13px;padding:12px 13px;border-bottom:1px solid #efefef;white-space:nowrap}
+.ystore tbody tr:hover td{background:#fafafa}
+.ystore-picked td{background:#f4f7fb}
+.ystore-tick{width:1%;padding-right:0}
+.ystore-tick input{accent-color:#4a4a4a}
+.ystore-num{text-align:right;font-variant-numeric:tabular-nums;width:1%}
+.ystore th.ystore-num{text-align:right}
+.ystore-muted{color:#8f8f8f}
+.ystore td code{font-size:12px;color:#7a7a7a;background:#f4f4f4;border-radius:5px;padding:2px 6px}
+
+/* The title is the way into the record, as every row in this admin is. */
+.ystore-title{display:flex;align-items:center;gap:11px;background:none;border:0;padding:0;text-align:left}
+.ystore-title strong{display:block;font-size:13px;font-weight:600;color:#2f2f2f}
+.ystore-title small{display:block;font-size:11.5px;color:#9a9a9a;margin-top:3px;
+ max-width:320px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ystore-title:hover strong{text-decoration:underline}
+/* Contained, not cropped: a banner is wide artwork and a cover crop of it in a
+   small square says nothing about what is actually on the slide. */
+.ystore-thumb{display:grid;place-items:center;width:56px;height:36px;flex:none;border-radius:7px;
+ background:#fff;border:1px solid #ececec;color:#b4b4b4;overflow:hidden}
+.ystore-thumb img{width:100%;height:100%;object-fit:contain}
+
+.ystore-state{display:inline-block;font-size:11.5px;font-weight:600;border-radius:20px;padding:4px 10px}
+.ystore-state.live{background:#eaf4ee;color:#2f6b47}
+.ystore-state.hidden{background:#f2f2f2;color:#7c7c7c}
+.ystore-text-button{font-size:12px;color:#565656;padding:6px;background:none;border:0}
+
+.ystore-empty{display:flex;align-items:center;justify-content:center;flex-direction:column;
+ min-height:240px;color:#9c9c9c;text-align:center;padding:25px}
+.ystore-empty strong{font-size:13.5px;color:#5e5e5e;margin-top:12px}
+.ystore-empty p{font-size:12px;margin:7px 0}
+
+/* ---- the editor ---- */
+.ystore-page{max-width:1080px}
+.ystore-back{display:inline-flex;align-items:center;gap:7px;margin-bottom:18px;padding:7px 11px 7px 8px;
+ border:1px solid #e0e0e0;border-radius:8px;background:#fff;color:#4e4e4e;font-size:12.5px}
+.ystore-back:hover{background:#f4f4f4;color:#1c1c1c;border-color:#cfcfcf}
+.ystore-page-head h3{font-size:23px;margin:0 0 20px}
+.ystore-editor{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:16px;align-items:start}
+.ystore-card{background:#fff;border:1px solid #e4e4e4;border-radius:11px;padding:16px;margin-bottom:16px}
+.ystore-card h4{margin:0 0 12px;font-size:14px;font-weight:650;color:#3a3a3a}
+.ystore-card label{display:grid;gap:7px;margin-bottom:13px;font-size:12px;font-weight:600;color:#5c5c5c}
+.ystore-card label:last-child{margin-bottom:0}
+.ystore-card input:not([type=checkbox]),.ystore-card select,.ystore-card textarea{
+ width:100%;border:1px solid #e0e0e0;border-radius:7px;padding:10px 11px;font-size:13px;
+ background:#fff;min-height:40px;resize:vertical}
+.ystore-check{display:flex;align-items:center;gap:9px;margin-bottom:8px}
+.ystore-check input{accent-color:#4a4a4a}
+.ystore-help{font-size:11.5px;color:#8f8f8f;margin:-4px 0 12px}
+.ystore-actions{display:flex;align-items:center;justify-content:flex-end;gap:17px;margin-top:8px}
+.ystore-actions>button:first-child{font-size:12px;color:#767676;background:none;border:0}
+
+@media(max-width:900px){
+ .ystore-editor{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:700px){
+ .ystore-head{align-items:flex-start;flex-direction:column}
+ .ystore-head h2{font-size:25px}
+ .ystore-title small{max-width:150px}
+}

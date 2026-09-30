@@ -1,5 +1,5 @@
 import {useCallback,useEffect,useState,type FormEvent} from 'react';
-import {ArrowClockwise,ArrowRight,CaretDown,House,Tag,ClipboardText,Package,Gear,SignOut,Storefront,WarningCircle,Users,Folder,Ticket,ImageSquare,CreditCard,Stack,Truck} from '@phosphor-icons/react';
+import {ArrowClockwise,ArrowRight,CaretDown,House,Tag,ClipboardText,Package,Gear,SignOut,Storefront,WarningCircle,Users,Folder,Ticket,CreditCard,Stack,Truck} from '@phosphor-icons/react';
 import {SettingsDetails} from './AdminModules';
 import {AdminOverview,type OverviewData} from './AdminOverview';
 import './AdminOverview.css';
@@ -7,19 +7,17 @@ import {ProductManager} from './AdminProductManager';
 import {OrderManager} from './AdminOrderManager';
 import {AdminInventoryManager} from './AdminInventoryManager';
 import {AdminCategoriesManager} from './AdminCategoriesManager';
+import {AdminStorefrontManager} from './AdminStorefrontManager';
 import {PaymentReviewManager} from './AdminOperations';
-import {AdminCollectionsManager} from './AdminCollectionsManager';
 import {AdminCustomersManager} from './AdminCustomersManager';
 import {AdminDiscountsManager} from './AdminDiscountsManager';
 import {AdminShippingManager} from './AdminShippingManager';
-import {AdminContentManager} from './AdminContentManager';
-import {AdminStorePagesManager} from './AdminStorePagesManager';
 import {AdminShippingRates} from './AdminShippingRates';
 import {AdminStaffPermissions} from './AdminStaffPermissions';
 import './admin.css';
 import './admin-theme.css';
 
-type Section='overview'|'orders'|'payments'|'shipping'|'products'|'inventory'|'categories'|'collections'|'coupons'|'customers'|'store_pages'|'content'|'banners'|'shipping_rates'|'settings';
+type Section='overview'|'orders'|'payments'|'shipping'|'products'|'inventory'|'categories'|'storefront'|'coupons'|'customers'|'shipping_rates'|'settings';
 type Dashboard=OverviewData;
 type Order={id:number;number:string;guest_name:string;mobile:string;city:string;pincode:string;status:string;payment_method:string;payment_status:string;total_paise:number;created_at:string;items:{name:string;size:string;quantity:number}[];tracking_number:string};
 type Settings={checkout_enabled:boolean;cod_enabled:boolean;tax_policy_confirmed:boolean;store_name:string;hidden_sections:string[]};
@@ -37,21 +35,16 @@ type NavItem={key:Section;label:string;Icon:typeof House;need:string;children?:N
 const nav:NavItem[]=[
  {key:'overview',label:'Home',Icon:House,need:'reports.view'},
  {key:'orders',label:'Orders',Icon:ClipboardText,need:'orders.view',children:[
-  {key:'payments',label:'Payments',Icon:CreditCard,need:'orders.capture_payment'},
- 
   {key:'shipping',label:'Shipments',Icon:Truck,need:'shipping.book'},
  ]},
+ {key:'payments',label:'Payments',Icon:CreditCard,need:'orders.capture_payment'},
  {key:'products',label:'Products',Icon:Tag,need:'products.view',children:[
-  {key:'collections',label:'Collections',Icon:Stack,need:'products.view'},
   {key:'inventory',label:'Inventory',Icon:Package,need:'products.view'},
   {key:'categories',label:'Categories',Icon:Folder,need:'products.view'},
  ]},
+ {key:'storefront',label:'Online store',Icon:Storefront,need:'content.manage'},
  {key:'customers',label:'Customers',Icon:Users,need:'customers.view'},
  {key:'coupons',label:'Discounts',Icon:Ticket,need:'discounts.manage'},
- {key:'content',label:'Content',Icon:ImageSquare,need:'content.manage',children:[
-  {key:'banners',label:'Banners',Icon:ImageSquare,need:'content.manage'},
-  {key:'store_pages',label:'Store pages',Icon:Storefront,need:'content.manage'},
- ]},
  {key:'shipping_rates',label:'Shipping and delivery',Icon:Truck,need:'shipping.rates'},
  {key:'settings',label:'Settings',Icon:Gear,need:'settings.manage'},
 ];
@@ -66,7 +59,7 @@ function visibleNav(allowed:Set<string>,hidden:Set<string>):NavItem[]{
   .filter(item=>shown(item)||(item.children&&item.children.length));
 }
 /* These managers render their own page header, so the shell heading would duplicate it. */
-const ownHeader=new Set<Section>(['orders','payments','shipping','products','collections','inventory','categories','customers','coupons','content','banners','store_pages']);
+const ownHeader=new Set<Section>(['orders','payments','shipping','products','storefront','inventory','categories','customers','coupons']);
 
 type SettingsTab='store'|'checkout'|'sections'|'staff';
 const SETTINGS_TABS:{key:SettingsTab;label:string;note:string;Icon:typeof Gear;need?:string}[]=[
@@ -82,6 +75,7 @@ export function AdminApp(){
  const [busy,setBusy]=useState(false),[error,setError]=useState(''),[message,setMessage]=useState('');
  const [dashboard,setDashboard]=useState<Dashboard|null>(null),[orders,setOrders]=useState<Order[]>([]),[settings,setSettings]=useState<Settings|null>(null);
  const [overviewDays,setOverviewDays]=useState(30);
+ const [homeOrderView,setHomeOrderView]=useState('all');
  const [revision,setRevision]=useState(0);
  // null means the open nav group follows the current screen; a caret click pins one.
  const [openGroup,setOpenGroup]=useState<string|null>(null);
@@ -97,6 +91,7 @@ export function AdminApp(){
   }catch(e){setError((e as Error).message)}finally{setBusy(false)}
  },[session,overviewDays]);
  useEffect(()=>{request<{authenticated:boolean;username?:string;is_owner?:boolean;permissions?:string[]}>('session/').then(setSession).catch(()=>setSession({authenticated:false}))},[]);
+ useEffect(()=>{window.scrollTo(0,0)},[section]);
  useEffect(()=>{const timer=setTimeout(()=>void load(section),0);return()=>clearTimeout(timer)},[section,load]);
  async function act(fn:()=>Promise<unknown>){setBusy(true);setError('');setMessage('');try{await fn();setMessage('Saved successfully.');setRevision(value=>value+1);await load(section)}catch(e){setError((e as Error).message)}finally{setBusy(false)}}
  if(!session)return <main className="adm-auth"><p>Opening 3D Evolution admin…</p></main>;
@@ -109,9 +104,9 @@ export function AdminApp(){
  const current=reachable.some(item=>item.key===section)?section:(reachable[0]?.key??section);
  if(current!==section){setSection(current);return null}
  const title=flatNav.find(item=>item.key===section)?.label||'Home';
- return <div className="adm-shell"><aside className="adm-sidebar"><div className="adm-brand"><span className="adm-brand-mark">3D</span><span><strong>3D Evolution</strong><small>STORE ADMIN</small></span></div><p className="adm-nav-label">WORKSPACE</p><nav aria-label="Admin navigation">{menu.map(item=>{const holdsSection=section===item.key||!!item.children?.some(child=>child.key===section);const open=openGroup===null?holdsSection:openGroup===item.key;return <div key={item.key} className={`adm-nav-group${open?' open':''}`}><button className={section===item.key?'active':''} aria-current={section===item.key?'page':undefined} onClick={()=>{setSection(item.key);setMessage('');if(item.children)setOpenGroup(item.key)}}><item.Icon size={19} weight={section===item.key?'fill':'regular'}/>{item.label}{item.key==='orders'&&(dashboard?.orders_to_fulfil??0)>0&&<em>{dashboard?.orders_to_fulfil}</em>}</button>{item.children&&<button className="adm-nav-caret" type="button" aria-expanded={open} aria-label={`${open?'Collapse':'Expand'} ${item.label}`} onClick={()=>setOpenGroup(open?'':item.key)}><CaretDown size={13} weight="bold"/></button>}{item.children&&<div className={`adm-subnav${open?' open':''}`}>{item.children.map(child=><button key={child.key} className={section===child.key?'active':''} aria-current={section===child.key?'page':undefined} onClick={()=>{setSection(child.key);setMessage('')}}>{child.label}</button>)}</div>}</div>})}</nav><div className="adm-side-bottom"><a href="/" target="_blank" rel="noreferrer"><Storefront size={19}/> View storefront <ArrowRight size={15}/></a><button onClick={()=>void act(async()=>{await request('logout/','POST');setSession({authenticated:false})})}><SignOut size={19}/> Sign out</button></div></aside><div className="adm-main"><header className="adm-top"><button className="adm-mobile-brand" onClick={()=>setSection('overview')}>3D Evolution <span>ADMIN</span></button><span className="adm-top-store">3D Evolution / Store operations</span><div className="adm-top-right"><span className="adm-live"><i/> Staff workspace</span><span className="adm-avatar">{session.username?.slice(0,1).toUpperCase()}</span></div></header><main className={`adm-content${ownHeader.has(section)?' adm-has-own-header':''}`}><div className="adm-heading"><div><p className="adm-eyebrow">3D EVOLUTION COMMERCE</p><h1>{title}</h1><p>{section==='overview'?'A clear view of what needs your attention today.':section==='orders'?'Track orders from placement through delivery.':section==='payments'?'Review online payments and reserved stock.':section==='shipping'?'Book iCarry shipments and track delivery progress.':section==='products'?'Manage the products customers see in your store.':section==='inventory'?'Keep variant-level stock accurate and traceable.':section==='categories'?'Organize your product catalogue.':section==='collections'?'Curate product groups for campaigns and storefront discovery.':section==='customers'?'Review guest order history, spending and delivery details.':section==='coupons'?'Create, schedule and control customer discount codes.':section==='store_pages'?'Create and publish dedicated category landing pages.':section==='content'?'Manage homepage campaigns, hero slides and promotional content.':section==='shipping_rates'?'Set what delivery costs, by state.':'Set the rules for taking orders.'}</p></div><button className="adm-refresh" disabled={busy} onClick={()=>void load(section)}><ArrowClockwise size={17}/> Refresh</button></div>{error&&<div className="adm-alert" role="alert"><WarningCircle size={20}/>{error}</div>}{message&&<div className="adm-success" role="status">{message}</div>}{busy&&<div className="adm-progress"/>}
- {section==='overview'&&<AdminOverview data={dashboard} orders={orders} days={overviewDays} busy={busy} onDaysChange={setOverviewDays} onRefresh={()=>void load('overview')} onNavigate={setSection}/>} 
- {section==='orders'&&<OrderManager api={request}/>}
+ return <div className="adm-shell"><aside className="adm-sidebar"><div className="adm-brand"><span className="adm-brand-mark">3D</span><span><strong>3D Evolution</strong><small>STORE ADMIN</small></span></div><p className="adm-nav-label">WORKSPACE</p><nav aria-label="Admin navigation">{menu.map(item=>{const holdsSection=section===item.key||!!item.children?.some(child=>child.key===section);const open=openGroup===null?holdsSection:openGroup===item.key;return <div key={item.key} className={`adm-nav-group${open?' open':''}`}><button className={section===item.key?'active':''} aria-current={section===item.key?'page':undefined} onClick={()=>{setSection(item.key);setMessage('');if(item.children)setOpenGroup(item.key)}}><item.Icon size={19} weight={section===item.key?'fill':'regular'}/>{item.label}{item.key==='orders'&&(dashboard?.orders_to_fulfil??0)>0&&<em>{dashboard?.orders_to_fulfil}</em>}</button>{item.children&&<button className="adm-nav-caret" type="button" aria-expanded={open} aria-label={`${open?'Collapse':'Expand'} ${item.label}`} onClick={()=>setOpenGroup(open?'':item.key)}><CaretDown size={13} weight="bold"/></button>}{item.children&&<div className={`adm-subnav${open?' open':''}`}>{item.children.map(child=><button key={child.key} className={section===child.key?'active':''} aria-current={section===child.key?'page':undefined} onClick={()=>{setSection(child.key);setMessage('')}}>{child.label}</button>)}</div>}</div>})}</nav><div className="adm-side-bottom"><a href="/" target="_blank" rel="noreferrer"><Storefront size={19}/> View storefront <ArrowRight size={15}/></a><button onClick={()=>void act(async()=>{await request('logout/','POST');setSession({authenticated:false})})}><SignOut size={19}/> Sign out</button></div></aside><div className="adm-main"><header className="adm-top"><button className="adm-mobile-brand" onClick={()=>setSection('overview')}>3D Evolution <span>ADMIN</span></button><span className="adm-top-store">3D Evolution / Store operations</span><div className="adm-top-right"><span className="adm-live"><i/> Staff workspace</span><span className="adm-avatar">{session.username?.slice(0,1).toUpperCase()}</span></div></header><main className={`adm-content${ownHeader.has(section)?' adm-has-own-header':''}`}><div className="adm-heading"><div><p className="adm-eyebrow">3D EVOLUTION COMMERCE</p><h1>{title}</h1><p>{section==='overview'?'A clear view of what needs your attention today.':section==='orders'?'Track orders from placement through delivery.':section==='payments'?'Review online payments and reserved stock.':section==='shipping'?'Book iCarry shipments and track delivery progress.':section==='products'?'Manage the products customers see in your store.':section==='inventory'?'Keep variant-level stock accurate and traceable.':section==='categories'?'Organize your product catalogue.':section==='customers'?'Review guest order history, spending and delivery details.':section==='coupons'?'Create, schedule and control customer discount codes.':section==='shipping_rates'?'Set what delivery costs, by state.':'Set the rules for taking orders.'}</p></div><button className="adm-refresh" disabled={busy} onClick={()=>void load(section)}><ArrowClockwise size={17}/> Refresh</button></div>{error&&<div className="adm-alert" role="alert"><WarningCircle size={20}/>{error}</div>}{message&&<div className="adm-success" role="status">{message}</div>}{busy&&<div className="adm-progress"/>}
+ {section==='overview'&&<AdminOverview data={dashboard} orders={orders} days={overviewDays} busy={busy} permissions={session.permissions||[]} onDaysChange={setOverviewDays} onNavigate={(page,view)=>{if(page==='orders')setHomeOrderView(view||'all');setSection(page)}}/>}
+ {section==='orders'&&<OrderManager key={homeOrderView} api={request} permissions={session.permissions||[]} initialView={homeOrderView}/>}
  {section==='payments'&&<PaymentReviewManager api={request} onOpenOrders={()=>setSection('orders')}/>}
  {section==='shipping'&&<AdminShippingManager api={request} onOpenOrders={()=>setSection('orders')}/>}
  {section==='shipping_rates'&&<AdminShippingRates api={request}/>}
@@ -136,13 +131,10 @@ export function AdminApp(){
    {settingsTab==='staff'&&allowed.has('staff.manage')&&<AdminStaffPermissions api={request}/>}
   </div>
  </div>}
- {section==='categories'&&<AdminCategoriesManager api={request}/>}
- {section==='collections'&&<AdminCollectionsManager api={request}/>}
+ {section==='storefront'&&<AdminStorefrontManager api={request} canManage={allowed.has('content.manage')}/>}
+ {section==='categories'&&<AdminCategoriesManager api={request} canManage={allowed.has('categories.manage')}/>}
  {section==='coupons'&&<AdminDiscountsManager api={request}/>}
  {section==='customers'&&<AdminCustomersManager api={request}/>}
- {section==='content'&&<AdminContentManager api={request}/>}
- {section==='banners'&&<AdminContentManager api={request} initialTab="promo"/>}
- {section==='store_pages'&&<AdminStorePagesManager api={request}/>}
  
  
  

@@ -1,5 +1,9 @@
 # Prototype Instructions
 
+## Admin content reset (30 September 2026)
+
+The owner removed the current Content group, including Banners and Store pages, from the staff dashboard while preparing a new plan. Keep those screens and their old frontend components out of the admin until the replacement plan is supplied. Existing storefront content and backend data remain in place.
+
 Run the local server yourself and open the preview in the browser available to this environment. Do not give the user server-start instructions when you can run it.
 
 Before making substantial visual changes, use the Product Design plugin's `get-context` skill when the visual source is unclear or no longer matches the current goal. When the user gives durable prototype-specific design feedback, preferences, or decisions, record them in `AGENTS.md`.
@@ -64,11 +68,17 @@ The four figures on Home are tabs, not static cards. Selecting one plots its dai
 
 Orders and customers are counted on the day the order was placed, matching their headline figures, and customers are distinct mobile numbers so one guest ordering twice in a day counts once. Money axes round up to a readable step; count axes round up to an even whole number, because a "1.5 orders" gridline is meaningless.
 
+Home follows Shopify's task-oriented flow: current metrics lead into action cards for fulfilment, unpaid orders, active returns and low stock. Order task cards open the matching Orders view, and their counts exclude cancelled or archived orders where appropriate. Keep recent sales activity accessible below the tasks.
+
 ## Orders list (24 September 2026)
 
-The orders table is Order, Date, Customer, Total, Payment, Fulfilment, Items, with a tick box per row and a select-all in the header. Selecting rows reveals a bar carrying Print, Mark as and Capture payments. Mark as offers In progress, Fulfilled, On hold and Delivered, which map to `processing`, `packed`, `on_hold` and `delivered`; "Fulfilled" deliberately means packed, because shipping requires a tracking number and would fail in bulk. Fulfilment is read from the order's stage through the `FULFILMENT` map rather than stored separately.
+The orders table is Order, Date, Customer, Total, Payment, Fulfilment, Items, with a tick box per row and a select-all in the header. Selecting rows reveals a bar carrying Print, Mark as and Capture payments. Mark as offers In progress, Ready to ship and On hold, which map to `processing`, `packed` and `on_hold`. "Fulfilled" means shipped, with a tracking number. Fulfilment is read from the order's stage through the `FULFILMENT` map rather than stored separately.
 
 Bulk actions always report what did not happen and why, per order, rather than claiming a clean sweep. Selections are dropped when the page or filter changes so a stale tick cannot act on an order that is no longer visible.
+
+The Orders page uses task views for All, Unfulfilled, Unpaid, Open, Archived and Returns. Its detail view keeps payment review, fulfilment, returns, internal notes and recorded milestones together. Archived orders remain accessible and can be reopened.
+
+Payments is a top-level admin page, outside the Orders dropdown. It shows Razorpay connection status and payment orders with status, method and search filters. COD due totals exclude cancelled orders; provider actions use Razorpay and order payment details rather than presenting unsupported Shopify payout balances.
 
 ## Staff permissions (24 September 2026)
 
@@ -118,7 +128,7 @@ Headless Chrome clamps very small `--window-size` widths and then crops the scre
 
 ## Admin editors are screens (26 September 2026)
 
-Creating or editing a collection or a category is its own screen, not a modal. The list steps aside for the editor and a "Back to …" control returns to it. The collection picker inside the categories page is still a dialog; only the category editor itself became a screen.
+Creating or editing a collection or a category is its own screen, not a modal. The list steps aside for the editor and a "Back to …" control returns to it. Collections use a Shopify-style list and editor with manual or condition-based product membership, product sorting, publishing, image, and search engine fields. The Categories screen edits categories only; collection editing belongs in Collections.
 
 ## Shipping and Settings follow Shopify's shape (26 September 2026)
 
@@ -219,3 +229,423 @@ The tint never goes behind the photograph. Almost every product is shot on white
 `SlideMedia` has always rendered a hero slide as a silent looping `<video>` when the file ends `.mp4/.webm/.mov/.m4v`; only the admin could not supply one. `staff_upload_image` now also accepts a file under the key `video`, limited to the banners folder and 20 MB, and checks the magic bytes agree with the extension rather than trusting the name or the browser's content type — an executable renamed `.mp4` is refused. `AdminImageField` takes `allowVideo` and previews a clip; the banner card and the live preview render one too.
 
 **Check which server is actually serving before concluding a backend change did not work.** Four `manage.py runserver` processes had accumulated over this session and port 8000 was held by a stale one, so the new `video` key looked unsupported for several rounds of debugging.
+
+## Collections reach the storefront (30 September 2026)
+
+Published collections are storefront content, not admin-only bookkeeping. The admin
+had always been able to create and publish them and `/api/v1/collections/` had always
+served them, but nothing on the storefront read that endpoint: `/collections`
+redirected to `/shop` and no `/collection/:slug` route existed, so a published
+collection was invisible to shoppers.
+
+Collections now have a `/collections` index and a `/collection/:slug` landing page,
+and the homepage carries a "Shop by collection" band between the category tiles and
+New Arrivals. All three render from `useCollections()`, so publishing a collection in
+the admin puts it on the storefront with no code change. The band and the index hide
+themselves when nothing is published rather than showing an empty heading.
+
+Collections keep the admin's Draft/Published workflow: `Collection.is_active` stays
+`False` by default, matching the editor's "Publish collection" checkbox and the
+All/Published/Draft tabs. A draft 404s on the detail route rather than going live the
+moment it is saved. This is deliberately unlike `Category.is_active`, which defaults
+to `True` because categories have no draft step.
+
+The product order the serializer returns is the admin's chosen order — manual
+arrangement, title, newest or price, per `product_sort`. Consumers must map ids to
+products (`collectionProducts()`) and never `products.filter(...)`, which silently
+reimposes catalogue order and throws that choice away.
+
+Collections are also a header nav entry, sitting after All products as the last plain
+range so the `margin-left:auto` that pushes Services and Support right — keyed on the
+first `.nav-utility` following a plain range — still applies. The entry renders from
+the same hook, so it is absent until something is published and its dropdown lists the
+published collections. The rest of the nav stays the hardcoded `MENU` constant in
+`src/catalogue.ts`.
+
+Adding that tenth entry broke the header: `.header-inner` is capped at 1280px, so
+above 1340px the bar never gets wider, and the 13px/7px range sizing that fitted nine
+overflowed across the search box at every desktop width. The compact sizing is now
+unconditional, and `.primary-nav` is `flex:0 0 auto` with the search taking the
+remainder — previously the nav was `flex:1` with `min-width:0`, so it was handed a box
+narrower than its own no-wrap contents and simply spilled over the search instead of
+the search giving way. Verified down to 1001px, the last width before the drawer.
+
+## Inventory follows Shopify's four states (30 September 2026)
+
+Inventory counted one number per variant, `stock_on_hand`, and deducted it when an
+order was placed. That number was really *available*, so the admin could not answer
+"how many are actually on the shelf" or "how many are already sold", and a cancelled
+order had to be restocked to undo the deduction.
+
+Stock is now counted the way Shopify counts it:
+
+    on hand     everything physically in the warehouse
+    committed   sold on an order that has not shipped (derived from OrderItem)
+    unavailable on hand but not sellable: damaged, held for checking
+    available   on hand - committed - unavailable
+
+`stock_on_hand` keeps its name but now means **on hand**. `unavailable` and
+`incoming` are new columns. Committed and available are never stored: committed is
+read from the orders so it cannot drift from them, and available falls out of the
+other three. `Order.UNFULFILLED_STATUSES` is the single definition of committed.
+
+**Stock now moves when goods move, not when money does.** Placing an order commits
+units and writes no movement; shipping removes them from on hand and writes one.
+Cancelling therefore restocks nothing — dropping out of `UNFULFILLED_STATUSES`
+releases the commitment by itself, and the old restock would now double the stock of
+every cancelled order. An order cannot reach cancelled from shipped, so no case is
+left where stock really did leave.
+
+Returns restock for the first time. `StockMovement.Reason.RETURN` had existed since
+the beginning but nothing ever wrote one, so returned goods left inventory for good.
+Receiving a return now puts the units back, guarded on the shipment's own movement:
+only units that actually left can come back, and only once.
+
+Damage does not leave the warehouse, it stops being sellable, so it moves units into
+`unavailable` and leaves on hand alone; `release` is its counterpart. An adjustment
+that would cut into committed units is refused rather than leaving an order that
+cannot be filled.
+
+The storefront's stock test reads `available`, never on hand. Testing on hand would
+keep a sold-out product looking buyable until its parcel physically left.
+
+The screen itself follows Shopify: saved-view tabs (All, Low stock, Out of stock,
+Committed, Incoming, Unavailable), the totals stated inline above the table rather
+than in stat cards, columns Product / SKU / Unavailable / Committed / Available /
+On hand / Incoming, an editable On hand cell per row with a sticky save bar, and
+availability previewing as you type. `.yinv-stats` is no longer rendered. Every
+inline save still goes through the adjust endpoint so each one records a movement,
+and a partial failure names the SKUs that did not save.
+
+Low stock stays a fixed 5 (`LOW_STOCK_AT` in `views.py`), stated once so the tile,
+the saved view and the row colour cannot drift. Shopify has no per-SKU reorder point
+on this screen either.
+
+## Categories and Collections as Shopify resource lists (30 September 2026)
+
+Both product screens now follow the same resource-list shape as Inventory, so the
+three read as one product rather than three.
+
+**Categories** was the outlier: a card headed "Category tree" holding a row list with
+no column headers, no product counts, no saved views and no bulk actions, and a trail
+that repeated the name of every top-level category ("3D Pen / 3D Pen", because a
+top-level category's path is just itself). It is now saved views (All / Active /
+Hidden with counts), a filter bar with search and sort, and a real table: Category,
+Handle, Parent, Products, Navigation, Status. The trail is gone; Parent is its own
+column and reads "—" at top level.
+
+The category editor follows Shopify's two-column form: the record's own fields in the
+main column (Category, Search engine listing) and the decisions about it in sidebar
+cards (Status, Organization). `show_in_navigation` is editable there for the first
+time — it was a model field the admin never exposed.
+
+**Collections** already had the views, filter bar and table, so it gained only what it
+lacked: row tick boxes with a select-all, and a bulk bar offering Publish and
+Unpublish. "Type" is now "Product conditions", matching Shopify's own wording, and the
+per-row Publish link stays for a single change.
+
+`product_count` and `child_count` are annotated on `StaffCategoryViewSet`'s queryset
+rather than computed per row, and they are the same two figures `destroy` refuses on,
+so what the table reports and what blocks a delete cannot disagree.
+
+Both bulk actions follow the Orders rule already set out above: they report per record
+what did not happen and why rather than claiming a clean sweep, and the selection is
+dropped whenever the view, search or sort changes what is listed, so a stale tick
+cannot act on a row that is no longer visible.
+
+`.ycat-row`, `.ycat-row-main` and `.ycat-panel-head` are no longer rendered.
+
+## Collection pages have no hero (30 September 2026)
+
+The collection landing page opened on a full-bleed hero carrying the collection's
+image, its title and a jump link to the grid below. That is gone: the page now opens
+on its title and the products are the first thing in view.
+
+A collection's image is chosen as tile artwork for the homepage band and the
+/collections index, not as a wide banner, so stretching it across the top pushed the
+grid below the fold and said nothing the heading did not — and the title appeared
+twice, once in the hero and again on the section beneath it.
+
+Category pages lost their hero too (30 September 2026, same day). The earlier note
+here said they would keep it; they do not. A category created in the admin has no
+artwork, so its hero rendered as a bare dark band above an empty page, and the two
+landing pages no longer matched each other.
+
+Both pages now share one treatment: `.landing-head` and `.landing-note` on a
+`.cat-page`, with the eyebrow, title, description and count stacked above the grid.
+The `.cat-hero` rules are deleted, not merely unused -- nothing renders one.
+
+The heading block has to beat `.cat-products>div:first-child`, which is the category
+page's flex row putting eyebrow, title and count on one line; without a hero the
+heading is the page's opening, so it stacks and stays left.
+
+## Shop by category comes from the admin (30 September 2026)
+
+The homepage's "Shop by category" tiles were built from the `CATEGORIES` constant in
+`src/catalogue.ts`, filtered to those with at least one product whose `category`
+string matched. A category added, renamed, reordered or hidden in the admin changed
+nothing on the storefront, which is how a newly created category could sit in the
+dashboard and never appear.
+
+The tiles are the active categories from `/api/v1/categories/` now, in the admin's own
+`sort_order`, and each one opens `/category/<handle>` — the landing page, which is
+admin-managed too and says "Products are coming soon" plainly when nothing has been
+assigned yet. Previously they pointed at `/shop?category=<name>`, which for an empty
+category is a dead end with no explanation.
+
+Every active category is shown, including one with no products. A category the owner
+has just created is exactly the case they want to see, and hiding it until it has
+stock is what made this look broken. Hiding a category is `is_active` in the admin.
+
+`categoryProducts()` in `services/categories.ts` is the one matching rule, shared by
+the tiles and the landing page: assigned through `category_ref` first, then the name
+match as the fallback for a product whose category was only ever a string. Shared so a
+tile can never promise a different number of products than the page it opens.
+
+The tile's circle is always drawn. A category with no artwork and no products to
+borrow a photograph from used to collapse to bare floating text that broke the row;
+initials hold the shape until an image is set.
+
+**The category editor gained the fields that make this controllable.** `image_url`,
+`headline`, `eyebrow`, `seo_title` and `seo_description` were model fields the admin
+never exposed, so the tile artwork and the landing page's hero could not be changed
+without editing the database. The uploader already allowed a `categories` folder.
+
+The header nav and the footer's Shop column are still the hardcoded `MENU`/`CATEGORIES`
+constants, so they do not follow the admin yet. Making those dynamic is a separate
+change: `MENU` also carries the brand children under each range, which have no model
+behind them.
+
+## The nav bar comes from the admin too (30 September 2026)
+
+The header's ranges, the footer's Shop column and the shop page's category filter all
+read the admin's categories now, finishing what the homepage tiles started. The
+`MENU`/`CATEGORIES` constants no longer drive any of them.
+
+**Which categories appear in the header is `show_in_navigation`.** That is the field's
+purpose and it is editable in the category editor as of this session; before that it
+was a model field the admin never exposed, so whatever a store's values are, they came
+from seed data rather than a decision. If no category has the flag set at all, every
+active category is used instead: a store that never configured it should not lose its
+whole navigation.
+
+The shop page's category filter deliberately lists **every** active category, not just
+the navigable ones. The filter is for finding things, so hiding a range from the bar
+should not make its products unfindable.
+
+**Each range's dropdown is read off the catalogue**, not a hand-written list. The
+makers under a range are the distinct brands of the products in it, ordered by how
+much of the range each one accounts for — which is what the hand-written order was
+approximating, and it puts Bambu Lab first under 3D Printer exactly as before. A maker
+the shop stops carrying leaves the menu on its own. A range with no products gets no
+dropdown rather than a stale one.
+
+Ranges open `/category/<handle>`, matching the homepage tiles; the dropdown's brand
+links still go to `/shop?category=&brand=`, which is a filtered shop view and has no
+landing page of its own. A range is marked current from either.
+
+The drawer's open-entry state keys off the handle rather than the name, so two
+categories sharing a display name cannot open each other's panel.
+
+`MENU` survives in `catalogue.ts` for one reason: it seeds `BRANDS`, the ordered list
+behind the homepage's brand wall, which has no model of its own. The wall already
+drops any brand with no products, so it self-corrects.
+
+## Category landing page wording
+
+Its error and loading states said "This collection is not available." and "Opening
+collection..." on a category page -- leftovers from the component the page was copied
+from. They name a category now.
+
+Its eyebrow is the admin's `eyebrow` field, falling back to "CATEGORY" the way the
+collection page shows "COLLECTION". Existing categories carry "3D EVOLUTION" from the
+seed data, which is why they differ from a newly created one until the owner sets it.
+
+## Collections removed (30 September 2026)
+
+The owner decided collections were not needed. Unlike the Content group, which was
+only taken out of the admin, this was a full teardown at the owner's explicit choice
+after being shown what each option would destroy.
+
+Gone: the storefront index, landing page, homepage band, nav entry and footer link;
+the admin screen; the public and staff endpoints; both serializers; the automated
+rules engine (`collection_rules.py`) and the signals that drove it; the
+`collections.manage` permission; the `collections` upload folder; and the `Collection`
+model itself, with migration `0035` dropping its tables and `Coupon.collections`.
+
+A database backup was taken first (`db.sqlite3.bak-20260930-173219`) -- the three
+collections it held are only recoverable from there.
+
+Things that had to move rather than simply be deleted:
+
+* **Coupon targeting** lost its collection scope. A coupon is now scoped by product or
+  category only, and `quote()` no longer joins through collections to decide
+  eligibility.
+* **The import command** mirrored the shop's Shopify HOT SELLING and TinkerX shelves
+  into Collection records. It now only sets the `featured` flag from HOT SELLING,
+  which is what the homepage's Hot selling row actually reads.
+* **The demo fixture** carried two `store.collection` rows; loading it would now fail,
+  so they were stripped.
+* **The discounts editor** was still sending a `collections` array to the coupon API
+  and fetching `collections/` on mount, which would have 404'd.
+
+"COD collection" in the orders screens and the permission catalogue is unrelated
+wording and stays.
+
+## Customers and Shipping as Shopify screens (30 September 2026)
+
+**Customers** was a search box in the page header, four stat cards, and a table whose
+columns bunched into the left half of the panel because nothing made it fill its
+width. It is now the same resource list as Inventory and Categories: saved views
+(All / Repeat / New), a filter bar with search and sort, and a full-width table --
+Customer, Mobile, Location, Orders, Amount spent, Refunded, Last order -- with the
+figures right-aligned and tabular. Shopify's customer index carries no stat cards, so
+`.ycust-summary` and `.ycust-list-head` are no longer rendered.
+
+The list is narrowed on the server, not in the browser: `staff_customers` takes
+`view`, `sort` and `search`, so a filter cannot disagree with what the rows are.
+"New" means a first order inside the last 30 days and "Repeat" means more than one
+order ever -- the store has no accounts, so a customer is a mobile number.
+
+That endpoint also gained `city`/`state` for the Location column and lost an N+1: it
+ran one query per row to find each guest's latest order, and now fetches them all in
+one pass keyed by mobile. The displayed name is still the one on the most recent
+order for that number, so a mobile used under two names shows the newer one.
+
+**Shipping and delivery** already read like Shopify's shipping profiles -- zones, rate
+names, conditions, prices. Two things were wrong. Its actions row was rendered
+always and merely transparent until dirty, so with nothing to save the Save button
+appeared to float loose over the rate inputs below it; it is now a contextual save bar
+that exists only while there are unsaved changes, dark and full width like the
+inventory screen's, and it carries Discard as well as Save. And `.adm-ship` was capped
+at 860px while every other screen runs to 1180px, which left a third of the page empty.
+
+Discard restores from the already-loaded settings rather than re-fetching, so it is
+instant and cannot fail halfway.
+
+## Payments as a Shopify resource list (30 September 2026)
+
+Orders already followed Shopify: task views, a filter bar, tick boxes, a bulk bar and
+a table of Order / Date / Customer / Total / Payment / Fulfilment / Items. It was left
+alone.
+
+Payments did not, and was the odd screen out in this admin:
+
+* Five stat cards. Shopify's payments view has none, and the counts were already on
+  the tabs below them. Removed; the Razorpay strip stays, because whether the gateway
+  and its webhook are configured is worth seeing.
+* Pill tabs with a filled dark "All orders", where Orders, Inventory, Categories and
+  Customers all use underlined tabs. Now underlined like the rest.
+* A master-detail split: a half-width list of cards beside a panel that read "Select
+  an order" and was empty most of the time. The list is a full-width table now --
+  Order, Date, Customer, Total, Payment, Method, Reference -- and the detail appears
+  beneath it once a row is chosen, so no half of the page sits empty.
+
+Two labelling bugs went with it. The badges read "paid" and "cod due" because `label()`
+only replaced underscores, while Orders showed "Paid" and "COD due"; Payments now uses
+the same `PAYMENT` map so the two screens cannot disagree. And `.yops-facts strong`
+carried `text-transform:capitalize`, which title-cased whole phrases -- "COD due"
+became "COD Due" and "cod" became "Cod". That is the same trap already recorded for
+the Home page: the spelling belongs in the markup, not in a CSS transform.
+
+`.pay-metrics` and `.yops-grid` are no longer rendered.
+
+## Online store: one place to edit the storefront (30 September 2026)
+
+The Content group was taken out of the admin on 27 September "while preparing a new
+plan". This is that replacement, and it is one sidebar entry rather than a group:
+**Online store**, guarded by `content.manage`.
+
+It manages the homepage banners, which is the part of the storefront that was live and
+unmanageable. Thirteen HomeBanner rows -- three hero slides and ten promotional strips,
+six of them showing -- were driving the carousel and the strips between homepage
+sections, with the staff API wired and the public API serving them, but no screen to
+edit them since `AdminContentManager` was deleted.
+
+Built on the same resource-list shape as the rest of the admin: saved views for the two
+placements, a search, a table with artwork thumbnails, bulk Show/Hide, and an editor
+with the wording in the main column and Visibility, Artwork and Placement as sidebar
+cards. The uploader takes a clip as well as a picture, because a hero slide already
+renders a silent looping video when the file is one. Store name, contact and the policy
+pages stay in Settings; they were never the gap.
+
+**A pre-existing bug had to be fixed first, or the screen could not save anything.**
+The seeded banners keep their artwork at `/images/banners/...`, a path served by the
+frontend, but `StoredMediaURLField` accepted only paths under `MEDIA_URL` or full
+http(s) addresses. Opening any seeded banner and pressing Save returned "Enter a link
+starting with http:// or https://" for a field the owner had not touched. Same-origin
+paths are accepted now. `//evil.com` is protocol-relative and points off-site so it is
+still refused, and `javascript:` never starts with "/" at all.
+
+## Browse our latest products is a checkbox (30 September 2026)
+
+That shelf was `inStock.slice(0,8)` -- whatever eight in-stock products happened to come
+first, with nothing the owner could set. `Product.show_in_latest` drives it now, as a
+checkbox in the product editor beside "Feature on storefront" (which drives Hot selling).
+
+With none ticked the shelf falls back to the first eight in stock, exactly as before, so
+it is never empty on a store that has not chosen any -- the same fallback rule as
+`show_in_navigation` on categories.
+
+## The three homepage product rows (30 September 2026)
+
+Each row on the homepage is now controlled the way it should be, and the product
+editor says which row each checkbox feeds:
+
+* **Hot selling** -- `Product.featured`, which always drove it. The checkbox existed
+  but was labelled "Feature on storefront", which named no row, so it was not obvious
+  it was this one. It now reads "Show in Hot selling".
+* **Browse our latest products** -- `Product.show_in_latest`, added the same day.
+* **Printers under a price** -- no checkbox, and deliberately so. A printer at or
+  under the cap appears as soon as it is in stock, which is what "automatic" means
+  here; there is nothing for the owner to remember to tick.
+
+Two things about that last row were brittle and are not any more. Its categories were
+a hardcoded `['3D Printer','Resin Printer']`, so a printer range added in the admin
+later would never have qualified; the match is on the category name containing
+"printer" instead, which is the same two categories today and needs no edit for the
+next one. And the ₹50,000 cap was written into the filter and again into the heading,
+so changing one would have left the other advertising a different price -- it is
+`AFFORDABLE_CAP` once, with the heading formatted from it.
+
+Worth knowing: that row currently leads with wash and cure stations, because they are
+filed under the Resin Printer category. That is catalogue data, not the filter -- it
+was true before this change too. Recategorising them is the fix if it is not wanted.
+
+## Delivery priced by weight (30 September 2026)
+
+Filament and resin are bought by the kilogram, so one flat price per order either
+overcharged a single spool or undercharged a box of ten. `ShippingWeightRate` adds
+weight bands, edited in a **Rates by weight** card under the general rates on
+Shipping and delivery.
+
+**Bands belong to a category, not to the store.** A category with bands is priced from
+them; a category without keeps the flat rate it always had, so setting filament up
+changes nothing for printers. That is what "separate shipping for filament and resin"
+means here.
+
+**A band is fed by its own category's weight, not the whole cart.** A spool does not
+get dearer because a printer is in the basket beside it. Which rate then wins is
+unchanged: the dearest applicable rate still carries the order, one parcel one rate.
+
+Band edges are inclusive below and exclusive above, so bands written 0-2 kg and
+2-5 kg do not both claim exactly 2 kg. `max_grams` empty means "and over"; the
+heaviest band needs it, because a parcel past the end of the table falls back to the
+flat rate rather than shipping free. The card warns when no band is left open-ended.
+Overlapping and inverted bands are refused rather than resolved silently -- with an
+overlap the price would depend on which row was read first.
+
+Each band saves on blur through its own endpoint, so this card does not join the
+page's single Save. `shipping.rates` guards it, the same permission as the rest of
+the page.
+
+Set up as of this date: Filament and Resin both carry 0-2 kg at the existing flat
+rate (49 / 99), 2-5 kg at 99 / 199, and 5 kg and over at 149 / 299. The first band
+deliberately matches what a single spool cost before, so nothing changed for a light
+order; the heavier tiers are a starting point to adjust.
+
+**Only filament carries weights.** All 59 filament variants are 1350 g; every other
+category's variants are 0 g. That is correct for now -- filament is the weight-priced
+range -- but a category given bands whose products have no weight will land every
+order in the lowest band. The Resin category has no products at all yet, so its bands
+do nothing until some are filed under it with weights set.

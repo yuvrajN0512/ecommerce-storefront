@@ -1,7 +1,7 @@
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
 
 /* Yuvii admin theme.
-   Loaded after admin.css: same selectors, later file wins.
+   Loaded after admin.css: same selectors,later file wins.
    A near-monochrome surface so the only things that carry colour are data and state. */
 
 :root{
@@ -146,12 +146,8 @@
 .adm-link,.adm-module-list button{color:var(--adm-ink-2);font-size:13px}
 .adm-small{background:#f0f0f0;color:var(--adm-ink-2);border-radius:7px;font-size:12px;font-weight:550}
 .adm-search{border-radius:8px;border-color:var(--adm-line);color:var(--adm-ink-4)}
-.adm-search input,.adm-field,.adm-product-form input,.adm-product-form select,.adm-product-form textarea,
-.adm-variant-form input,.adm-inline-form input,.adm-inline-form select,.adm-coupon-form input,
-.adm-coupon-form select,.adm-content-form input,.adm-login input{font-size:13px;color:var(--adm-ink)}
-.adm-field,.adm-product-form input,.adm-product-form select,.adm-product-form textarea,.adm-variant-form input,
-.adm-inline-form input,.adm-inline-form select,.adm-coupon-form input,.adm-coupon-form select,
-.adm-content-form input,.adm-login input{border:1px solid #c9c9c9;border-radius:8px;box-shadow:var(--adm-shadow)}
+.adm-search input,.adm-field,.adm-product-form input,.adm-product-form select,.adm-product-form textarea,.adm-variant-form input,.adm-inline-form input,.adm-inline-form select,.adm-coupon-form input,.adm-coupon-form select,.adm-content-form input,.adm-login input{font-size:13px;color:var(--adm-ink)}
+.adm-field,.adm-product-form input,.adm-product-form select,.adm-product-form textarea,.adm-variant-form input,.adm-inline-form input,.adm-inline-form select,.adm-coupon-form input,.adm-coupon-form select,.adm-content-form input,.adm-login input{border:1px solid #c9c9c9;border-radius:8px;box-shadow:var(--adm-shadow)}
 .adm-field:focus,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid #1a1a1a;outline-offset:-1px}
 .adm-form-grid label,.adm-coupon-form label,.adm-content-form label{font-size:12.5px;font-weight:600;color:var(--adm-ink-2);text-transform:none;letter-spacing:0}
 .adm-form-card{border-color:var(--adm-line);border-radius:var(--adm-radius);box-shadow:var(--adm-shadow)}
@@ -213,10 +209,7 @@
 /* ================= Shopify-style form controls =================
    One field treatment everywhere: a visible 1px border, 8px radius, a hairline
    inner shadow so the field reads as inset, and a two-pixel focus ring. */
-.adm-shell input:not([type=checkbox]):not([type=radio]),
-.adm-shell select,
-.adm-shell textarea,
-.adm-login input{
+.adm-shell input:not([type=checkbox]):not([type=radio]),.adm-shell select,.adm-shell textarea,.adm-login input{
  appearance:none;-webkit-appearance:none;
  background:#fff;
  border:1px solid var(--adm-field-border);
@@ -232,10 +225,8 @@
 }
 .adm-shell textarea{min-height:92px;line-height:1.5;resize:vertical}
 .adm-shell input::placeholder,.adm-shell textarea::placeholder{color:#8a8a8a}
-.adm-shell input:hover:not(:disabled),.adm-shell select:hover:not(:disabled),
-.adm-shell textarea:hover:not(:disabled){border-color:#6f6f6f}
-.adm-shell input:focus,.adm-shell select:focus,.adm-shell textarea:focus,
-.adm-login input:focus{
+.adm-shell input:hover:not(:disabled),.adm-shell select:hover:not(:disabled),.adm-shell textarea:hover:not(:disabled){border-color:#6f6f6f}
+.adm-shell input:focus,.adm-shell select:focus,.adm-shell textarea:focus,.adm-login input:focus{
  outline:none;
  border-color:var(--adm-ink);
  box-shadow:0 0 0 2px var(--adm-ink), inset 0 1px 1px rgba(0,0,0,.04);
@@ -249,7 +240,7 @@
  background-repeat:no-repeat;background-position:right 11px center;
 }
 /* labels sit above their field, quiet and readable */
-.adm-form-grid label,.adm-coupon-form label,.adm-content-form label,.adm-login label,.ysp-fields label{
+.adm-form-grid label,.adm-coupon-form label,.adm-content-form label,.adm-login label{
  font-size:13px;font-weight:550;color:var(--adm-ink-2);letter-spacing:0;text-transform:none;gap:5px}
 .adm-search{border:1px solid var(--adm-field-border);border-radius:8px;background:#fff;
  box-shadow:inset 0 1px 1px rgba(0,0,0,.04)}
@@ -355,28 +346,18 @@
 /* ================= one page-title scale across every module =================
    Managers render their own header; match the shell's title size and drop the
    uppercase eyebrows so Home and the rest of the admin read as one product. */
-.yprod-kicker,.yorders-kicker,.yinv-kicker,.ycat-kicker,.ycollections-kicker,
-.ycust-kicker,.ydis-kicker,.yops-kicker,.yship-kicker,
-.yship-head>div>p,.ycms-head>div>p,.yret-head>div>p,.ysp>header>div>p{display:none}
-.yprod-head h2,.yorders-panel-title h2,.yinv-head h2,.ycat-head h2,.ycollections-head h2,
-.ycust-head h2,.ydis-head h2,.yops-header h2,.yship-head h2,.ycms-head h2,.yret-head h2,
-.ysp>header h2{
+.yprod-kicker,.yorders-kicker,.yinv-kicker,.ycat-kicker,.ycollections-kicker,.ycust-kicker,.ydis-kicker,.yops-kicker,.yship-kicker,.yship-head>div>p,.yret-head>div>p{display:none}
+.yprod-head h2,.yorders-panel-title h2,.yinv-head h2,.ycat-head h2,.ycollections-head h2,.ycust-head h2,.ydis-head h2,.yops-header h2,.yship-head h2,.yret-head h2{
  font-family:var(--adm-sans);font-size:21px;font-weight:650;letter-spacing:-.24px;
  margin:0 0 3px;color:var(--adm-ink)}
-.yprod-head h2+p,.yorders-panel-title h2+p,.yinv-head h2+p,.ycat-head h2+p,
-.ycollections-head h2+p,.ycust-head h2+p,.ydis-head h2+p,.yops-header h2+p,
-.yship-head h2+span,.ycms-head h2+span,.yret-head h2+span,.ysp>header h2+span{
+.yprod-head h2+p,.yorders-panel-title h2+p,.yinv-head h2+p,.ycat-head h2+p,.ycollections-head h2+p,.ycust-head h2+p,.ydis-head h2+p,.yops-header h2+p,.yship-head h2+span,.yret-head h2+span{
  font-size:13px;color:var(--adm-ink-3)}
 /* Some module headers have no class of their own, so match the block that holds
    the (now hidden) eyebrow and size the title inside it. */
-.adm-content :is(div,header):has(>.yprod-kicker,>.yorders-kicker,>.yinv-kicker,
- >.ycat-kicker,>.ycollections-kicker,>.ycust-kicker,>.ydis-kicker,>.yops-kicker,
- >.yship-kicker) h2{
+.adm-content :is(div,header):has(>.yprod-kicker,>.yorders-kicker,>.yinv-kicker,>.ycat-kicker,>.ycollections-kicker,>.ycust-kicker,>.ydis-kicker,>.yops-kicker,>.yship-kicker) h2{
  font-family:var(--adm-sans);font-size:21px;font-weight:650;letter-spacing:-.24px;
  margin:0 0 3px;color:var(--adm-ink)}
-.adm-content :is(div,header):has(>.yprod-kicker,>.yorders-kicker,>.yinv-kicker,
- >.ycat-kicker,>.ycollections-kicker,>.ycust-kicker,>.ydis-kicker,>.yops-kicker,
- >.yship-kicker) h2+p{font-size:13px;color:var(--adm-ink-3)}
+.adm-content :is(div,header):has(>.yprod-kicker,>.yorders-kicker,>.yinv-kicker,>.ycat-kicker,>.ycollections-kicker,>.ycust-kicker,>.ydis-kicker,>.yops-kicker,>.yship-kicker) h2+p{font-size:13px;color:var(--adm-ink-3)}
 
 /* ================= Home: flat, tighter cards =================
    Every metric card reads the same; emphasis comes from the figure, not a fill.
@@ -441,8 +422,7 @@
  appearance:none;-webkit-appearance:none;width:16px;height:16px;margin:0;border:1px solid #8a8a8a;
  border-radius:4px;background:#fff;cursor:pointer;display:block;position:relative;box-shadow:none;min-height:0;padding:0}
 .adm-shell .yorders-check input[type=checkbox]:hover{border-color:#5a5a5a}
-.adm-shell .yorders-check input[type=checkbox]:checked,
-.adm-shell .yorders-check input[type=checkbox]:indeterminate{background:var(--adm-ink);border-color:var(--adm-ink)}
+.adm-shell .yorders-check input[type=checkbox]:checked,.adm-shell .yorders-check input[type=checkbox]:indeterminate{background:var(--adm-ink);border-color:var(--adm-ink)}
 .adm-shell .yorders-check input[type=checkbox]:checked::after{
  content:'';position:absolute;left:5px;top:1.5px;width:4px;height:9px;border:solid #fff;
  border-width:0 2px 2px 0;transform:rotate(45deg)}
@@ -579,8 +559,7 @@
 
 /* ---- type: Archivo for headings, DM Sans for everything else ---- */
 .adm-shell,.adm-auth{font-family:var(--adm-sans);background:#fff}
-.adm-heading h1,.adm-panel h2,.adm-brand strong,
-.ycms-head h2,.ycollections-head h2,.ydis h2,.yret-head h2,.ysp h2{
+.adm-heading h1,.adm-panel h2,.adm-brand strong,.ycollections-head h2,.ydis h2,.yret-head h2{
  font-family:var(--adm-display);font-weight:700;letter-spacing:-.026em}
 .adm-heading h1{font-size:26px}
 /* the shop's eyebrow, which the admin had switched off */
@@ -618,12 +597,10 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{
 .adm-brand strong{letter-spacing:-.01em;font-size:15px}
 
 /* ---- rounded corners follow the shop, not the old 8px grid ---- */
-.ycms-panel,.ycollections-panel,.ysp-panel,.yret-list,.yret-detail,
-.ycms-dialog,.ycollections-dialog,.ydis-dialog,.ysp-dialog,
-.ycms-grid article,.ycollections-grid article,.ysp-grid article{border-radius:var(--adm-radius)}
-.ycms-grid article,.ycollections-grid article,.ysp-grid article{
+.ycollections-panel,.yret-list,.yret-detail,.ycollections-dialog,.ydis-dialog,.ycollections-grid article{border-radius:var(--adm-radius)}
+.ycollections-grid article{
  transition:border-color .2s,box-shadow .2s,transform .2s}
-.ycms-grid article:hover,.ycollections-grid article:hover,.ysp-grid article:hover{
+.ycollections-grid article:hover{
  border-color:#dcdcdc;box-shadow:var(--adm-lift);transform:translateY(-2px)}
 
 /* ---- the same motion vocabulary, in the smaller doses a tool wants ---- */
@@ -637,14 +614,14 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{
 .adm-content>*{animation:adm-rise .4s cubic-bezier(.22,.61,.36,1) backwards}
 .adm-content>*:nth-child(2){animation-delay:40ms}
 .adm-content>*:nth-child(3){animation-delay:80ms}
-.ycms-overlay,.ycollections-overlay,.ydis-overlay,.ysp-overlay{animation:adm-fade .18s ease both}
+.ycollections-overlay,.ydis-overlay{animation:adm-fade .18s ease both}
 @keyframes adm-fade{from{opacity:0}to{opacity:1}}
-.ycms-dialog,.ycollections-dialog,.ydis-dialog,.ysp-dialog{
+.ycollections-dialog,.ydis-dialog{
  animation:adm-rise .28s cubic-bezier(.22,.61,.36,1) both}
 
 @media(prefers-reduced-motion:reduce){
- .adm-content>*,.ycms-dialog,.ycollections-dialog,.ydis-dialog,.ysp-dialog,
- .ycms-overlay,.ycollections-overlay,.ydis-overlay,.ysp-overlay{animation:none}
+ .adm-content>*,.ycollections-dialog,.ydis-dialog,
+ .ycollections-overlay,.ydis-overlay{animation:none}
 }
 
 /* ================= Home, restyled to the shop =================
@@ -661,8 +638,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{
 .adm-content .yov-stat:hover{border-color:#dcdcdc;box-shadow:var(--adm-lift);transform:translateY(-2px)}
 .adm-content .yov-stat.is-selected{border-color:var(--adm-accent);box-shadow:0 0 0 1px var(--adm-accent)}
 .adm-content .yov-stat.is-selected::before{background:var(--adm-accent)}
-.adm-content .yov-stat.is-selected .yov-stat-top,
-.adm-content .yov-stat.is-selected .yov-stat-top svg{color:var(--adm-accent)}
+.adm-content .yov-stat.is-selected .yov-stat-top,.adm-content .yov-stat.is-selected .yov-stat-top svg{color:var(--adm-accent)}
 .yov-stat strong{font-family:var(--adm-display);font-weight:700;letter-spacing:-.03em;
  font-size:28px;font-variant-numeric:tabular-nums}
 .yov-stat-top svg{transition:color .2s}
@@ -794,13 +770,11 @@ tr:hover .yorders-row-arrow{transform:translateX(3px);color:var(--adm-ink-3)}
    orange = someone must act, blue-grey = in transit, green = done,
    muted = closed without a sale. */
 .yorders-pill{font-size:11.5px;font-weight:600;padding:5px 10px;text-transform:none;letter-spacing:.01em}
-.yorders-pill.placed,.yorders-pill.confirmed,.yorders-pill.processing,
-.yorders-pill.cod_due,.yorders-pill.pending,.yorders-pill.pay-cod_due,.yorders-pill.pay-pending{
+.yorders-pill.placed,.yorders-pill.confirmed,.yorders-pill.processing,.yorders-pill.cod_due,.yorders-pill.pending,.yorders-pill.pay-cod_due,.yorders-pill.pay-pending{
  background:#fdeee9;color:#a82b0b}
 .yorders-pill.packed,.yorders-pill.shipped{background:#eef2f7;color:#41618c}
 .yorders-pill.delivered,.yorders-pill.pay-paid{background:#eaf4ee;color:#2f6b47}
-.yorders-pill.cancelled,.yorders-pill.refunded,.yorders-pill.returned,
-.yorders-pill.pay-refunded,.yorders-pill.on_hold{background:#f2f2f2;color:var(--adm-ink-3)}
+.yorders-pill.cancelled,.yorders-pill.refunded,.yorders-pill.returned,.yorders-pill.pay-refunded,.yorders-pill.on_hold{background:#f2f2f2;color:var(--adm-ink-3)}
 .yorders-pill.failed,.yorders-pill.pay-failed{background:#fbeceb;color:#a33f39}
 
 /* ---- the order detail ---- */
@@ -836,8 +810,7 @@ tr:hover .yorders-row-arrow{transform:translateX(3px);color:var(--adm-ink-3)}
  color:var(--adm-accent);background:#fff}
 .yorders-menu-list{border-radius:12px;box-shadow:0 14px 34px rgba(12,12,12,.12)}
 /* checkboxes pick up the accent, matching the rest of the admin's controls */
-.adm-shell .yorders-check input[type=checkbox]:checked,
-.adm-shell .yorders-check input[type=checkbox]:indeterminate{
+.adm-shell .yorders-check input[type=checkbox]:checked,.adm-shell .yorders-check input[type=checkbox]:indeterminate{
  background:var(--adm-accent);border-color:var(--adm-accent)}
 .adm-shell .yorders-check input[type=checkbox]:hover{border-color:var(--adm-accent)}
 .adm-shell .yorders-check input[type=checkbox]:focus-visible{outline-color:var(--adm-accent)}
@@ -975,9 +948,7 @@ tr:hover .yprod-open{transform:translateX(3px);color:var(--adm-ink-3)}
    you are scanning an audit trail — increases are green, decreases red. */
 
 /* ---- the four summary tiles ---- */
-.yinv-stats .adm-metric,.yinv-stats>div{border-radius:var(--adm-radius)}
-.yinv-stats strong{font-family:var(--adm-display);font-weight:700;letter-spacing:-.03em;
- font-variant-numeric:tabular-nums}
+
 
 /* ---- tabs and views ---- */
 .yinv-tabs,.yinv-views{border-bottom:1px solid var(--adm-line);gap:2px}
@@ -1068,9 +1039,9 @@ tr:hover .yprod-open{transform:translateX(3px);color:var(--adm-ink-3)}
 /* ---- header and metrics ---- */
 .ycust-head h2,.ycust-detail-head h2,.ycust-panel-title h2,.ycust-panel-title h3{
  font-family:var(--adm-display);font-weight:700;letter-spacing:-.026em}
-.ycust-metrics,.ycust-summary{gap:12px}
-.ycust-metrics>*,.ycust-summary>*{border-radius:var(--adm-radius)}
-.ycust-metrics strong,.ycust-summary strong{font-family:var(--adm-display);font-weight:700;
+.ycust-metrics{gap:12px}
+.ycust-metrics>*{border-radius:var(--adm-radius)}
+.ycust-metrics strong{font-family:var(--adm-display);font-weight:700;
  letter-spacing:-.03em;font-variant-numeric:tabular-nums}
 
 /* ---- panels ---- */
@@ -1078,16 +1049,6 @@ tr:hover .yprod-open{transform:translateX(3px);color:var(--adm-ink-3)}
  box-shadow:none;transition:border-color .2s,box-shadow .2s}
 .ycust-panel:hover{border-color:#dcdcdc;box-shadow:var(--adm-lift)}
 .ycust-panel-title{border-bottom:1px solid var(--adm-line-soft);padding:20px 22px}
-.ycust-list-head{border-bottom:1px solid var(--adm-line-soft);font-size:12.5px;
- color:var(--adm-ink-3);font-weight:600;padding:16px 22px}
-
-/* ---- the list ---- */
-.ycust-list table th{border-bottom:1px solid var(--adm-line);font-size:12.5px;font-weight:600;
- color:var(--adm-ink-3);text-transform:none;letter-spacing:0}
-.ycust-list table td{border-bottom:1px solid var(--adm-line-soft);font-size:13px;
- font-variant-numeric:tabular-nums}
-.ycust-list tbody tr{transition:background .15s}
-.ycust-list tbody tr:hover td{background:#fafafa}
 /* the initial stands in for a face, so it carries the brand rather than grey */
 .ycust-avatar{background:linear-gradient(140deg,var(--adm-accent),#e0561f);color:#fff;
  font-family:var(--adm-display);font-weight:700;letter-spacing:-.02em;
@@ -1174,143 +1135,6 @@ tr:hover .yprod-open{transform:translateX(3px);color:var(--adm-ink-3)}
 .ydis-targets h3{font-family:var(--adm-display);font-weight:700;font-size:14px;letter-spacing:-.02em}
 .ydis-targets p{font-size:12.5px;color:var(--adm-ink-4);line-height:1.6}
 .ydis-check input,.ydis-targets input[type=checkbox]{accent-color:var(--adm-accent)}
-
-/* ================= Content, restyled to the shop =================
-   This is where hero slides are published, so the screen should look like the
-   thing it publishes to. The storefront banner is a 3:1 strip with rounded
-   corners on white — the cards here now share that ratio and radius, so what
-   you see while editing matches what lands on the homepage.
-
-   Three fixes beyond paint. The card thumbnails were a fixed 180px tall box
-   with object-fit:cover, which cropped a wide banner into something that looked
-   nothing like the slide; they are 3:1 and contained. `live` and `draft` were
-   grey and beige, two shades of nothing, when published-or-not is the single
-   most important fact about a slide. And the live preview was a grey slab with
-   white text, unreadable before an image is chosen. */
-
-/* ---- header, tabs, summary ---- */
-.ycms-head h2,.ycms-dialog h2,.ycms-info strong{font-family:var(--adm-display);font-weight:700;
- letter-spacing:-.026em}
-.ycms-head p:first-child,.ycms-dialog header p{color:var(--adm-accent);font-size:10.5px;
- letter-spacing:.18em;font-weight:700}
-.ycms-summary>*{border-radius:var(--adm-radius)}
-.ycms-summary strong{font-family:var(--adm-display);font-weight:700;letter-spacing:-.03em;
- font-variant-numeric:tabular-nums}
-.ycms-panel{background:#fff;border:1px solid var(--adm-line);border-radius:var(--adm-radius);
- box-shadow:none;transition:border-color .2s,box-shadow .2s}
-.ycms-panel:hover{border-color:#dcdcdc;box-shadow:var(--adm-lift)}
-.ycms-panel>nav{border-bottom:1px solid var(--adm-line);gap:2px;padding:14px 18px 0}
-.ycms-panel>nav button{font-size:13px;color:var(--adm-ink-3);font-weight:500;padding:11px 14px;
- border-radius:8px 8px 0 0;border-bottom:2px solid transparent;
- transition:color .15s,background .15s,border-color .15s}
-.ycms-panel>nav button:hover{color:var(--adm-ink);background:#fafafa}
-.ycms-panel>nav button.active{color:var(--adm-accent);border-bottom-color:var(--adm-accent);
- font-weight:600}
-.ycms-panel>nav button span{font-variant-numeric:tabular-nums}
-.ycms-info{border-bottom:1px solid var(--adm-line-soft)}
-.ycms-info p{font-size:12.5px;color:var(--adm-ink-4);line-height:1.6}
-
-/* ---- slide cards, in the storefront's own proportions ---- */
-.ycms-grid article{border:1px solid var(--adm-line);border-radius:var(--adm-radius);
- transition:border-color .2s,box-shadow .2s,transform .2s}
-.ycms-grid article:hover{border-color:#dcdcdc;box-shadow:var(--adm-lift);transform:translateY(-2px)}
-/* 3:1 and contained: the shape the slide will actually be on the homepage */
-.ycms-image{height:auto;aspect-ratio:3/1;background:#fafafa}
-.ycms-image img{object-fit:contain}
-.ycms-image>span{font-size:11px;font-weight:600;padding:5px 10px;letter-spacing:.01em;
- box-shadow:0 2px 8px rgba(0,0,0,.14)}
-/* published or not is the most important fact here, so it is not two greys */
-.ycms-image>span.live,.ysp-image>span.live{background:#eaf4ee;color:#2f6b47}
-.ycms-image>span.draft,.ysp-image>span.draft{background:#fdeee9;color:#a82b0b}
-.ycms-copy small{font-size:10.5px;letter-spacing:.16em;color:var(--adm-accent);font-weight:700}
-.ycms-copy h3{font-family:var(--adm-display);font-weight:700;letter-spacing:-.02em;font-size:15px}
-.ycms-copy p{font-size:12.5px;color:var(--adm-ink-4);line-height:1.6}
-.ycms-copy a{font-size:12.5px;font-weight:600;color:var(--adm-accent)}
-.ycms-grid footer{border-top:1px solid var(--adm-line-soft);padding:11px 13px}
-.ycms-grid footer button{font-size:12.5px;color:var(--adm-ink-2);border-radius:8px;
- transition:color .15s,background .15s}
-.ycms-grid footer button:hover:not(:disabled){color:var(--adm-accent);background:#fdf3f0}
-
-/* ---- the editor dialog ---- */
-.ycms-overlay{background:rgba(12,12,12,.55);backdrop-filter:blur(3px)}
-.ycms-dialog{border-radius:18px;box-shadow:0 28px 70px rgba(0,0,0,.28)}
-.ycms-editor label{font-size:12.5px;font-weight:600;color:var(--adm-ink-2)}
-.ycms-check input,.ycms-editor input[type=checkbox]{accent-color:var(--adm-accent)}
-/* the preview shows a dark slide, so it stays legible before artwork is chosen */
-.ycms-preview{background:linear-gradient(115deg,#111,#231a17);border-radius:14px;min-height:300px}
-.ycms-preview.hero{aspect-ratio:3/1;min-height:0}
-.ycms-preview h3{font-family:var(--adm-display);font-weight:800;letter-spacing:-.03em}
-.ycms-preview button{background:var(--adm-accent);color:#fff;border-radius:9px;
- padding:9px 15px;font-size:12.5px;font-weight:600}
-.ycms-placeholder{color:#8a8a8a}
-.ycms-placeholder p{font-size:12.5px}
-.ycms-empty{color:var(--adm-ink-4)}
-.ycms-empty svg{color:#c8c8c8}
-.ycms-empty strong{font-size:13.5px;color:var(--adm-ink-2);margin-top:12px}
-
-/* ================= Store pages, restyled to the shop =================
-   Each card here is a category landing page, so the card should preview the
-   page: a wide hero crop, the headline over it, and the URL it publishes to.
-
-   Three fixes beyond paint. The hero thumbnails were a 180px box cropping a
-   wide category image, so the card told you little about the page; they are
-   16:9 now, the proportion a category hero is actually seen at. The `/category/
-   slug` string is a real URL a customer will visit, so it is set as one rather
-   than as small grey prose. And the editor's preview panel was white text on a
-   grey slab, illegible until an image was chosen. The live/draft badge is the
-   green-and-orange pair defined on Content, which this screen shares. */
-
-/* ---- panel and header ---- */
-.ysp h2,.ysp-dialog h2,.ysp-title strong{font-family:var(--adm-display);font-weight:700;
- letter-spacing:-.026em}
-.ysp header>div>p:first-child,.ysp-dialog header p{color:var(--adm-accent);font-size:10.5px;
- letter-spacing:.18em;font-weight:700}
-.ysp-panel{background:#fff;border:1px solid var(--adm-line);border-radius:var(--adm-radius);
- box-shadow:none;transition:border-color .2s,box-shadow .2s}
-.ysp-panel:hover{border-color:#dcdcdc;box-shadow:var(--adm-lift)}
-.ysp-title{border-bottom:1px solid var(--adm-line-soft);padding:20px 22px}
-.ysp-title p{font-size:12.5px;color:var(--adm-ink-4);line-height:1.6}
-.ysp-title>span{font-size:12.5px;color:var(--adm-ink-3);font-variant-numeric:tabular-nums}
-
-/* ---- the page cards ---- */
-.ysp-grid article{border:1px solid var(--adm-line);border-radius:var(--adm-radius);overflow:hidden;
- transition:border-color .2s,box-shadow .2s,transform .2s}
-.ysp-grid article:hover{border-color:#dcdcdc;box-shadow:var(--adm-lift);transform:translateY(-2px)}
-/* a category hero is seen wide, so preview it wide */
-.ysp-image{height:auto;aspect-ratio:16/9;background:#fafafa}
-.ysp-image img{width:100%;height:100%;object-fit:cover}
-.ysp-image>div{font-family:var(--adm-display);font-weight:800;color:#d0d0d0}
-.ysp-image>span{font-size:11px;font-weight:600;padding:5px 10px;letter-spacing:.01em;
- box-shadow:0 2px 8px rgba(0,0,0,.14)}
-.ysp-copy{padding:16px}
-.ysp-copy small{font-size:10.5px;letter-spacing:.16em;color:var(--adm-accent);font-weight:700}
-.ysp-copy h3{font-family:var(--adm-display);font-weight:700;letter-spacing:-.02em;font-size:15px}
-.ysp-copy p{font-size:12.5px;color:var(--adm-ink-4);line-height:1.6}
-/* the slug is a live URL, so it is set like one */
-.ysp-copy code,.ysp-title code{font-family:var(--adm-num),ui-monospace,monospace;font-size:11.5px;
- color:var(--adm-ink-2);background:#f6f6f6;border-radius:6px;padding:3px 7px}
-.ysp-grid footer{border-top:1px solid var(--adm-line-soft);padding:11px 14px;display:flex;
- align-items:center;gap:10px}
-.ysp-grid footer button,.ysp-grid footer a{font-size:12.5px;font-weight:600;color:var(--adm-ink-2);
- border-radius:8px;transition:color .15s,background .15s}
-.ysp-grid footer button:hover,.ysp-grid footer a:hover{color:var(--adm-accent);background:#fdf3f0}
-.ysp-grid footer a{display:inline-flex;align-items:center;gap:6px;margin-left:auto;
- color:var(--adm-accent)}
-
-/* ---- the editor ---- */
-.ysp-overlay{background:rgba(12,12,12,.55);backdrop-filter:blur(3px)}
-.ysp-dialog{border-radius:18px;box-shadow:0 28px 70px rgba(0,0,0,.28)}
-.ysp-fields label{font-size:12.5px;font-weight:600;color:var(--adm-ink-2)}
-.ysp-fields input[type=checkbox]{accent-color:var(--adm-accent)}
-/* the preview is a dark hero, legible before any artwork is chosen */
-.ysp-preview{background:linear-gradient(115deg,#111,#231a17);border-radius:14px;height:auto;
- aspect-ratio:16/7}
-.ysp-preview h3{font-family:var(--adm-display);font-weight:800;letter-spacing:-.03em}
-.ysp-preview small{letter-spacing:.16em;font-weight:700;font-size:10.5px}
-.ysp-preview button{background:var(--adm-accent);color:#fff;border-radius:9px;padding:9px 15px;
- font-size:12.5px;font-weight:600}
-.ysp-empty{color:var(--adm-ink-4)}
-.ysp-empty strong{font-size:13.5px;color:var(--adm-ink-2)}
 
 /* ================= Shipping, restyled to the shop =================
    Both shipping screens, so they agree with each other: Shipments (booking a
@@ -1405,9 +1229,6 @@ tr:hover .yprod-open{transform:translateX(3px);color:var(--adm-ink-3)}
  transition:color .15s,background .15s,border-color .15s}
 .pay-tabs button:hover{color:var(--adm-ink);background:#fafafa}
 .pay-tabs button.active{color:var(--adm-accent);border-bottom-color:var(--adm-accent);font-weight:600}
-.pay-metrics>*{border-radius:var(--adm-radius)}
-.pay-metrics strong{font-family:var(--adm-display);font-weight:700;letter-spacing:-.03em;
- font-variant-numeric:tabular-nums}
 
 /* ---- cards and the transaction list ---- */
 .yops-card{background:#fff;border:1px solid var(--adm-line);border-radius:var(--adm-radius);
@@ -1493,22 +1314,17 @@ tr:hover .yprod-open{transform:translateX(3px);color:var(--adm-ink-3)}
 .adm-setting span small,.adm-section-copy small{display:block;font-size:12px;color:var(--adm-ink-4);
  margin-top:3px;line-height:1.5}
 .adm-setting>span,.adm-section-copy{flex:1;min-width:0}
-.adm-shell .adm-setting input[type=checkbox],
-.adm-shell .adm-section-toggle input[type=checkbox]{
+.adm-shell .adm-setting input[type=checkbox],.adm-shell .adm-section-toggle input[type=checkbox]{
  appearance:none;-webkit-appearance:none;flex:none;position:relative;
  width:40px;height:23px;border-radius:20px;background:#dcdcdc;border:0;cursor:pointer;
  transition:background .2s cubic-bezier(.22,.61,.36,1)}
-.adm-shell .adm-setting input[type=checkbox]::after,
-.adm-shell .adm-section-toggle input[type=checkbox]::after{
+.adm-shell .adm-setting input[type=checkbox]::after,.adm-shell .adm-section-toggle input[type=checkbox]::after{
  content:'';position:absolute;top:3px;left:3px;width:17px;height:17px;border-radius:50%;
  background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);
  transition:transform .2s cubic-bezier(.22,.61,.36,1)}
-.adm-shell .adm-setting input[type=checkbox]:checked,
-.adm-shell .adm-section-toggle input[type=checkbox]:checked{background:var(--adm-accent)}
-.adm-shell .adm-setting input[type=checkbox]:checked::after,
-.adm-shell .adm-section-toggle input[type=checkbox]:checked::after{transform:translateX(17px)}
-.adm-shell .adm-setting input[type=checkbox]:focus-visible,
-.adm-shell .adm-section-toggle input[type=checkbox]:focus-visible{
+.adm-shell .adm-setting input[type=checkbox]:checked,.adm-shell .adm-section-toggle input[type=checkbox]:checked{background:var(--adm-accent)}
+.adm-shell .adm-setting input[type=checkbox]:checked::after,.adm-shell .adm-section-toggle input[type=checkbox]:checked::after{transform:translateX(17px)}
+.adm-shell .adm-setting input[type=checkbox]:focus-visible,.adm-shell .adm-section-toggle input[type=checkbox]:focus-visible{
  outline:2px solid var(--adm-accent);outline-offset:3px}
 .adm-shell .adm-section-toggle input[type=checkbox]:disabled{background:#ececec;cursor:not-allowed}
 
@@ -1628,7 +1444,7 @@ tr:hover .yprod-open{transform:translateX(3px);color:var(--adm-ink-3)}
    target, on rows 76px tall. */
 
 /* ---- header and tabs ---- */
-.ycat-head h2,.ycat-dialog-head h2,.ycat-panel-head h2,.ycat-panel-head h3{
+.ycat-head h2,.ycat-dialog-head h2{
  font-family:var(--adm-display);font-weight:700;letter-spacing:-.026em}
 .ycat-kicker{color:var(--adm-accent)}
 .ycat-tabs{border-bottom:1px solid var(--adm-line);gap:2px}
@@ -1642,22 +1458,13 @@ tr:hover .yprod-open{transform:translateX(3px);color:var(--adm-ink-3)}
 .ycat-panel{background:#fff;border:1px solid var(--adm-line);border-radius:var(--adm-radius);
  box-shadow:none;transition:border-color .2s,box-shadow .2s}
 .ycat-panel:hover{border-color:#dcdcdc;box-shadow:var(--adm-lift)}
-.ycat-panel-head{padding:20px 22px;border-bottom:1px solid var(--adm-line-soft)}
 .ycat-search{border:1px solid var(--adm-line);border-radius:10px;
  transition:border-color .15s,box-shadow .15s}
 .ycat-search:focus-within{border-color:var(--adm-accent);box-shadow:0 0 0 3px rgba(195,51,15,.09)}
 .ycat-info{font-size:12.5px;color:var(--adm-ink-4);line-height:1.6}
-
-/* ---- rows ---- */
-.ycat-row{border-bottom:1px solid var(--adm-line-soft);padding:15px 22px;min-height:0;
- transition:background .15s}
-.ycat-row:hover{background:#fafafa}
-.ycat-row-main strong{font-size:13.5px;font-weight:650;color:var(--adm-ink)}
-.ycat-row-main small{display:block;margin-top:3px;font-size:11.5px;color:var(--adm-ink-4)}
 /* the folder tile carries the state, so an active range reads before you reach the pill */
 .ycat-icon{width:38px;height:38px;border-radius:10px;background:#f5f5f5;color:var(--adm-ink-4);
  transition:background .2s,color .2s}
-.ycat-row:hover .ycat-icon{background:#fdf3f0;color:var(--adm-accent)}
 /* a collection cover is artwork: contained on white, not cropped into a tile */
 .ycat-cover{width:54px;height:38px;border-radius:9px;background:#fff;
  border:1px solid var(--adm-line-soft);overflow:hidden}
@@ -1693,11 +1500,9 @@ tr:hover .yprod-open{transform:translateX(3px);color:var(--adm-ink-3)}
 /* the second line of a row holds two different kinds of fact, so they are set
    apart rather than run together with a middot: where the thing sits in the
    tree, and the URL it publishes to */
-.ycat-row-main small{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+
 .ycat-trail{color:var(--adm-ink-4)}
 .ycat-count{font-weight:650;color:var(--adm-ink-2);font-variant-numeric:tabular-nums}
-.ycat-row-main code{font-family:var(--adm-num),ui-monospace,monospace;font-size:11px;
- background:#f6f6f6;border-radius:6px;padding:2px 7px;color:var(--adm-ink-3)}
 
 /* ================= the sidebar stays put =================
    The sidebar was already `position:sticky; top:0`, but `overflow-x:hidden` on
@@ -1848,26 +1653,19 @@ tr:hover .yprod-open{transform:translateX(3px);color:var(--adm-ink-3)}
     Discounts it became a 30x22 orange blob with "Create discount" painted off
     the right edge of the screen. Let the header wrap and hold the button's
     size, so the action drops under the title at full width instead. */
- .ycat-head,.ycms-head,.ycollections-head,.ycust-head,.ydis-head,
+ .ycat-head,.ycollections-head,.ycust-head,.ydis-head,
  .yinv-head,.yprod-head,.yship-head{flex-wrap:wrap;gap:12px}
- .ycat-head .adm-primary,.ycms-head .adm-primary,.ycollections-head .adm-primary,
- .ycust-head .adm-primary,.ydis-head .adm-primary,.yinv-head .adm-primary,
- .yprod-head .adm-primary,.yship-head .adm-primary{flex:0 0 auto}
+ .ycat-head .adm-primary,.ycollections-head .adm-primary,.ycust-head .adm-primary,.ydis-head .adm-primary,.yinv-head .adm-primary,.yprod-head .adm-primary,.yship-head .adm-primary{flex:0 0 auto}
 
  /* 9px and 10px are below what anyone should have to read on a phone */
  .adm-brand small,.adm-nav-label{font-size:11px}
- .adm-eyebrow,.yorders-kicker,.yops-kicker,.yprod-kicker,.yinv-kicker,
- .ycust-kicker,.ydis-kicker,.ycollections-kicker,.ycat-kicker{font-size:11px}
- .ycms-head p,.ycms-dialog header p,.ycms-copy small,.ycms-editor aside>span,
- .ycms-preview small{font-size:11px}
+ .adm-eyebrow,.yorders-kicker,.yops-kicker,.yprod-kicker,.yinv-kicker,.ycust-kicker,.ydis-kicker,.ycollections-kicker,.ycat-kicker{font-size:11px}
 }
 
 @media(pointer:coarse){
  /* anything a finger has to find */
  .adm-primary,.adm-refresh,.adm-side-bottom a,.adm-side-bottom button,
  .adm-mobile-brand,.yorders-outline,.yops-plain,.yprod-refresh,.yinv-refresh,
- .ycms-info>button,.ycms-panel>nav button,.ycms-grid footer button,
- .ycms-dialog form>footer button,.ycms-dialog header>button{min-height:44px}
 
  /* form controls: inputs, selects and the search boxes beside them */
  .adm-content input:not([type=checkbox]):not([type=radio]),
@@ -1876,8 +1674,7 @@ tr:hover .yprod-open{transform:translateX(3px);color:var(--adm-ink-3)}
  /* the bare text buttons that act on a row (Edit, Hide, Open, Previous, Next).
     Padding with a cancelling negative margin keeps every table and card the
     exact height it has now. */
- .ycat-text-button,.ycust-open,.adm-text-button,.text-button,
- .ycollections-grid footer button,.adm-pager button{
+ .ycat-text-button,.ycust-open,.adm-text-button,.text-button,.ycollections-grid footer button,.adm-pager button{
   padding-block:13px;margin-block:-13px}
 
  /* tab pills across the managers */
@@ -1895,15 +1692,11 @@ tr:hover .yprod-open{transform:translateX(3px);color:var(--adm-ink-3)}
 
  /* row actions inside a table: padding with a cancelling negative margin, so
     every table keeps the row height it has now */
- .adm-content td button,.adm-content td a,
- .yorders-order-link,.yorders-row-arrow,.yinv-adjust,.ycms-copy a{
+ .adm-content td button,.adm-content td a,.yorders-order-link,.yorders-row-arrow,.yinv-adjust{
   padding-block:13px;margin-block:-13px}
 
  /* pagers, card footers and the search button beside a filter field */
- .yops-page button,.yinv-page button,.yorders-pagination button,
- .ycollections-card button,.ysp-grid footer button,
- .yinv-filter form button,.yorders-filter form button,
- .yprod-filter form button,.ycust-head form button{min-height:44px}
+ .yops-page button,.yinv-page button,.yorders-pagination button,.ycollections-card button,.yinv-filter form button,.yorders-filter form button,.yprod-filter form button,.ycust-head form button{min-height:44px}
 
  /* the tab strips each manager puts above its table */
  .adm-content nav button,.yship-tabs button,.yops-tabs button{min-height:44px}
@@ -1917,14 +1710,13 @@ tr:hover .yprod-open{transform:translateX(3px);color:var(--adm-ink-3)}
     button that is not a table-row action (those are padded above, to keep the
     row heights) gets a full target. */
  .adm-content :not(td) > button{min-height:44px}
- .adm-content footer a,.ysp-grid footer a{min-height:44px;display:inline-flex;align-items:center}
+ .adm-content footer a{min-height:44px;display:inline-flex;align-items:center}
  .yov-card-head button,.yops-pages button,.adm-content form button{min-height:44px}
  .adm-shell .yov-toolbar select{min-height:44px}
  /* the rate field's own reset is (0,4,1); match it rather than lose to it */
  .adm-shell .adm-money-input input:not([type=checkbox]):not([type=radio]){min-height:44px}
  /* Categories' Edit and Hide landed two pixels short of the mark */
- .adm-shell .ycat-text-button,.adm-shell .ycust-open,.adm-shell .yinv-adjust,
- .adm-shell .ycms-copy a,.adm-shell .yorders-order-link{padding-block:15px;margin-block:-15px}
+ .adm-shell .ycat-text-button,.adm-shell .ycust-open,.adm-shell .yinv-adjust,.adm-shell .yorders-order-link{padding-block:15px;margin-block:-15px}
 }
 
 /* Categories, Collections and Discounts each shrink their header action to an
@@ -1938,7 +1730,57 @@ tr:hover .yprod-open{transform:translateX(3px);color:var(--adm-ink-3)}
  .adm-shell .ycat-head .adm-primary,
  .adm-shell .ycollections-head .adm-primary,
  .adm-shell .ydis-head .adm-primary{font-size:12px;padding:11px 15px}
- .adm-shell .ycat-head .adm-primary svg,
- .adm-shell .ycollections-head .adm-primary svg,
- .adm-shell .ydis-head .adm-primary svg{width:18px;height:18px;flex:0 0 auto}
+ .adm-shell .ycat-head .adm-primary svg,.adm-shell .ycollections-head .adm-primary svg,.adm-shell .ydis-head .adm-primary svg{width:18px;height:18px;flex:0 0 auto}
 }
+
+/* ---------- shipping: contextual save bar and page width (30 September 2026) ----------
+   The actions row was always rendered and only gained a background once dirty,
+   so with nothing to save the Save button sat loose over the rate inputs below
+   it. It is now rendered only while there are unsaved changes, and styled as a
+   bar rather than a floating button — the same treatment as the inventory
+   screen's save bar, so the two read alike. */
+.adm-ship-actions{justify-content:space-between;padding:12px 18px;border-radius:12px}
+.adm-ship-actions.is-dirty{background:#2b2b2b;border-color:#2b2b2b;color:#f0f0f0;
+ backdrop-filter:none;box-shadow:0 8px 26px rgba(16,19,26,.22)}
+.adm-ship-actions.is-dirty .adm-ship-dirty{color:#d9d9d9}
+.adm-ship-actions>div{display:flex;align-items:center;gap:10px}
+.adm-ship-actions button[type=button]{border:1px solid #545454;border-radius:8px;padding:8px 13px;
+ background:transparent;color:#e4e4e4;font-size:12.5px;cursor:pointer}
+.adm-ship-actions button[type=button]:hover:not(:disabled){background:#3a3a3a}
+.adm-ship-actions button:disabled{opacity:.5;cursor:default}
+
+/* The rates page was capped at 860px while every other screen runs to 1180px,
+   which left a third of the page empty beside the zone cards. */
+.adm-ship{max-width:1180px}
+
+/* ---------- rates by weight (30 September 2026) ----------
+   Filament and resin are bought by the kilogram, so they are priced from bands
+   rather than one flat figure. The card sits under the general rates because it
+   overrides them for the categories listed in it, and each band saves on blur
+   through its own endpoint rather than the page's Save. */
+.adm-weight-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:14px}
+.adm-weight-head h3{font-family:var(--adm-display);font-weight:700;letter-spacing:-.026em;font-size:16px;margin:0}
+.adm-weight-head p{font-size:12.5px;color:var(--adm-ink-4);margin:6px 0 0;max-width:62ch;line-height:1.5}
+.adm-weight-count{flex:none;font-size:12px;color:var(--adm-ink-3);background:var(--adm-shade,#f2f2f2);
+ border-radius:20px;padding:5px 11px;white-space:nowrap}
+
+.adm-weight-group{border:1px solid var(--adm-line);border-radius:10px;padding:12px;margin-top:12px}
+.adm-weight-group-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px}
+.adm-weight-group-head strong{display:flex;align-items:center;gap:7px;font-size:13.5px;font-weight:650}
+.adm-weight-group-head button{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--adm-line);
+ border-radius:8px;padding:6px 10px;background:#fff;color:var(--adm-ink-2);font-size:12px;cursor:pointer}
+.adm-weight-group-head button:hover:not(:disabled){border-color:var(--adm-accent);color:var(--adm-accent)}
+
+.adm-weight table{width:100%;border-collapse:collapse}
+.adm-weight th{text-align:left;font-size:11.5px;font-weight:600;color:var(--adm-ink-4);padding:6px 8px}
+.adm-weight td{padding:4px 8px}
+.adm-weight td input{width:100%;min-width:84px;text-align:right;font-variant-numeric:tabular-nums}
+.adm-weight-remove{border:1px solid transparent;border-radius:7px;padding:7px;background:none;
+ color:var(--adm-ink-4);cursor:pointer;line-height:0}
+.adm-weight-remove:hover:not(:disabled){border-color:#f0d4cf;color:#a33f39;background:#fdf3f0}
+
+.adm-weight-warn{font-size:12px;color:#8a6d3b;background:#fdf6e7;border:1px solid #f0e3c4;
+ border-radius:8px;padding:9px 11px;margin:10px 0 0;line-height:1.5}
+.adm-weight-add{display:flex;align-items:flex-end;gap:10px;margin-top:16px;flex-wrap:wrap}
+.adm-weight-add label{display:grid;gap:6px;font-size:12px;font-weight:600;color:var(--adm-ink-2);flex:1;min-width:240px}
+.adm-weight-add .adm-primary{display:inline-flex;align-items:center;gap:6px}

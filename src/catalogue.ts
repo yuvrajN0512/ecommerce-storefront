@@ -1,5 +1,7 @@
-/** The shop's menu, matching the ranges and makers the catalogue actually holds.
- *  Each range lists the brands or materials filed beneath it. */
+/** No longer the storefront's menu: the header, the footer's Shop column and the
+ *  shop's category filter all read the admin's categories now, and each range's
+ *  makers are read off the catalogue. What remains is the seed for `BRANDS`, the
+ *  ordered list behind the homepage's brand wall, which has no model of its own. */
 export const MENU:{name:string;children:string[]}[]=[
  {name:'3D Printer',children:['Bambu Lab','Anycubic','FlashForge','Snapmaker','Elegoo','Creality','Sovol']},
  {name:'Resin Printer',children:['Elegoo','Anycubic','Heygears','Uniformation','Creality']},
@@ -10,8 +12,6 @@ export const MENU:{name:string;children:string[]}[]=[
  {name:'Spare Parts',children:['Bambu Lab']},
  {name:'3D Pen',children:[]},
 ];
-
-export const CATEGORIES=MENU.map(item=>item.name);
 
 /** A picture chosen for a range, used on the homepage card in place of the first
  *  product's photograph.
@@ -44,7 +44,7 @@ export const CATEGORY_TINTS:Record<string,{ink:string;wash:string}>={
 };
 
 /** Services and support sit apart from the product ranges: they are not categories,
- *  so they stay out of CATEGORIES and out of the shop's category filter. */
+ *  so they stay out of the product ranges and out of the shop's category filter. */
 export const SERVICE_MENU:{name:string;to:string;children:{label:string;to:string}[]}[]=[
  {name:'Services',to:'/services/3d-printing',children:[
   {label:'3D Print',to:'/services/3d-printing'},

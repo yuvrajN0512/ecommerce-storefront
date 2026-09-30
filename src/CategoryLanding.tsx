@@ -1,3 +1,53 @@
-import {useEffect,useState} from 'react';import {ArrowRight} from '@phosphor-icons/react';import {Link,useParams} from 'react-router-dom';import type {Product} from './types/catalog';import {apiGet} from './services/api';import {ProductCard} from './components/ProductCard';import './CategoryLanding.css';
-type Category={name:string;slug:string;description:string;headline:string;image_url:string;eyebrow:string;seo_title:string;seo_description:string;products:string[]};
-export function CategoryLanding({products}:{products:Product[]}){const {slug}=useParams(),[page,setPage]=useState<Category|null>(null),[error,setError]=useState('');useEffect(()=>{const c=new AbortController();apiGet<Category>(`categories/${slug}/`,c.signal).then(row=>{if(c.signal.aborted)return;setPage(row);document.title=`${row.seo_title||row.headline||row.name} | 3D Evolution`}).catch(()=>{if(!c.signal.aborted)setError('This collection is not available.')});return()=>c.abort()},[slug]);if(error)return <main className="empty-state"><h1>{error}</h1><Link className="button" to="/shop">Browse all products</Link></main>;if(!page)return <main className="loading-state">Opening collection…</main>;const matching=products.filter(product=>page.products.includes(product.id)||product.category.toLowerCase()===page.name.toLowerCase());return <main className="cat-page"><section className="cat-hero"><img src={page.image_url} alt=""/><div><p>{page.eyebrow||'3D EVOLUTION'}</p><h1>{page.headline||page.name}</h1><span>{page.description}</span><a href="#category-products" className="button">Shop {page.name} <ArrowRight/></a></div></section><section className="cat-products page-wrap" id="category-products"><div><p className="eyebrow">EXPLORE THE EDIT</p><h2>{page.name}</h2><span>{matching.length} products</span></div>{matching.length?<div className="catalog-grid">{matching.map(product=><ProductCard key={product.id} product={product}/>)}</div>:<div className="empty-state"><h2>Products are coming soon</h2><p>Assign active products to this category in the admin dashboard.</p><Link className="button" to="/shop">Browse all products</Link></div>}</section></main>}
+import {useEffect,useState} from 'react';
+import {Link,useParams} from 'react-router-dom';
+import type {Category,Product} from './types/catalog';
+import {getCategory,categoryProducts} from './services/categories';
+import {ProductCard} from './components/ProductCard';
+import './CategoryLanding.css';
+
+/** One active category's landing page.
+ *  No hero: see CategoryLanding.css for why, and the collection landing page is
+ *  built the same way so the two read as one page type. */
+export function CategoryLanding({products}:{products:Product[]}){
+ const {slug}=useParams();
+ const [page,setPage]=useState<Category|null>(null);
+ const [error,setError]=useState('');
+
+ useEffect(()=>{
+  const aborter=new AbortController();
+  getCategory(String(slug),aborter.signal)
+   .then(row=>{
+    if(aborter.signal.aborted)return;
+    setPage(row);
+    document.title=`${row.seo_title||row.headline||row.name} | 3D Evolution`;
+   })
+   // A hidden category 404s, which is the same dead end to a shopper as a typo.
+   .catch(()=>{if(!aborter.signal.aborted)setError('This category is not available.')});
+  return ()=>aborter.abort();
+ },[slug]);
+
+ if(error)return <main className="empty-state">
+  <h1>{error}</h1>
+  <Link className="button" to="/shop">Browse all products</Link>
+ </main>;
+ if(!page)return <main className="loading-state">Opening category…</main>;
+
+ const matching=categoryProducts(page,products);
+ return <main className="cat-page">
+  <section className="cat-products page-wrap" id="category-products">
+   <div className="landing-head">
+    <p className="eyebrow">{page.eyebrow||'CATEGORY'}</p>
+    <h1>{page.headline||page.name}</h1>
+    {page.description&&<p className="landing-note">{page.description}</p>}
+    <span>{matching.length} {matching.length===1?'product':'products'}</span>
+   </div>
+   {matching.length
+    ? <div className="catalog-grid">{matching.map(product=><ProductCard key={product.id} product={product}/>)}</div>
+    : <div className="empty-state">
+       <h2>Products are coming soon</h2>
+       <p>Assign active products to this category in the admin dashboard.</p>
+       <Link className="button" to="/shop">Browse all products</Link>
+      </div>}
+  </section>
+ </main>;
+}

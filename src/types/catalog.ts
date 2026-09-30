@@ -7,7 +7,13 @@ export type Product = {
  price:number; compare_at:number|null;
  image:string; gallery:string[]; video_url?:string;
  options:ProductOption[]; option_one_name:string; option_two_name:string;
- in_stock:boolean; is_preorder?:boolean; featured:boolean; tags:string[]; description:string;
+ in_stock:boolean; is_preorder?:boolean; featured:boolean; show_in_latest:boolean; tags:string[]; description:string;
+};
+/** An active category, managed in the admin. `products` holds the ids assigned to
+ *  it through `category_ref`. */
+export type Category = {
+ name:string; slug:string; description:string; headline:string; image_url:string;
+ eyebrow:string; seo_title:string; seo_description:string; show_in_navigation:boolean; products:string[];
 };
 /** A bag line points at a product and the option chosen on it. */
 export type BagLine = {productId:string; option:string; quantity:number};
