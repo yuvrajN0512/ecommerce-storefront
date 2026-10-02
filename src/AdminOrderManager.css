@@ -2,7 +2,7 @@
 @media(max-width:950px){.yorders-detail-grid{grid-template-columns:1fr}.yorders-aside{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:700px){.yorders-top h2,.yorders-detail-head h2{font-size:26px}.yorders-filter{padding:12px}.yorders-filter form{flex-basis:100%}.yorders-filter select{flex:1;min-width:0}.yorders-panel{padding:16px}.yorders-list{padding:0}.yorders-aside{grid-template-columns:1fr}.yorders-views button{padding:12px 10px;font-size:11px}.yorders-detail-head>.yorders-outline{margin-left:0}}
 
-.yorders-icarry{margin:18px 0;padding:16px;border:1px solid #e2e2e2;border-radius:8px;background:#f8f8f8}.yorders-icarry>strong{font-size:13px}.yorders-icarry p{font-size:11px;color:#8c8c8c}.yorders-icarry>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:12px 0}.yorders-icarry input{min-width:0;border:1px solid #dfdfdf;border-radius:7px;padding:10px;font-size:11px}.yorders-icarry button{margin-top:5px}
+
 
 /* The whole row opens the order; only the select checkbox keeps its own click. */
 .yorders-row{cursor:pointer;transition:background .14s}

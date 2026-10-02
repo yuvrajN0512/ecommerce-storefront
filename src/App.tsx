@@ -4,6 +4,8 @@ import {ArrowRight,CaretDown,Check,Handbag,List,MagnifyingGlass,MagnifyingGlassP
 import type {BagLine,Product} from './types/catalog';
 import {CategoryLanding} from './CategoryLanding';
 import {useCategories} from './hooks/useCategories';
+import {useStoreDetails} from './hooks/useStoreDetails';
+import {useTuckNav} from './hooks/useTuckNav';
 import {categoryBrands,navigationCategories} from './services/categories';
 import {getProducts} from './services/catalog';
 import {loadBag,saveBag} from './features/cart/storage';
@@ -17,10 +19,12 @@ import {VariantPicker} from './components/VariantPicker';
 import {readAxes,variantFor,openingAxes,type Axes} from './utils/variants';
 import {Home} from './components/Home';
 import {SERVICE_MENU} from './catalogue';
-import {isBrand} from './brands';
+import {matchesBrandName} from './services/brands';
 import {Checkout} from './components/Checkout';
-import {GuestOrder} from './components/GuestOrder';
 import {PolicyPage} from './components/PolicyPage';
+import {PageHero} from './components/PageHero';
+import {ContactPage} from './components/ContactPage';
+import {BlogPage,BlogPostPage} from './components/BlogPage';
 import {PrintCube} from './components/PrintCube';
 import {Lightbox} from './components/Lightbox';
 import {ProductVideo} from './components/ProductVideo';
@@ -76,6 +80,10 @@ function Header({count,products}:{count:number;products:Product[]}){
  // Which range is expanded in the drawer. Desktop opens on hover and ignores this.
  const [openRange,setOpenRange]=useState('');
  const [query,setQuery]=useState('');
+ // The range row gets out of the way while the page is being read.
+ const tucked=useTuckNav(menu);
+ // Which range the search is pointed at. Empty means the whole catalogue.
+ const [scope,setScope]=useState('');
  const navigate=useNavigate();
  const {pathname,search:queryString}=useLocation();
  // Which entry the visitor is inside, so the bar can mark it rather than looking
@@ -88,24 +96,61 @@ function Header({count,products}:{count:number;products:Product[]}){
   name:category.name,slug:category.slug,children:categoryBrands(category,products),
  })),[categories,products]);
  const activeCategory=new URLSearchParams(queryString).get('category')||'';
- const activeUtility=SERVICE_MENU.find(item=>item.children.some(c=>c.to===pathname))?.name||'';
+ const activeUtility=SERVICE_MENU.find(item=>item.to===pathname||item.children.some(c=>c.to===pathname))?.name||'';
  function closeMenu(){setMenu(false);setOpenRange('')}
  // A clicked link keeps focus, and the panel opens on focus for keyboard users, so
  // without this the menu you just left stays open beside the one you move to.
  function leave(event:React.MouseEvent<HTMLAnchorElement>){closeMenu();event.currentTarget.blur()}
  function search(event:React.FormEvent){
   event.preventDefault();
-  navigate(query.trim()?`/shop?q=${encodeURIComponent(query.trim())}`:'/shop');
+  // The scope is part of the search, so "resin" inside Filament does not drag
+  // back every resin printer the shop sells.
+  const params=new URLSearchParams();
+  if(query.trim())params.set('q',query.trim());
+  if(scope)params.set('category',scope);
+  navigate(params.toString()?`/shop?${params}`:'/shop');
   closeMenu();
  }
- return <header className="site-header">
-  <div className="header-inner">
+ return <header className={`site-header${tucked?' nav-tucked':''}`}>
+  <div className="header-top">
    <button className="menu-toggle" aria-label="Menu" aria-expanded={menu}
            onClick={()=>{setMenu(value=>!value);setOpenRange('')}}>
     {menu?<X size={21}/>:<List size={21}/>}
    </button>
-   <Link className="wordmark" to="/" aria-label="3D Evolution, home"><img src="/3d-evolution-logo.jpg" alt="3D Evolution" width="362" height="126"/></Link>
+   <Link className="wordmark" to="/" aria-label="3D Evolution, home"><img src="/3d-evolution-logo.png" alt="3D Evolution" width="830" height="252"/></Link>
+
+   {/* One control, two parts: what to search in, and what to search for. */}
+   <form className="header-search" onSubmit={search} role="search">
+    <label className="header-scope">
+     <span className="sr-only">Search within</span>
+     <select value={scope} onChange={event=>setScope(event.target.value)}>
+      <option value="">All categories</option>
+      {ranges.map(range=><option key={range.slug} value={range.name}>{range.name}</option>)}
+     </select>
+     <CaretDown size={13} weight="bold" aria-hidden="true"/>
+    </label>
+    <input value={query} onChange={event=>setQuery(event.target.value)}
+           placeholder="What are you looking for?" aria-label="Search products"/>
+    <button type="submit" className="header-search-go" aria-label="Search">
+     <MagnifyingGlass size={18} weight="bold"/>
+    </button>
+   </form>
+
+   <div className="header-actions">
+    <AccountButton/>
+    {/* Keyed on the count so React remounts them and the CSS animation replays
+        on every change, not only when the badge first appears. */}
+    <Link className="bag-link" to="/bag" aria-label={`Bag, ${count} ${count===1?'item':'items'}`}>
+     <span className="bag-glyph" key={`glyph-${count}`}><Handbag size={20}/></span>
+     {count>0&&<em key={count}>{count}</em>}
+    </Link>
+   </div>
+  </div>
+
+  <div className="header-nav-row">
    <nav className={`primary-nav${menu?' open':''}`} aria-label="Product ranges">
+    <div className={`nav-range${pathname==='/'?' current':''} nav-home`}><Link to="/" onClick={leave}>Home</Link></div>
+    <div className={`nav-range${pathname==='/shop'&&!activeCategory?' current':''}`}><Link to="/shop" onClick={leave}>All products</Link></div>
     {ranges.map(range=>{
      const open=openRange===range.slug;
      // Marked whether the visitor came via the range's landing page or the
@@ -130,35 +175,28 @@ function Header({count,products}:{count:number;products:Product[]}){
       </>}
      </div>;
     })}
-    <div className={`nav-range${pathname==='/shop'&&!activeCategory?' current':''}`}><Link to="/shop" onClick={leave}>All products</Link></div>
     {/* Not product ranges, so they sit apart on the right and stay out of the admin's categories. */}
     {SERVICE_MENU.map(item=>{
      const open=openRange===item.name;
      const current=activeUtility===item.name;
-     return <div key={item.name} className={`nav-range nav-utility${open?' open':''}${current?' current':''}`}>
+     // A caret over an empty panel is a promise of nothing, so an entry with
+     // no children renders as the plain link it is.
+     const hasChildren=item.children.length>0;
+     return <div key={item.name} className={`nav-range nav-utility${hasChildren?'':' nav-utility-plain'}${open?' open':''}${current?' current':''}`}>
       <Link to={item.to} onClick={leave} aria-current={current?'page':undefined}>{item.name}</Link>
-      <button className="nav-range-toggle" type="button" aria-expanded={open}
-              aria-label={`${open?'Hide':'Show'} ${item.name} links`}
-              onClick={()=>setOpenRange(current=>current===item.name?'':item.name)}>
-       <CaretDown size={14} weight="bold"/>
-      </button>
-      <div className="nav-submenu">
-       {item.children.map(child=><Link key={child.to} to={child.to} onClick={leave}>{child.label}</Link>)}
-      </div>
+      {hasChildren&&<>
+       <button className="nav-range-toggle" type="button" aria-expanded={open}
+               aria-label={`${open?'Hide':'Show'} ${item.name} links`}
+               onClick={()=>setOpenRange(current=>current===item.name?'':item.name)}>
+        <CaretDown size={14} weight="bold"/>
+       </button>
+       <div className="nav-submenu">
+        {item.children.map(child=><Link key={child.to} to={child.to} onClick={leave}>{child.label}</Link>)}
+       </div>
+      </>}
      </div>;
     })}
    </nav>
-   <form className="header-search" onSubmit={search} role="search">
-    <MagnifyingGlass size={17}/>
-    <input value={query} onChange={event=>setQuery(event.target.value)} placeholder="Search printers, filament, resin…" aria-label="Search products"/>
-   </form>
-   {/* Keyed on the count so React remounts them and the CSS animation replays on
-       every change, not only when the badge first appears. */}
-   <AccountButton/>
-   <Link className="bag-link" to="/bag" aria-label={`Bag, ${count} ${count===1?'item':'items'}`}>
-    <span className="bag-glyph" key={`glyph-${count}`}><Handbag size={21}/></span>
-    {count>0&&<em key={count}>{count}</em>}
-   </Link>
   </div>
  </header>;
 }
@@ -167,11 +205,19 @@ function Footer(){
  // The first few navigation categories, so the footer follows the admin too
  // rather than the first five names of a constant.
  const footerCategories=navigationCategories(useCategories()).slice(0,5);
+ // Written in the admin under Settings → Store details. The fallbacks are the
+ // words that used to be in this template, so the footer never renders empty.
+ const details=useStoreDetails();
+ const tagline=details?.footer_tagline||'Printers, filament, resin and the tools around them.\nA unit of Wyngroups.';
+ const address=details?.store_address||'11L Saint Thomas Road, Palayamkottai,\nTirunelveli, Tamil Nadu 627002, India';
+ const payment=details?.footer_payment_note||'UPI, card and net banking via Razorpay.\nCash on delivery available.';
+ const email=details?.contact_email||'3devolution.in@gmail.com';
+ const lines=(text:string)=>text.split('\n').map((line,index)=><span key={index}>{index>0&&<br/>}{line}</span>);
  return <footer className="site-footer">
   <div className="footer-inner">
    <div>
-    <Link className="wordmark" to="/" aria-label="3D Evolution, home"><img src="/3d-evolution-logo.jpg" alt="3D Evolution" width="362" height="126"/></Link>
-    <p>Printers, filament, resin and the tools around them.<br/>A unit of Wyngroups.</p>
+    <Link className="wordmark" to="/" aria-label="3D Evolution, home"><img src="/3d-evolution-logo.png" alt="3D Evolution" width="830" height="252"/></Link>
+    <p>{lines(tagline)}</p>
    </div>
    <div>
     <h3>Shop</h3>
@@ -181,20 +227,23 @@ function Footer(){
     <h3>Your order</h3>
     <Link to="/bag">Shopping bag</Link>
     <Link to="/account">Your orders</Link>
-    <Link to="/track-order">Track order</Link>
     <Link to="/checkout">Checkout</Link>
+    <Link to="/policies/shipping">Shipping and delivery</Link>
+    <Link to="/blog">Blog</Link>
     <Link to="/about">About us</Link>
+    <Link to="/contact">Contact us</Link>
    </div>
    <div className="footer-note">
     <h3>Contact</h3>
-    <a href="mailto:3devolution.in@gmail.com">3devolution.in@gmail.com</a>
-    <address>11L Saint Thomas Road, Palayamkottai,<br/>Tirunelveli, Tamil Nadu 627002, India</address>
-    <p>UPI, card and net banking via Razorpay.<br/>Cash on delivery available.</p>
+    <a href={`mailto:${email}`}>{email}</a>
+    {details?.contact_phone&&<a href={`tel:${details.contact_phone.replace(/\s/g,'')}`}>{details.contact_phone}</a>}
+    <address>{lines(address)}</address>
+    <p>{lines(payment)}</p>
    </div>
   </div>
   <div className="footer-base">
    <small>© {new Date().getFullYear()}, {STORE}</small>
-   <small><Link to="/policies/privacy-policy">Privacy policy</Link> · <Link to="/policies/terms">Terms</Link> · <Link to="/policies/returns">Returns</Link></small>
+   <small><Link to="/policies/privacy-policy">Privacy policy</Link> · <Link to="/policies/terms">Terms</Link> · <Link to="/policies/shipping">Shipping</Link> · <Link to="/policies/returns">Returns</Link></small>
    <small>Designed and developed by <a href="https://wynstack.com" target="_blank" rel="noreferrer">Wynstack</a></small>
   </div>
  </footer>;
@@ -216,7 +265,7 @@ function Shop({products}:{products:Product[]}){
    (!category||product.category===category)&&
    // "TinkerX" has to bring back every TinkerX material, while "TinkerX PLA"
    // from the nav still narrows to just that one.
-   (!brand||isBrand(brand,product.brand))&&
+   (!brand||matchesBrandName(brand,product.brand))&&
    (!maxPrice||product.price<=maxPrice)&&
    (!query||`${product.name} ${product.brand} ${product.category} ${product.tags.join(' ')}`.toLowerCase().includes(query)));
   if(sort==='low')list=[...list].sort((a,b)=>a.price-b.price);
@@ -487,7 +536,9 @@ function Bag({products,bag,onChange}:{products:Product[];bag:BagLine[];onChange:
 
 function About(){
  return <main className="page-wrap prose-page">
-  <h1>About {STORE}</h1>
+  <PageHero image={17716911} alt="An enclosed 3D printer running in a workshop, lit from inside"
+            eyebrow="ABOUT US" title={`About ${STORE}`}
+            kicker="Printers, filament, resin and the tools around them — stocked and shipped by us."/>
   <p>We supply 3D printers, resin, filament and the tools around them to hobbyists, makers and professionals across India. Everything we list is stocked and shipped by us, so what you order is what leaves our warehouse.</p>
   <p>3D Evolution is a unit of Wyngroups.</p>
   <Link className="button" to="/shop">Browse the shop <ArrowRight size={17}/></Link>
@@ -495,10 +546,14 @@ function About(){
 }
 
 function NotFound(){
- return <main className="page-wrap"><div className="empty-state">
-  <h1>That page does not exist.</h1>
-  <Link className="button" to="/">Back to the shop</Link>
- </div></main>;
+ return <main className="page-wrap">
+  <PageHero image={18296466} alt="A 3D printer part-way through a print, lit in red"
+            eyebrow="404" title="That page does not exist."
+            kicker="The link may be old, or the page may have moved. Everything we stock is still in the shop." short/>
+  <div className="empty-state tight">
+   <Link className="button" to="/">Back to the shop</Link>
+  </div>
+ </main>;
 }
 
 export default function App(){
@@ -549,9 +604,9 @@ export default function App(){
   <ScrollReset/>
   <Header count={validBag.reduce((total,line)=>total+line.quantity,0)} products={products}/>
   <div id="content">
-   {loading&&!products.length
+   {pathname!=='/signin'&&loading&&!products.length
     ? <div className="loading-state" role="status"><PrintCube label="Warming up the shop…"/></div>
-    : error&&!products.length
+    : pathname!=='/signin'&&error&&!products.length
      ? <div className="empty-state" role="alert"><h1>We couldn’t load the shop.</h1><p>{error}</p>
         <button className="button" onClick={retry}>Try again</button></div>
      : <Routes>
@@ -562,9 +617,11 @@ export default function App(){
         <Route path="/checkout/*" element={<Checkout products={products} bag={validBag} onPlaced={()=>setBag([])}/>}/>
         <Route path="/signin" element={<SignIn/>}/>
         <Route path="/account" element={<Account/>}/>
-        <Route path="/track-order" element={<GuestOrder/>}/>
         <Route path="/policies/:slug" element={<PolicyPage/>}/>
         <Route path="/about" element={<About/>}/>
+        <Route path="/contact" element={<ContactPage/>}/>
+        <Route path="/blog" element={<BlogPage/>}/>
+        <Route path="/blog/:slug" element={<BlogPostPage/>}/>
         <Route path="/services/:slug" element={<ServicePage/>}/>
         <Route path="/support/:slug" element={<ServicePage/>}/>
         {/* The admin publishes category landing pages at this path and links to them,

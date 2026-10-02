@@ -19,7 +19,7 @@ function SlideLink({to,className,children}:{to:string;className?:string;children
 
 /** The artwork is the whole slide: a looping silent video, an image, or the brand panel. */
 function SlideMedia({slide,eager}:{slide:Banner;eager:boolean}){
- if(!slide.image)return <span className="banner-mark"><img src="/3d-evolution-logo.jpg" alt="3D Evolution" width="362" height="126"/></span>;
+ if(!slide.image)return <span className="banner-mark"><img src="/3d-evolution-logo.png" alt="3D Evolution" width="830" height="252"/></span>;
  if(VIDEO.test(slide.image))return <video src={slide.image} autoPlay muted loop playsInline preload={eager?'auto':'none'}/>;
  return <img src={slide.image} alt={slide.title||''} loading={eager?'eager':'lazy'} decoding="async"/>;
 }

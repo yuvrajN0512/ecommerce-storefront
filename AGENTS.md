@@ -194,6 +194,8 @@ Every manager's page header is a title beside a primary action with `flex-wrap:n
 
 The bottom bar is the entire navigation on a phone and it was 37px rows labelled at 9px: the smallest type in the product on the control used most. It is now 52px rows at 10.5px, and the 9px/10px kickers and eyebrows across the managers are at 11px.
 
+At phone widths the bottom bar shows Home, Orders, Products, Store and More without horizontal scrolling. More opens a full list of permitted sections and nested screens. Keep this list permission-aware, close it after selection, and keep each target large enough to tap.
+
 **Specificity trap worth remembering.** Each manager's stylesheet (`AdminXManager.css`) is imported by its component, so Vite injects it *after* `admin-theme.css`. At equal specificity the manager wins, and a rule appended to the end of `admin-theme.css` silently loses. Two cases hit this: `.adm-shell .yov-toolbar select` and `.adm-shell .adm-money-input input:not([type=checkbox]):not([type=radio])` already carried `min-height:34px`, and a bare `.yov-toolbar select` never took effect. Match the existing selector's specificity rather than assuming file order decides.
 
 As on the storefront, a row action inside a table gets `padding-block` with a cancelling negative `margin-block` so the target reaches 44px and no table changes height.

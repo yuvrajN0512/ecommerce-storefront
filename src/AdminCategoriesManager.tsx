@@ -1,5 +1,5 @@
 import {useCallback,useEffect,useMemo,useState,type FormEvent} from 'react';
-import {ArrowLeft,Folder,MagnifyingGlass,Plus} from '@phosphor-icons/react';
+import {ArrowLeft,Folder,MagnifyingGlass,Plus,Trash} from '@phosphor-icons/react';
 import {AdminImageField} from './AdminImageField';
 import './AdminCategoriesManager.css';
 
@@ -113,6 +113,21 @@ export function AdminCategoriesManager({api,canManage=true}:{api:Api;canManage?:
   }catch(e){setError((e as Error).message)}
  }
 
+ /** Delete for good. The server refuses a category that still holds products
+  *  or sub-categories and names what is in the way, so hiding stays the route
+  *  for one that is merely out of season. */
+ async function remove(){
+  const item=categories.find(row=>row.id===selectedId);
+  if(!item)return;
+  if(!window.confirm(`Delete “${item.name}”? This cannot be undone — hide it instead if you may want it back.`))return;
+  setBusy(true);setError('');
+  try{
+   await api(`categories/${selectedId}/`,'DELETE');
+   setOpen(false);setNotice('Category deleted.');
+   await load();
+  }catch(e){setError((e as Error).message)}finally{setBusy(false)}
+ }
+
  /** Bulk activate or hide. Reports per category what did not happen and why
   *  rather than claiming a clean sweep. */
  async function bulkActive(next:boolean){
@@ -191,6 +206,8 @@ export function AdminCategoriesManager({api,canManage=true}:{api:Api;canManage?:
      </aside>
     </div>
     <div className="ycat-actions">
+     {selectedId&&canManage&&<button type="button" className="ycat-delete" disabled={busy}
+       onClick={()=>void remove()}><Trash size={15}/> Delete</button>}
      <button type="button" onClick={()=>setOpen(false)}>Cancel</button>
      {canManage&&<button className="adm-primary" disabled={busy}>{busy?'Saving…':'Save'}</button>}
     </div>

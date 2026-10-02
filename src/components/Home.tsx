@@ -7,10 +7,12 @@ import {HeroBanner} from './HeroBanner';
 import {PromoSlot} from './PromoBanner';
 import {usePromoBanners} from '../hooks/usePromoBanners';
 import {useCategories} from '../hooks/useCategories';
+import {useFaqs} from '../hooks/useFaqs';
+import {useStoreDetails} from '../hooks/useStoreDetails';
 import {categoryProducts} from '../services/categories';
-import {ServiceSection,NumbersBand} from './HomeSections';
 import {CATEGORY_IMAGES,CATEGORY_TINTS} from '../catalogue';
-import {BRANDS,brandLogo,brandTint,isBrand} from '../brands';
+import {useBrands} from '../hooks/useBrands';
+import {isBrand,type Brand} from '../services/brands';
 
 /** The price cap for the "Printers under ..." shelf. Stated once: it was written
  *  into the filter and again into the heading, so changing one would have left
@@ -18,21 +20,12 @@ import {BRANDS,brandLogo,brandTint,isBrand} from '../brands';
 const AFFORDABLE_CAP=50000;
 const AFFORDABLE_LABEL=new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR',maximumFractionDigits:0}).format(AFFORDABLE_CAP);
 
-const PROMISES=[
- {title:'Genuine stock',body:'Every printer, resin and filament comes from the authorised distributor.'},
- {title:'Shipped across India',body:'Dispatched from our own warehouse with tracking on every order.'},
- {title:'Help from makers',body:'Our team prints daily. Ask us what suits the job before you buy.'},
- {title:'Pay your way',body:'UPI, card and net banking through Razorpay, or cash on delivery.'},
-];
-
-const FAQ=[
- {q:'Which printer should I start with?',a:'For a first machine, an A1 mini or a Kobra sized to your desk prints reliably with very little setup. Tell us what you want to make and we will point you at the right one.'},
- {q:'Do you stock filament for my printer?',a:'TinkerX PLA, PETG, ABS and TPU fit every open-material printer we sell, and we carry Elegoo and JAMG HE alongside them.'},
- {q:'What happens if something arrives faulty?',a:'Tell us within the return window with a photo and we will arrange a replacement or a refund through the same payment method.'},
-];
-
 export function Home({products}:{products:Product[]}){
  const promos=usePromoBanners();
+ const brands=useBrands();
+ const faqs=useFaqs();
+ // The wording around the questions, written in the admin beside them.
+ const store=useStoreDetails();
  const categories=useCategories();
  const shelves=useMemo(()=>{
   const inStock=products.filter(p=>p.in_stock);
@@ -47,13 +40,22 @@ export function Home({products}:{products:Product[]}){
    // as it is in stock. The categories are matched by name rather than a fixed
    // list of two, so a printer range added in the admin later qualifies without
    // an edit here.
-   affordable:inStock.filter(p=>p.category.toLowerCase().includes('printer')&&p.price<=AFFORDABLE_CAP).slice(0,8),
+   // The owner's pick for the under-cap shelf. With nothing ticked it falls
+   // back to any in-stock printer at or under the cap, which is what the row
+   // always was, so it is never empty on a store that has not chosen any.
+   affordable:(()=>{
+    const picked=inStock.filter(p=>p.show_in_affordable);
+    const under=inStock.filter(p=>p.category.toLowerCase().includes('printer')&&p.price<=AFFORDABLE_CAP);
+    return (picked.length?picked:under).slice(0,8);
+   })(),
    filament:byCategory('Filament').slice(0,8),
-   // A brand is shown with one of its own products, never a stock photo.
-   brandCounts:BRANDS.map(name=>({name,count:products.filter(p=>isBrand(name,p.brand)).length}))
+   // Straight from the admin, in the owner's display order. A maker with
+   // nothing in stock keeps its tile off the wall rather than linking to an
+   // empty shelf.
+   brandCounts:brands.map(brand=>({brand,count:products.filter(p=>isBrand(brand,p.brand)).length}))
     .filter(entry=>entry.count>0),
   };
- },[products]);
+ },[products,brands]);
 
  /** The "Shop by category" tiles, straight from the admin.
   *
@@ -79,10 +81,7 @@ export function Home({products}:{products:Product[]}){
 
 
   <section className="band reveal">
-   <div className="section-head">
-    <h2>Shop by category</h2>
-    <Link className="section-button" to="/shop">All products <ArrowRight size={15}/></Link>
-   </div>
+   <div className="section-head"><h2>Shop by category</h2></div>
    <div className="range-grid">
     {categoryTiles.map(entry=>
      <Link key={entry.slug} className="range-tile" to={`/category/${entry.slug}`}
@@ -103,6 +102,7 @@ export function Home({products}:{products:Product[]}){
       </span>
      </Link>)}
    </div>
+   <div className="section-foot"><Link className="section-button" to="/shop">All products <ArrowRight size={15}/></Link></div>
   </section>
 
   <PromoSlot slot="categories" promos={promos}/>
@@ -115,24 +115,22 @@ export function Home({products}:{products:Product[]}){
 
   <PromoSlot slot="hot" promos={promos}/>
 
-  <section className="band reveal brand-band">
+  {shelves.brandCounts.length>0&&<section className="band reveal brand-band">
    <div className="section-head"><h2>Shop by brand</h2></div>
    <div className="maker-grid">
     {shelves.brandCounts.map(entry=>
-     <Link key={entry.name} className="maker-tile" to={`/shop?brand=${encodeURIComponent(entry.name)}`}
-      style={brandTint(entry.name) ? {'--tint':brandTint(entry.name)!.ink} as CSSProperties : undefined}>
-      <BrandLogo name={entry.name}/>
+     <Link key={entry.brand.slug} className="maker-tile" to={`/shop?brand=${encodeURIComponent(entry.brand.name)}`}
+      style={entry.brand.ink ? {'--tint':entry.brand.ink} as CSSProperties : undefined}>
+      <BrandLogo brand={entry.brand}/>
      </Link>)}
    </div>
-  </section>
+  </section>}
 
   <PromoSlot slot="brands" promos={promos}/>
 
   {shelves.affordable.length>0&&<Shelf title={`Printers under ${AFFORDABLE_LABEL}`} link="/shop?category=3D+Printer" items={shelves.affordable}/>}
 
   <PromoSlot slot="affordable" promos={promos}/>
-
-  <ServiceSection/>
 
   <PromoSlot slot="services" promos={promos}/>
 
@@ -152,26 +150,33 @@ export function Home({products}:{products:Product[]}){
 
   <PromoSlot slot="filament" promos={promos}/>
 
-  <NumbersBand products={shelves.latest.length?products.filter(p=>p.in_stock).length:0}
-   brands={shelves.brandCounts.length} categories={categoryTiles.length}/>
-
   <PromoSlot slot="numbers" promos={promos}/>
-
-  <section className="band promises reveal">
-   <div className="section-head"><h2>Why buy from 3D Evolution</h2></div>
-   <div className="promise-grid">
-    {PROMISES.map(item=><article key={item.title}><h3>{item.title}</h3><p>{item.body}</p></article>)}
-   </div>
-  </section>
 
   <PromoSlot slot="promises" promos={promos}/>
 
-  <section className="band faq reveal">
-   <div className="section-head"><h2>Before you buy</h2></div>
-   <div className="faq-list">
-    {FAQ.map(item=><details key={item.q}><summary>{item.q}</summary><p>{item.a}</p></details>)}
+  {/* The questions people actually ask before buying, with the way to reach a
+      person beside them rather than buried under them. */}
+  {faqs.length>0&&<section className="band home-faq reveal">
+   <div className="home-faq-intro">
+    {(store?.faq_eyebrow??'FREQUENTLY ASKED')&&<p className="eyebrow">{store?.faq_eyebrow??'FREQUENTLY ASKED'}</p>}
+    <h2>{store?.faq_heading||'Discover more in our FAQs'}</h2>
+    {(store?.faq_intro??'Shoot our team an email and we will get back to you as soon as we can.')&&
+     <p>{store?.faq_intro??'Shoot our team an email and we will get back to you as soon as we can.'}</p>}
+    {(store?.faq_button_label??'Contact Us')&&
+     <Link className="button" to={store?.faq_button_url||'/contact'}>{store?.faq_button_label??'Contact Us'}</Link>}
    </div>
-  </section>
+   <div className="home-faq-list">
+    {faqs.map((item,index)=>
+     <details key={item.question}>
+      <summary>
+       <em aria-hidden="true">{String(index+1).padStart(2,'0')}</em>
+       <span>{item.question}</span>
+       <i aria-hidden="true"/>
+      </summary>
+      <p>{item.answer}</p>
+     </details>)}
+   </div>
+  </section>}
  </main>;
 }
 
@@ -183,18 +188,16 @@ function initials(name:string):string{
 function Shelf({title,link,items}:{title:string;link:string;items:Product[]}){
  if(!items.length)return null;
  return <section className="shelf reveal">
-  <div className="section-head">
-   <h2>{title}</h2>
-   <Link className="section-button" to={link}>View all <ArrowRight size={15}/></Link>
-  </div>
+  <div className="section-head"><h2>{title}</h2></div>
   <div className="product-grid">{items.map(product=><ProductCard key={product.id} product={product} compact/>)}</div>
+  <div className="section-foot"><Link className="section-button" to={link}>View all <ArrowRight size={15}/></Link></div>
  </section>;
 }
 
-/** The maker's own logo when we hold one, a typeset wordmark when we do not. */
-function BrandLogo({name}:{name:string}){
+/** The maker's own logo when the admin holds one, a typeset wordmark when it
+ *  does not — and the same wordmark if the file it names has gone missing. */
+function BrandLogo({brand}:{brand:Brand}){
  const [missing,setMissing]=useState(false);
- const file=brandLogo(name);
- if(!file||missing)return <span className="maker-word">{name}</span>;
- return <img className="maker-logo" src={file} alt={name} loading="lazy" onError={()=>setMissing(true)}/>;
+ if(!brand.logo_url||missing)return <span className="maker-word">{brand.name}</span>;
+ return <img className="maker-logo" src={brand.logo_url} alt={brand.name} loading="lazy" onError={()=>setMissing(true)}/>;
 }

@@ -1,0 +1,90 @@
+/* Enquiries (2 October 2026)
+   The same Shopify-shaped resource list Categories, Brands and Inventory use —
+   saved views, a filter bar, a real table, bulk actions — so the screen reads
+   as part of the same admin rather than a bolted-on inbox. */
+.yenq{max-width:1180px;color:#313131}
+.yenq button{cursor:pointer}
+.yenq-head{display:flex;align-items:center;justify-content:space-between;gap:18px;margin-bottom:24px}
+.yenq-head h2{font:600 31px -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;letter-spacing:-.6px;margin:0}
+.yenq-head p:last-child{font-size:12px;color:#8c8c8c;margin:7px 0 0}
+
+.yenq-panel{background:#fff;border:1px solid #e2e2e2;border-radius:11px;box-shadow:0 4px 16px #1c352009;overflow:hidden}
+.yenq-views{display:flex;gap:2px;overflow-x:auto;border-bottom:1px solid #e2e2e2;padding:0 13px}
+.yenq-views button{padding:13px 15px;border-bottom:2px solid transparent;font-size:13px;color:#868686;white-space:nowrap}
+.yenq-views button.active{border-color:#5d5d5d;color:#484848;font-weight:650}
+.yenq-views button span{display:inline-block;margin-left:6px;padding:1px 6px;border-radius:9px;
+ background:#ececec;color:#6e6e6e;font-size:10px;font-variant-numeric:tabular-nums}
+
+.yenq-filters{display:flex;gap:9px;flex-wrap:wrap;padding:17px;border-bottom:1px solid #ebebeb}
+.yenq-search{display:flex;align-items:center;gap:8px;border:1px solid #e0e0e0;border-radius:7px;padding:0 11px;color:#949494;flex:1;min-width:240px}
+.yenq-search input{border:0;background:transparent;outline:0;padding:10px 0;font-size:12px;flex:1;min-width:0}
+
+/* The bulk bar only exists while something is ticked. */
+.yenq-bulk{display:flex;align-items:center;justify-content:space-between;gap:14px;
+ padding:11px 18px;background:#f6f6f6;border-bottom:1px solid #e6e6e6;font-size:12px;color:#4a4a4a}
+.yenq-bulk>div{display:flex;gap:8px}
+.yenq-bulk button{border:1px solid #d9d9d9;border-radius:7px;padding:7px 12px;background:#fff;color:#454545;font-size:12px}
+.yenq-bulk button:disabled{opacity:.5;cursor:default}
+
+.yenq-table-wrap{overflow-x:auto}
+.yenq table{width:100%;min-width:860px;border-collapse:collapse;text-align:left}
+.yenq th{font-size:12px;font-weight:600;color:#8f8f8f;background:#f8f8f8;padding:13px}
+.yenq td{font-size:13px;padding:12px 13px;border-bottom:1px solid #efefef;white-space:nowrap;vertical-align:top}
+.yenq tbody tr:hover td{background:#fafafa}
+.yenq-picked td{background:#f4f7fb}
+.yenq-tick{width:1%;padding-right:0}
+.yenq-tick input{accent-color:#4a4a4a}
+.yenq-muted{color:#8f8f8f}
+/* One line of the message in the list, the whole of it on the record. */
+.yenq-excerpt{max-width:360px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#6f6f6f}
+
+.yenq-state{display:inline-block;font-size:10px;border-radius:20px;padding:5px 9px;white-space:nowrap}
+.yenq-state.new{background:#fdeee9;color:#a3391f;font-weight:650}
+.yenq-state.open{background:#eef2f8;color:#3f5a7d}
+.yenq-state.done{background:#eef3ee;color:#4a6b53}
+
+.yenq-title{display:grid;gap:2px;background:none;border:0;padding:0;text-align:left}
+.yenq-title strong{font-size:13px;font-weight:600;color:#2f2f2f}
+.yenq-title:hover strong{text-decoration:underline}
+.yenq-title small{font-size:11px;color:#9a9a9a;font-variant-numeric:tabular-nums}
+
+.yenq-empty{display:flex;align-items:center;justify-content:center;flex-direction:column;min-height:260px;color:#9c9c9c;text-align:center;padding:25px}
+.yenq-empty strong{font-size:13px;color:#5e5e5e;margin-top:12px}
+.yenq-empty p{font-size:11px;margin:7px 0 14px}
+
+/* The record: their message in the main column, what to do about it beside. */
+.yenq-page{max-width:1080px}
+.yenq-back{display:inline-flex;align-items:center;gap:7px;margin-bottom:18px;padding:7px 11px 7px 8px;
+ border:1px solid #e0e0e0;border-radius:8px;background:#fff;color:#4e4e4e;font-size:12px;
+ transition:background .15s,color .15s,border-color .15s}
+.yenq-back:hover{background:#f4f4f4;color:#1c1c1c;border-color:#cfcfcf}
+.yenq-page .yenq-head h2{font-size:24px}
+.yenq-editor{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;align-items:start}
+.yenq-card{background:#fff;border:1px solid #e4e4e4;border-radius:11px;padding:16px;margin-bottom:16px}
+.yenq-card h3{margin:0 0 12px;font-size:14px;font-weight:650;color:#3a3a3a}
+.yenq-card label{display:grid;gap:7px;margin-bottom:13px;font-size:12px;font-weight:600;color:#5c5c5c}
+.yenq-page select,.yenq-page textarea{width:100%;box-sizing:border-box;border:1px solid #e0e0e0;border-radius:7px;
+ padding:10px 11px;font:inherit;font-size:12px;font-weight:400;background:#fff;min-height:40px;resize:vertical}
+.yenq-help{font-size:11.5px;color:#8f8f8f;margin:-4px 0 12px}
+/* Their layout kept: a list of part numbers should not collapse to a paragraph. */
+.yenq-message{margin:0;font-size:13.5px;line-height:1.7;color:#3d3d3d;white-space:pre-wrap}
+.yenq-actions{display:flex;align-items:center;justify-content:flex-end;gap:17px}
+.yenq-actions>button:first-child{font-size:11px;color:#767676;background:none;border:0}
+.yenq-contact{display:flex;align-items:center;gap:9px;padding:9px 0;font-size:13px;color:#3d3d3d;
+ border-bottom:1px solid #f1f1f1}
+.yenq-contact:last-child{border-bottom:0}
+.yenq-contact:hover{color:#a3391f}
+.yenq-contact svg{flex:none;color:#8a8a8a}
+
+.yenq-danger button{display:flex;align-items:center;gap:7px;border:1px solid #e3cdc8;border-radius:8px;
+ padding:8px 12px;background:#fff;color:#a3391f;font-size:12px}
+.yenq-danger button:hover{background:#fdf4f2}
+.yenq-danger button:disabled{opacity:.5;cursor:default}
+
+@media(max-width:900px){.yenq-editor{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:700px){
+ .yenq-head{align-items:flex-start}
+ .yenq-head h2{font-size:25px}
+ .yenq-search{width:100%}
+ .yenq-state{font-size:9px}
+}

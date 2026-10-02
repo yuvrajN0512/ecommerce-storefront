@@ -54,4 +54,8 @@ export const SERVICE_MENU:{name:string;to:string;children:{label:string;to:strin
   {label:'Tech Support',to:'/support/technical'},
   {label:'Sales Support',to:'/support/sales'},
  ]},
+ // No children: it is one page, so it sits in the bar as a plain link rather
+ // than a menu with a single item behind a caret.
+ {name:'Blog',to:'/blog',children:[]},
+ {name:'Contact',to:'/contact',children:[]},
 ];

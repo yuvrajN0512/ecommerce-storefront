@@ -47,7 +47,6 @@ type Order = {
   coupon_code: string;
   shipping_paise: number;
   total_paise: number;
-  icarry_shipment_id: string;
   courier: string;
   tracking_number: string;
   tracking_url: string;
@@ -197,11 +196,6 @@ export function OrderManager({
     canRefund = permissions.includes("orders.refund"),
     canShip = permissions.includes("shipping.book"),
     canCancel = canEdit && permissions.includes("orders.cancel");
-  const [stateCode, setStateCode] = useState(""),
-    [weight, setWeight] = useState(""),
-    [length, setLength] = useState(""),
-    [width, setWidth] = useState(""),
-    [height, setHeight] = useState("");
   const load = useCallback(async () => {
     setLoading(true);
     setError("");
@@ -537,28 +531,6 @@ export function OrderManager({
       setBusy(false);
     }
   }
-  async function bookShipment(event: FormEvent) {
-    event.preventDefault();
-    if (!selected) return;
-    setBusy(true);
-    setError("");
-    setNotice("");
-    try {
-      await api<Order>(`orders/${selected.id}/book_icarry/`, "POST", {
-        state_code: stateCode,
-        weight_grams: Number(weight),
-        length_cm: Number(length),
-        width_cm: Number(width),
-        height_cm: Number(height),
-      });
-      await reloadSelected(selected.id);
-      setNotice("Shipment booked with iCarry. Review the AWB before dispatch.");
-    } catch (e) {
-      setError((e as Error).message);
-    } finally {
-      setBusy(false);
-    }
-  }
   function submitSearch(event: FormEvent) {
     event.preventDefault();
     setPage(1);
@@ -686,73 +658,6 @@ export function OrderManager({
                     </a>
                   </p>
                 )}
-                {canShip &&
-                  ["confirmed", "processing", "packed"].includes(
-                    selected.status,
-                  ) &&
-                  !selected.icarry_shipment_id && (
-                    <form
-                      className="yorders-icarry"
-                      onSubmit={(event) => void bookShipment(event)}
-                    >
-                      <strong>Book with iCarry</strong>
-                      <p>
-                        Enter the parcel details and two-letter iCarry state
-                        code before booking.
-                      </p>
-                      <div>
-                        <input
-                          aria-label="iCarry state code"
-                          placeholder="State code (e.g. TN)"
-                          value={stateCode}
-                          maxLength={2}
-                          onChange={(event) =>
-                            setStateCode(event.target.value.toUpperCase())
-                          }
-                          required
-                        />
-                        <input
-                          aria-label="Parcel weight in grams"
-                          type="number"
-                          min="1"
-                          placeholder="Weight (g)"
-                          value={weight}
-                          onChange={(event) => setWeight(event.target.value)}
-                          required
-                        />
-                        <input
-                          aria-label="Parcel length in cm"
-                          type="number"
-                          min="1"
-                          placeholder="Length (cm)"
-                          value={length}
-                          onChange={(event) => setLength(event.target.value)}
-                          required
-                        />
-                        <input
-                          aria-label="Parcel width in cm"
-                          type="number"
-                          min="1"
-                          placeholder="Width (cm)"
-                          value={width}
-                          onChange={(event) => setWidth(event.target.value)}
-                          required
-                        />
-                        <input
-                          aria-label="Parcel height in cm"
-                          type="number"
-                          min="1"
-                          placeholder="Height (cm)"
-                          value={height}
-                          onChange={(event) => setHeight(event.target.value)}
-                          required
-                        />
-                      </div>
-                      <button className="adm-primary" disabled={busy}>
-                        Book shipment
-                      </button>
-                    </form>
-                  )}
                 {canEdit &&
                   step &&
                   step !== "shipped" &&
@@ -787,9 +692,7 @@ export function OrderManager({
                       Put on hold
                     </button>
                   )}
-                {canShip &&
-                  step === "shipped" &&
-                  !selected.icarry_shipment_id && (
+                {canShip && step === "shipped" && (
                     <form
                       className="yorders-ship-manual"
                       onSubmit={(event) => void shipManually(event)}
@@ -1026,11 +929,7 @@ export function OrderManager({
                     <li>
                       <strong>Tracking added</strong>
                       <span>
-                        {selected.courier ||
-                          (selected.icarry_shipment_id
-                            ? "iCarry"
-                            : "Courier")}{" "}
-                        · {selected.tracking_number}
+                        {selected.courier || "Courier"} · {selected.tracking_number}
                       </span>
                     </li>
                   )}

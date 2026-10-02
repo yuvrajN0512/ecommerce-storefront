@@ -22,3 +22,7 @@
 .yeditor-variant-name{display:flex;align-items:center;gap:9px}
 .yeditor-swatch{flex:0 0 auto;width:17px;height:17px;border-radius:50%;
  box-shadow:inset 0 0 0 1px rgba(0,0,0,.2)}
+
+/* Same breakdown on the variant row, so AVAILABLE is never mistaken for the
+   number of units physically on the shelf. */
+.yeditor-committed{display:block;margin-top:2px;font-size:10.5px;color:#9a9a9a}

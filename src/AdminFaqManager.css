@@ -1,0 +1,149 @@
+/* FAQs (2 October 2026)
+   The same Shopify-shaped resource list Categories, Brands and Blog use, so
+   editing a question feels like the rest of the admin. */
+.yfaq{max-width:1180px;color:#313131}
+.yfaq button{cursor:pointer}
+.yfaq-head{display:flex;align-items:center;justify-content:space-between;gap:18px;margin-bottom:24px}
+.yfaq-head h2{font:600 31px -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;letter-spacing:-.6px;margin:0}
+.yfaq-head p:last-child{font-size:12px;color:#8c8c8c;margin:7px 0 0}
+
+.yfaq-panel{background:#fff;border:1px solid #e2e2e2;border-radius:11px;box-shadow:0 4px 16px #1c352009;overflow:hidden}
+.yfaq-views{display:flex;gap:2px;overflow-x:auto;border-bottom:1px solid #e2e2e2;padding:0 13px}
+.yfaq-views button{padding:13px 15px;border-bottom:2px solid transparent;font-size:13px;color:#868686;white-space:nowrap}
+.yfaq-views button.active{border-color:#5d5d5d;color:#484848;font-weight:650}
+.yfaq-views button span{display:inline-block;margin-left:6px;padding:1px 6px;border-radius:9px;
+ background:#ececec;color:#6e6e6e;font-size:10px;font-variant-numeric:tabular-nums}
+
+.yfaq-filters{display:flex;gap:9px;flex-wrap:wrap;padding:17px;border-bottom:1px solid #ebebeb}
+.yfaq-search{display:flex;align-items:center;gap:8px;border:1px solid #e0e0e0;border-radius:7px;padding:0 11px;color:#949494;flex:1;min-width:240px}
+.yfaq-search input{border:0;background:transparent;outline:0;padding:10px 0;font-size:12px;flex:1;min-width:0}
+.yfaq-filters select{border:1px solid #e0e0e0;border-radius:8px;padding:0 12px;color:#585858;background:#fff;font-size:12px;min-height:39px}
+
+/* The bulk bar only exists while something is ticked. */
+.yfaq-bulk{display:flex;align-items:center;justify-content:space-between;gap:14px;
+ padding:11px 18px;background:#f6f6f6;border-bottom:1px solid #e6e6e6;font-size:12px;color:#4a4a4a}
+.yfaq-bulk>div{display:flex;gap:8px}
+.yfaq-bulk button{border:1px solid #d9d9d9;border-radius:7px;padding:7px 12px;background:#fff;color:#454545;font-size:12px}
+.yfaq-bulk button:disabled{opacity:.5;cursor:default}
+
+.yfaq-table-wrap{overflow-x:auto}
+.yfaq table{width:100%;min-width:760px;border-collapse:collapse;text-align:left}
+.yfaq th{font-size:12px;font-weight:600;color:#8f8f8f;background:#f8f8f8;padding:13px}
+.yfaq td{font-size:13px;padding:12px 13px;border-bottom:1px solid #efefef;white-space:nowrap}
+.yfaq tbody tr:hover td{background:#fafafa}
+.yfaq-picked td{background:#f4f7fb}
+.yfaq-tick{width:1%;padding-right:0}
+.yfaq-tick input{accent-color:#4a4a4a}
+.yfaq-num{text-align:right;font-variant-numeric:tabular-nums;width:1%}
+.yfaq-muted{color:#8f8f8f}
+.yfaq td code{font-size:12px;color:#7a7a7a;background:#f4f4f4;border-radius:5px;padding:2px 6px}
+.yfaq-state{font-size:10px;border-radius:20px;padding:5px 9px;white-space:nowrap}
+.yfaq-state.active{background:#eeeeee;color:#5a5a5a}
+.yfaq-state.draft{background:#efefef;color:#7f7f7f}
+.yfaq-text-button{font-size:11px;color:#565656;padding:6px;background:none;border:0}
+
+/* The title is the way into the record, as every row in this admin is. */
+.yfaq-title{display:flex;align-items:center;gap:11px;background:none;border:0;padding:0;text-align:left}
+.yfaq-title strong{font-size:13px;font-weight:600;color:#2f2f2f}
+.yfaq-title:hover strong{text-decoration:underline}
+/* Most logo files are shot on white, so the cell stays white, exactly as the
+   storefront tile does. The maker's colour is a separate swatch rather than a
+   border: on the wall it tints the wordmark, it does not frame the tile. */
+.yfaq-icon{width:38px;height:34px;display:grid;place-items:center;flex:none;color:#777;
+ background:#fff;border:1px solid #e7e7e7;border-radius:7px;overflow:hidden;padding:3px}
+.yfaq-icon img{width:100%;height:100%;object-fit:contain}
+.yfaq-swatch{width:9px;height:9px;border-radius:50%;flex:none;box-shadow:inset 0 0 0 1px #00000014}
+
+.yfaq-empty{display:flex;align-items:center;justify-content:center;flex-direction:column;min-height:260px;color:#9c9c9c;text-align:center;padding:25px}
+.yfaq-empty strong{font-size:13px;color:#5e5e5e;margin-top:12px}
+.yfaq-empty p{font-size:11px;margin:7px 0 14px}
+
+/* Editor: the record's own fields in the main column, the decisions about it
+   in cards down the side. */
+.yfaq-page{max-width:1080px}
+.yfaq-back{display:inline-flex;align-items:center;gap:7px;margin-bottom:18px;padding:7px 11px 7px 8px;
+ border:1px solid #e0e0e0;border-radius:8px;background:#fff;color:#4e4e4e;font-size:12px;
+ transition:background .15s,color .15s,border-color .15s}
+.yfaq-back:hover{background:#f4f4f4;color:#1c1c1c;border-color:#cfcfcf}
+.yfaq-dialog-head{display:flex;align-items:start;justify-content:space-between;margin-bottom:20px}
+.yfaq-dialog-head h3{font-size:23px;margin:0}
+.yfaq-editor{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;align-items:start}
+.yfaq-card{background:#fff;border:1px solid #e4e4e4;border-radius:11px;padding:16px;margin-bottom:16px}
+.yfaq-card h4{margin:0 0 12px;font-size:14px;font-weight:650;color:#3a3a3a}
+.yfaq-card label{display:grid;gap:7px;margin-bottom:13px;font-size:12px;font-weight:600;color:#5c5c5c}
+.yfaq-card label:last-child{margin-bottom:0}
+.yfaq-page input:not([type=checkbox]):not([type=color]),.yfaq-page select,.yfaq-page textarea{
+ width:100%;border:1px solid #e0e0e0;border-radius:7px;padding:10px 11px;font-size:12px;background:#fff;min-height:40px;resize:vertical}
+.yfaq-page input[type=color]{width:52px;height:34px;padding:2px;border:1px solid #e0e0e0;border-radius:7px;background:#fff}
+.yfaq-help{font-size:11.5px;color:#8f8f8f;margin:-4px 0 12px}
+.yfaq-check{display:flex;align-items:center;gap:9px}
+.yfaq-check input{accent-color:#4a4a4a}
+.yfaq-side .yfaq-check{margin-bottom:8px}
+.yfaq-actions{display:flex;align-items:center;justify-content:flex-end;gap:17px;margin-top:8px}
+.yfaq-actions>button:first-child{font-size:11px;color:#767676;background:none;border:0}
+
+.yfaq-tints{display:flex;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:14px}
+.yfaq-tints label{margin-bottom:0}
+/* The tile as the homepage draws it: white, a soft neutral border, the logo
+   resting at reduced contrast. Hovering the preview lifts it the way the real
+   tile lifts, so the colour below is shown doing what it actually does. */
+.yfaq-preview{display:grid;place-items:center;min-height:92px;padding:18px 14px;
+ background:#fff;border:1px solid #ececec;border-radius:12px;margin-bottom:12px;
+ transition:border-color .15s,box-shadow .15s}
+.yfaq-preview:hover{border-color:#dcdcdc;box-shadow:0 10px 30px rgba(12,12,12,.07)}
+.yfaq-preview img{max-width:150px;max-height:54px;object-fit:contain;filter:grayscale(1);opacity:.72;transition:filter .15s,opacity .15s}
+.yfaq-preview:hover img{filter:none;opacity:1}
+.yfaq-preview span{font:650 17px -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+ letter-spacing:-.3px;color:#2f2f2f;opacity:.9;transition:color .15s}
+.yfaq-preview:hover span{color:var(--preview-tint,#2f2f2f);opacity:1}
+
+.yfaq-danger button{display:flex;align-items:center;gap:7px;border:1px solid #e3cdc8;border-radius:8px;
+ padding:8px 12px;background:#fff;color:#a3391f;font-size:12px}
+.yfaq-danger button:hover{background:#fdf4f2}
+.yfaq-danger button:disabled{opacity:.5;cursor:default}
+
+@media(max-width:900px){.yfaq-editor{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:700px){
+ .yfaq-head{align-items:flex-start}
+ .yfaq-head h2{font-size:25px}
+ .yfaq-head .adm-primary{font-size:0;padding:11px}
+ .yfaq-head .adm-primary svg{width:18px;height:18px}
+ .yfaq-search{width:100%}
+ .yfaq-state{font-size:9px}
+ .yfaq-text-button{font-size:10px}
+}
+
+/* A question is a line of prose, not a name: the row gives it room and shows
+   the answer underneath so the list can be scanned without opening anything. */
+.yfaq-title{align-items:flex-start;display:grid;gap:3px}
+.yfaq-title strong{font-size:13px;font-weight:600;color:#2f2f2f}
+.yfaq-title small{display:block;max-width:560px;font-size:11.5px;color:#9a9a9a;
+ white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.yfaq td:first-of-type{white-space:normal}
+.yfaq-state.on{background:#eef3ee;color:#4a6b53}
+.yfaq-state.off{background:#efefef;color:#7f7f7f}
+.yfaq-page{max-width:1080px}
+.yfaq-page-head{margin-bottom:20px}
+.yfaq-page-head h3{font-size:23px;margin:0}
+.yfaq-page textarea{font:inherit;font-size:13px;line-height:1.6}
+
+/* The section heading panel, above the list of questions: the wording that
+   wraps them belongs with them, not under Settings. */
+.yfaq-section{background:#fff;border:1px solid #e2e2e2;border-radius:11px;padding:18px;margin-bottom:16px;
+ box-shadow:0 4px 16px #1c352009}
+.yfaq-section-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px}
+.yfaq-section-head h3{margin:0 0 3px;font-size:14px;font-weight:650;color:#3a3a3a}
+.yfaq-section-head p{margin:0;font-size:11.5px;color:#8f8f8f}
+.yfaq-section-read{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 22px;margin:14px 0 0}
+.yfaq-section-read>div{min-width:0}
+.yfaq-section-read dt{font-size:10.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:#9a9a9a}
+.yfaq-section-read dd{margin:3px 0 0;font-size:13px;color:#3d3d3d;overflow-wrap:anywhere}
+.yfaq-section-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 16px;margin:16px 0 0}
+.yfaq-section-grid label{display:grid;gap:6px;margin:0;font-size:12px;font-weight:600;color:#5c5c5c}
+.yfaq-section-grid .yfaq-wide{grid-column:1/-1}
+.yfaq-section input,.yfaq-section textarea{width:100%;box-sizing:border-box;border:1px solid #e0e0e0;
+ border-radius:7px;padding:9px 11px;font:inherit;font-size:12.5px;background:#fff;resize:vertical}
+.yfaq-section .yfaq-actions{margin-top:14px}
+@media(max-width:760px){
+ .yfaq-section-grid,.yfaq-section-read{grid-template-columns:minmax(0,1fr)}
+}

@@ -73,7 +73,7 @@ export function Account(){
    {/* Orders placed before sign-in existed belong to no account, so say where
        they are rather than letting someone think their order has vanished. */}
    <p>Anything you order while signed in appears here. Ordered before, as a guest?
-    Find it on the <Link to="/track-order">Track order</Link> page with your order number and mobile.</p>
+    Ask us on the <Link to="/contact">Contact</Link> page with your order number and the mobile number you used.</p>
    <Link className="button" to="/shop">Start shopping <ArrowRight size={17}/></Link>
   </div>}
 

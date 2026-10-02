@@ -1,0 +1,151 @@
+/* Blog (2 October 2026)
+   The same Shopify-shaped resource list Categories, Brands and Enquiries use —
+   saved views, a filter bar, a real table, bulk actions — so writing a post
+   feels like the rest of the admin rather than a bolted-on editor. */
+.yblog{max-width:1180px;color:#313131}
+.yblog button{cursor:pointer}
+.yblog-head{display:flex;align-items:center;justify-content:space-between;gap:18px;margin-bottom:24px}
+.yblog-head h2{font:600 31px -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;letter-spacing:-.6px;margin:0}
+.yblog-head p:last-child{font-size:12px;color:#8c8c8c;margin:7px 0 0}
+
+.yblog-panel{background:#fff;border:1px solid #e2e2e2;border-radius:11px;box-shadow:0 4px 16px #1c352009;overflow:hidden}
+.yblog-views{display:flex;gap:2px;overflow-x:auto;border-bottom:1px solid #e2e2e2;padding:0 13px}
+.yblog-views button{padding:13px 15px;border-bottom:2px solid transparent;font-size:13px;color:#868686;white-space:nowrap}
+.yblog-views button.active{border-color:#5d5d5d;color:#484848;font-weight:650}
+.yblog-views button span{display:inline-block;margin-left:6px;padding:1px 6px;border-radius:9px;
+ background:#ececec;color:#6e6e6e;font-size:10px;font-variant-numeric:tabular-nums}
+
+.yblog-filters{display:flex;gap:9px;flex-wrap:wrap;padding:17px;border-bottom:1px solid #ebebeb}
+.yblog-search{display:flex;align-items:center;gap:8px;border:1px solid #e0e0e0;border-radius:7px;padding:0 11px;color:#949494;flex:1;min-width:240px}
+.yblog-search input{border:0;background:transparent;outline:0;padding:10px 0;font-size:12px;flex:1;min-width:0}
+.yblog-filters select{border:1px solid #e0e0e0;border-radius:8px;padding:0 12px;color:#585858;background:#fff;font-size:12px;min-height:39px}
+
+/* The bulk bar only exists while something is ticked. */
+.yblog-bulk{display:flex;align-items:center;justify-content:space-between;gap:14px;
+ padding:11px 18px;background:#f6f6f6;border-bottom:1px solid #e6e6e6;font-size:12px;color:#4a4a4a}
+.yblog-bulk>div{display:flex;gap:8px}
+.yblog-bulk button{border:1px solid #d9d9d9;border-radius:7px;padding:7px 12px;background:#fff;color:#454545;font-size:12px}
+.yblog-bulk button:disabled{opacity:.5;cursor:default}
+
+.yblog-table-wrap{overflow-x:auto}
+.yblog table{width:100%;min-width:760px;border-collapse:collapse;text-align:left}
+.yblog th{font-size:12px;font-weight:600;color:#8f8f8f;background:#f8f8f8;padding:13px}
+.yblog td{font-size:13px;padding:12px 13px;border-bottom:1px solid #efefef;white-space:nowrap}
+.yblog tbody tr:hover td{background:#fafafa}
+.yblog-picked td{background:#f4f7fb}
+.yblog-tick{width:1%;padding-right:0}
+.yblog-tick input{accent-color:#4a4a4a}
+.yblog-num{text-align:right;font-variant-numeric:tabular-nums;width:1%}
+.yblog-muted{color:#8f8f8f}
+.yblog td code{font-size:12px;color:#7a7a7a;background:#f4f4f4;border-radius:5px;padding:2px 6px}
+.yblog-state{font-size:10px;border-radius:20px;padding:5px 9px;white-space:nowrap}
+.yblog-state.active{background:#eeeeee;color:#5a5a5a}
+.yblog-state.draft{background:#efefef;color:#7f7f7f}
+.yblog-text-button{font-size:11px;color:#565656;padding:6px;background:none;border:0}
+
+/* The title is the way into the record, as every row in this admin is. */
+.yblog-title{display:flex;align-items:center;gap:11px;background:none;border:0;padding:0;text-align:left}
+.yblog-title strong{font-size:13px;font-weight:600;color:#2f2f2f}
+.yblog-title:hover strong{text-decoration:underline}
+/* Most logo files are shot on white, so the cell stays white, exactly as the
+   storefront tile does. The maker's colour is a separate swatch rather than a
+   border: on the wall it tints the wordmark, it does not frame the tile. */
+.yblog-icon{width:38px;height:34px;display:grid;place-items:center;flex:none;color:#777;
+ background:#fff;border:1px solid #e7e7e7;border-radius:7px;overflow:hidden;padding:3px}
+.yblog-icon img{width:100%;height:100%;object-fit:contain}
+.yblog-swatch{width:9px;height:9px;border-radius:50%;flex:none;box-shadow:inset 0 0 0 1px #00000014}
+
+.yblog-empty{display:flex;align-items:center;justify-content:center;flex-direction:column;min-height:260px;color:#9c9c9c;text-align:center;padding:25px}
+.yblog-empty strong{font-size:13px;color:#5e5e5e;margin-top:12px}
+.yblog-empty p{font-size:11px;margin:7px 0 14px}
+
+/* Editor: the record's own fields in the main column, the decisions about it
+   in cards down the side. */
+.yblog-page{max-width:1080px}
+.yblog-back{display:inline-flex;align-items:center;gap:7px;margin-bottom:18px;padding:7px 11px 7px 8px;
+ border:1px solid #e0e0e0;border-radius:8px;background:#fff;color:#4e4e4e;font-size:12px;
+ transition:background .15s,color .15s,border-color .15s}
+.yblog-back:hover{background:#f4f4f4;color:#1c1c1c;border-color:#cfcfcf}
+.yblog-dialog-head{display:flex;align-items:start;justify-content:space-between;margin-bottom:20px}
+.yblog-dialog-head h3{font-size:23px;margin:0}
+.yblog-editor{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;align-items:start}
+.yblog-card{background:#fff;border:1px solid #e4e4e4;border-radius:11px;padding:16px;margin-bottom:16px}
+.yblog-card h4{margin:0 0 12px;font-size:14px;font-weight:650;color:#3a3a3a}
+.yblog-card label{display:grid;gap:7px;margin-bottom:13px;font-size:12px;font-weight:600;color:#5c5c5c}
+.yblog-card label:last-child{margin-bottom:0}
+.yblog-page input:not([type=checkbox]):not([type=color]),.yblog-page select,.yblog-page textarea{
+ width:100%;border:1px solid #e0e0e0;border-radius:7px;padding:10px 11px;font-size:12px;background:#fff;min-height:40px;resize:vertical}
+.yblog-page input[type=color]{width:52px;height:34px;padding:2px;border:1px solid #e0e0e0;border-radius:7px;background:#fff}
+.yblog-help{font-size:11.5px;color:#8f8f8f;margin:-4px 0 12px}
+.yblog-check{display:flex;align-items:center;gap:9px}
+.yblog-check input{accent-color:#4a4a4a}
+.yblog-side .yblog-check{margin-bottom:8px}
+.yblog-actions{display:flex;align-items:center;justify-content:flex-end;gap:17px;margin-top:8px}
+.yblog-actions>button:first-child{font-size:11px;color:#767676;background:none;border:0}
+
+.yblog-tints{display:flex;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:14px}
+.yblog-tints label{margin-bottom:0}
+/* The tile as the homepage draws it: white, a soft neutral border, the logo
+   resting at reduced contrast. Hovering the preview lifts it the way the real
+   tile lifts, so the colour below is shown doing what it actually does. */
+.yblog-preview{display:grid;place-items:center;min-height:92px;padding:18px 14px;
+ background:#fff;border:1px solid #ececec;border-radius:12px;margin-bottom:12px;
+ transition:border-color .15s,box-shadow .15s}
+.yblog-preview:hover{border-color:#dcdcdc;box-shadow:0 10px 30px rgba(12,12,12,.07)}
+.yblog-preview img{max-width:150px;max-height:54px;object-fit:contain;filter:grayscale(1);opacity:.72;transition:filter .15s,opacity .15s}
+.yblog-preview:hover img{filter:none;opacity:1}
+.yblog-preview span{font:650 17px -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+ letter-spacing:-.3px;color:#2f2f2f;opacity:.9;transition:color .15s}
+.yblog-preview:hover span{color:var(--preview-tint,#2f2f2f);opacity:1}
+
+.yblog-danger button{display:flex;align-items:center;gap:7px;border:1px solid #e3cdc8;border-radius:8px;
+ padding:8px 12px;background:#fff;color:#a3391f;font-size:12px}
+.yblog-danger button:hover{background:#fdf4f2}
+.yblog-danger button:disabled{opacity:.5;cursor:default}
+
+@media(max-width:900px){.yblog-editor{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:700px){
+ .yblog-head{align-items:flex-start}
+ .yblog-head h2{font-size:25px}
+ .yblog-head .adm-primary{font-size:0;padding:11px}
+ .yblog-head .adm-primary svg{width:18px;height:18px}
+ .yblog-search{width:100%}
+ .yblog-state{font-size:9px}
+ .yblog-text-button{font-size:10px}
+}
+
+/* Writing wants width: a body field the shape of a tweet makes for tweets. */
+.yblog-page{max-width:1140px}
+.yblog-editor{grid-template-columns:minmax(0,1fr) 300px}
+.yblog-page textarea{font:inherit;font-size:13px;line-height:1.6}
+.yblog-help code{font-size:11px;background:#f1f1f1;border-radius:4px;padding:1px 5px}
+
+.yblog-thumb{width:40px;height:34px;flex:none;display:grid;place-items:center;overflow:hidden;
+ border:1px solid #e7e7e7;border-radius:7px;background:#fafafa;color:#9a9a9a}
+.yblog-thumb img{width:100%;height:100%;object-fit:cover}
+.yblog-title{align-items:flex-start;gap:11px}
+.yblog-title small{display:block;max-width:420px;margin-top:3px;font-size:11.5px;color:#9a9a9a;
+ white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+.yblog-state.published{background:#eef3ee;color:#4a6b53}
+.yblog-state.draft{background:#efefef;color:#7f7f7f}
+.yblog-page-head{margin-bottom:20px}
+.yblog-page-head h3{font-size:23px;margin:0}
+
+/* The page-heading panel above the list: the wording that wraps the posts
+   belongs with them, not under Settings. */
+.yblog-section{background:#fff;border:1px solid #e2e2e2;border-radius:11px;padding:18px;margin-bottom:16px;
+ box-shadow:0 4px 16px #1c352009}
+.yblog-section-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px}
+.yblog-section-head h3{margin:0 0 3px;font-size:14px;font-weight:650;color:#3a3a3a}
+.yblog-section-head p{margin:0;font-size:11.5px;color:#8f8f8f}
+.yblog-section-read{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 22px;margin:14px 0 0}
+.yblog-section-read dt{font-size:10.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:#9a9a9a}
+.yblog-section-read dd{margin:3px 0 0;font-size:13px;color:#3d3d3d;overflow-wrap:anywhere}
+.yblog-section-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 16px;margin:16px 0 0}
+.yblog-section-grid label{display:grid;gap:6px;margin:0;font-size:12px;font-weight:600;color:#5c5c5c}
+.yblog-section-grid .yblog-wide{grid-column:1/-1}
+.yblog-section input,.yblog-section textarea{width:100%;box-sizing:border-box;border:1px solid #e0e0e0;
+ border-radius:7px;padding:9px 11px;font:inherit;font-size:12.5px;background:#fff;resize:vertical}
+.yblog-section .yblog-actions{margin-top:14px}
+@media(max-width:760px){.yblog-section-grid,.yblog-section-read{grid-template-columns:minmax(0,1fr)}}

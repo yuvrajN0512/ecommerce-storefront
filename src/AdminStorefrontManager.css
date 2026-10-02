@@ -98,3 +98,12 @@
  .ystore-head h2{font-size:25px}
  .ystore-title small{max-width:150px}
 }
+
+/* Delete (2 October 2026): sits apart from Cancel and Save, and reads as the
+   destructive one. Hiding is the reversible action and stays the default. */
+.ystore-delete{display:inline-flex;align-items:center;gap:7px;margin-right:auto;
+ border:1px solid #e3cdc8;border-radius:8px;padding:8px 13px;background:#fff;color:#a3391f;font-size:12px}
+.ystore-delete:hover{background:#fdf4f2}
+.ystore-delete:disabled{opacity:.5;cursor:default}
+.ystore-bulk-delete{color:#a3391f;border-color:#e3cdc8}
+.ystore-bulk-delete:hover{background:#fdf4f2}

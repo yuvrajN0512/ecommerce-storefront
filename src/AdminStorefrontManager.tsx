@@ -1,5 +1,5 @@
 import {useCallback,useEffect,useMemo,useState,type FormEvent} from 'react';
-import {ArrowLeft,ImageSquare,MagnifyingGlass,Plus,Storefront} from '@phosphor-icons/react';
+import {ArrowLeft,ImageSquare,MagnifyingGlass,Plus,Storefront,Trash} from '@phosphor-icons/react';
 import {AdminImageField} from './AdminImageField';
 import './AdminStorefrontManager.css';
 
@@ -114,6 +114,37 @@ export function AdminStorefrontManager({api,canManage=true}:{api:Api;canManage?:
   }catch(e){setError((e as Error).message)}
  }
 
+ /** Delete for good. Hiding keeps a banner to bring back later; this is for
+  *  one that should not exist at all. Confirmed first, because unlike Hide
+  *  there is nothing to undo it with. */
+ async function remove(item:Banner){
+  if(!window.confirm(`Delete “${item.title}”? This cannot be undone — use Hide if you may want it back.`))return;
+  setBusy(true);setError('');
+  try{
+   await api(`banners/${item.id}/`,'DELETE');
+   setOpen(false);setNotice('Banner deleted.');
+   await load();
+  }catch(e){setError((e as Error).message)}finally{setBusy(false)}
+ }
+
+ /** Delete every ticked banner. Reports per banner what did not happen rather
+  *  than claiming a clean sweep. */
+ async function bulkRemove(){
+  const chosen=rows.filter(row=>picked.includes(row.id));
+  if(!window.confirm(`Delete ${chosen.length} banner${chosen.length===1?'':'s'}? This cannot be undone.`))return;
+  setBusy(true);setError('');setNotice('');
+  const failures:string[]=[];
+  let removed=0;
+  for(const item of chosen){
+   try{await api(`banners/${item.id}/`,'DELETE');removed+=1}
+   catch(e){failures.push(`${item.title}: ${(e as Error).message}`)}
+  }
+  setBusy(false);setPicked([]);
+  if(failures.length)setError(`${failures.length} of ${chosen.length} could not be deleted. ${failures.join(' ')}`);
+  else setNotice(`${removed} banner${removed===1?'':'s'} deleted.`);
+  await load();
+ }
+
  /** Show or hide every ticked banner, reporting per banner what did not happen
   *  rather than claiming a clean sweep. */
  async function bulkPublish(next:boolean){
@@ -189,6 +220,10 @@ export function AdminStorefrontManager({api,canManage=true}:{api:Api;canManage?:
      </aside>
     </div>
     <div className="ystore-actions">
+     {selectedId&&canManage&&<button type="button" className="ystore-delete" disabled={busy}
+       onClick={()=>{const item=rows.find(row=>row.id===selectedId);if(item)void remove(item)}}>
+      <Trash size={15}/> Delete
+     </button>}
      <button type="button" onClick={()=>setOpen(false)}>Cancel</button>
      {canManage&&<button className="adm-primary" disabled={busy}>{busy?'Saving…':'Save'}</button>}
     </div>
@@ -227,6 +262,7 @@ export function AdminStorefrontManager({api,canManage=true}:{api:Api;canManage?:
     <div>
      <button type="button" disabled={busy} onClick={()=>void bulkPublish(true)}>Show</button>
      <button type="button" disabled={busy} onClick={()=>void bulkPublish(false)}>Hide</button>
+     <button type="button" className="ystore-bulk-delete" disabled={busy} onClick={()=>void bulkRemove()}>Delete</button>
      <button type="button" disabled={busy} onClick={()=>setPicked([])}>Clear</button>
     </div>
    </div>}

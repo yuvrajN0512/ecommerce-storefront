@@ -55,6 +55,20 @@ export function AdminStaffPermissions({api}:{api:Api}){
   }catch(e){setError((e as Error).message)}finally{setBusy(false)}
  }
 
+ /** Remove the account. The work it did stays: stock movements keep their
+  *  figures and dates and simply stop naming the person. The server refuses
+  *  the owner and refuses you removing yourself. */
+ async function remove(member:Member){
+  if(!window.confirm(`Remove ${member.username}? They lose access immediately. This cannot be undone.`))return;
+  setBusy(true);setError('');setNotice('');
+  try{
+   await api(`members/${member.id}/`,'DELETE');
+   setMembers(list=>list.filter(row=>row.id!==member.id));
+   setOpenId(null);setDraft(null);
+   setNotice(`${member.username} was removed.`);
+  }catch(e){setError((e as Error).message)}finally{setBusy(false)}
+ }
+
  if(!catalogue)return <section className="adm-panel adm-staff">{error
   ?<><p className="adm-alert" role="alert"><WarningCircle size={18}/>{error}</p><button className="adm-primary" type="button" onClick={load}>Try again</button></>
   :<p className="adm-muted">Loading staff permissions…</p>}</section>;
@@ -77,7 +91,8 @@ export function AdminStaffPermissions({api}:{api:Api}){
        : `${member.permissions.length} of ${catalogue.groups.reduce((total,group)=>total+group.permissions.length,0)} permissions`}</td>
       <td className="adm-num">{member.is_owner
        ? <span className="adm-staff-locked">Cannot be changed</span>
-       : <button type="button" className="adm-link" onClick={()=>openId===member.id?setOpenId(null):edit(member)}>{openId===member.id?'Close':'Edit access'}</button>}</td>
+       : <><button type="button" className="adm-link" onClick={()=>openId===member.id?setOpenId(null):edit(member)}>{openId===member.id?'Close':'Edit access'}</button>
+          <button type="button" className="adm-link adm-staff-remove" disabled={busy} onClick={()=>void remove(member)}>Remove</button></>}</td>
      </tr>)}</tbody>
     </table>
    </div>
@@ -105,6 +120,7 @@ export function AdminStaffPermissions({api}:{api:Api}){
     <div className="adm-staff-actions">
      <button className="adm-primary" type="button" disabled={busy} onClick={()=>void save(member)}><ShieldCheck size={16}/> {busy?'Saving…':'Save access'}</button>
      <button type="button" className="adm-link" onClick={()=>{setOpenId(null);setDraft(null)}}>Cancel</button>
+     <button type="button" className="adm-link adm-staff-remove" disabled={busy} onClick={()=>void remove(member)}>Remove this person</button>
     </div>
    </div>;
   })()}

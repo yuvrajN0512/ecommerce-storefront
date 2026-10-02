@@ -788,7 +788,7 @@ tr:hover .yorders-row-arrow{transform:translateX(3px);color:var(--adm-ink-3)}
 .yorders-totals .total{font-family:var(--adm-display);font-weight:700;letter-spacing:-.02em;
  color:var(--adm-ink);font-size:16px}
 .yorders-due strong{color:var(--adm-accent)}
-.yorders-icarry,.yorders-tracking{background:#fafafa;border:1px solid var(--adm-line);
+.yorders-tracking{background:#fafafa;border:1px solid var(--adm-line);
  border-radius:12px}
 .yorders-aside p,.yorders-aside address{font-size:12.5px;color:var(--adm-ink-3);line-height:1.7}
 .yorders-muted{color:var(--adm-ink-4);font-size:12.5px}
@@ -1784,3 +1784,36 @@ tr:hover .yprod-open{transform:translateX(3px);color:var(--adm-ink-3)}
 .adm-weight-add{display:flex;align-items:flex-end;gap:10px;margin-top:16px;flex-wrap:wrap}
 .adm-weight-add label{display:grid;gap:6px;font-size:12px;font-weight:600;color:var(--adm-ink-2);flex:1;min-width:240px}
 .adm-weight-add .adm-primary{display:inline-flex;align-items:center;gap:6px}
+
+/* Phone navigation: four primary destinations and a complete section picker. */
+.adm-mobile-menu-layer{display:none}
+@media(max-width:700px){
+ .adm-shell .adm-mobile-nav{justify-content:space-between;overflow:visible;padding:4px 8px max(4px,env(safe-area-inset-bottom));z-index:40}
+ .adm-shell .adm-mobile-nav button{flex:1 1 0;min-width:0;max-width:none;min-height:54px;padding:6px 2px;gap:4px}
+ .adm-shell .adm-mobile-nav button span{font-size:10px;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+ .adm-mobile-menu-layer{display:block;position:fixed;inset:0;z-index:35}
+ .adm-mobile-menu-backdrop{position:absolute;inset:0;border:0;background:rgba(0,0,0,.38);width:100%}
+ .adm-mobile-menu{position:absolute;left:0;right:0;bottom:calc(62px + env(safe-area-inset-bottom));max-height:min(70dvh,650px);overflow:auto;background:#fff;border:1px solid var(--adm-line);border-radius:18px 18px 0 0;box-shadow:0 -12px 40px rgba(0,0,0,.14);padding:15px 16px 18px}
+ .adm-mobile-menu header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:2px 4px 12px;border-bottom:1px solid var(--adm-line)}
+ .adm-mobile-menu header strong{font-size:15px;color:var(--adm-ink)}
+ .adm-mobile-menu header button{display:grid;place-items:center;width:44px;height:44px;border-radius:8px;color:var(--adm-ink)}
+ .adm-mobile-menu nav{display:grid;gap:2px;padding-top:8px}
+ .adm-mobile-menu-group{display:grid;gap:2px}
+ .adm-mobile-menu nav button{display:flex;align-items:center;gap:12px;min-height:46px;width:100%;padding:10px 12px;text-align:left;border-radius:9px;font-size:14px;color:var(--adm-ink-2)}
+ .adm-mobile-menu nav button.active{background:var(--adm-hover);color:var(--adm-ink);font-weight:700}
+ .adm-mobile-menu nav button.adm-mobile-menu-child{padding-left:30px;font-size:13px}
+ .adm-mobile-menu nav button:focus-visible,.adm-mobile-menu header button:focus-visible,.adm-mobile-nav button:focus-visible{outline:2px solid var(--adm-ink);outline-offset:2px}
+}
+
+/* Destructive actions across the admin (2 October 2026).
+   One look for every delete, so the dangerous button is recognisable wherever
+   it appears, and always sits apart from the safe one beside it. */
+.yeditor-delete,.ycat-delete{display:inline-flex;align-items:center;gap:7px;
+ border:1px solid #e3cdc8;border-radius:8px;padding:8px 13px;background:#fff;color:#a3391f;font-size:12px;cursor:pointer}
+.yeditor-delete:hover,.ycat-delete:hover{background:#fdf4f2}
+.yeditor-delete:disabled,.ycat-delete:disabled{opacity:.5;cursor:default}
+.yeditor-archive .yeditor-delete{margin-top:9px}
+.ycat-delete{margin-right:auto}
+.yeditor-row-delete,.ydis-delete,.adm-staff-remove{color:#a3391f}
+.yeditor-row-delete:hover,.ydis-delete:hover,.adm-staff-remove:hover{color:#872d16;text-decoration:underline}
+.ydis-dialog footer .ydis-delete{margin-right:auto;border:1px solid #e3cdc8;border-radius:8px;padding:8px 13px;background:#fff}

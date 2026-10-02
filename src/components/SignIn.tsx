@@ -2,6 +2,7 @@ import {useEffect} from 'react';
 import {Link,useNavigate,useSearchParams} from 'react-router-dom';
 import {ArrowLeft,Check,ShieldCheck} from '@phosphor-icons/react';
 import {useAccountContext} from '../features/account/context';
+import {PageHero} from './PageHero';
 
 /** Somewhere safe to send a customer after signing in.
  *
@@ -43,9 +44,10 @@ export function SignIn(){
 
  return <main className="page-wrap signin-page">
   <Link to="/shop" className="breadcrumb"><ArrowLeft size={18}/> Back to the shop</Link>
+  <PageHero image={15584332} alt="The toolhead of a Bambu Lab printer in close-up"
+            eyebrow="YOUR ACCOUNT" title="Sign in to 3D Evolution"
+            kicker="Your orders and their updates, kept in one place." short/>
   <div className="signin-card">
-   <p className="eyebrow">YOUR ACCOUNT</p>
-   <h1>Sign in to 3D&nbsp;Evolution</h1>
    <p className="signin-lead">
     {next==='/checkout'
      ? 'Your order is kept with your Google account, so you can follow it after you buy.'
@@ -71,8 +73,8 @@ export function SignIn(){
   {/* The orders placed before accounts existed belong to nobody, so say where
       they are rather than letting someone think signing in will surface them. */}
   <p className="signin-guest">
-   Ordered before as a guest? Find it on the <Link to="/track-order">Track order</Link> page
-   with your order number and mobile.
+   Ordered before as a guest? Ask us on the <Link to="/contact">Contact</Link> page
+   with your order number and the mobile number you used.
   </p>
  </main>;
 }
