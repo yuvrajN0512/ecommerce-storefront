@@ -19,8 +19,12 @@
 
 .offer-strip.is-paused .offer-track{animation-play-state:paused}
 
-.offer-item{flex:none;padding:10px 0;margin-right:34px;color:inherit;white-space:nowrap;
- font-size:13px;font-weight:500;letter-spacing:.01em}
+/* Archivo rather than the body face, a size up from it: the strip is one line
+   competing with a whole page below, and at body size in body type it read as
+   a caption of the hero rather than as its own announcement. */
+.offer-item{flex:none;padding:11px 0;margin-right:34px;color:inherit;white-space:nowrap;
+ font-family:'Archivo',system-ui,-apple-system,'Segoe UI',sans-serif;
+ font-size:15.5px;font-weight:500;letter-spacing:-.005em}
 /* A dot between offers, so two of them do not read as one sentence. */
 .offer-item::after{content:'';display:inline-block;position:relative;top:-3px;margin-left:34px;
  width:4px;height:4px;border-radius:50%;background:rgba(255,255,255,.5)}
@@ -31,7 +35,7 @@ a.offer-item:hover{text-decoration:underline;text-underline-offset:3px}
 .offer-pause:hover{background:rgba(255,255,255,.26)}
 
 @media(max-width:640px){
- .offer-item{font-size:12px;margin-right:24px}
+ .offer-item{font-size:14px;margin-right:24px}
  .offer-item::after{margin-left:24px}
 }
 

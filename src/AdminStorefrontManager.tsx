@@ -167,6 +167,12 @@ export function AdminStorefrontManager({api,canManage=true}:{api:Api;canManage?:
   await load();
  }
 
+ // The offer strip draws a line of text and nothing else, so its editor offers
+ // nothing else: an eyebrow pill, a button label and an uploader are all shape
+ // the strip has no room for, and a field the storefront ignores is worse than
+ // no field at all.
+ const isOffer=draft.placement==='offer';
+
  if(open)return <div className="ystore">
   <section className="ystore-page" aria-label={selectedId?'Edit banner':'Add banner'}>
    <button type="button" className="ystore-back" onClick={()=>setOpen(false)}><ArrowLeft size={16}/> Online store</button>
@@ -176,17 +182,21 @@ export function AdminStorefrontManager({api,canManage=true}:{api:Api;canManage?:
     <div className="ystore-editor">
      <div className="ystore-main">
       <section className="ystore-card">
-       <h4>Content</h4>
-       <label>Eyebrow<input maxLength={80} disabled={!canManage} value={draft.eyebrow} onChange={event=>setDraft({...draft,eyebrow:event.target.value})} placeholder="NEW IN"/></label>
-       <label>Title<input required maxLength={160} disabled={!canManage} value={draft.title} onChange={event=>setDraft({...draft,title:event.target.value})}/></label>
-       <label>Subtitle<textarea maxLength={240} disabled={!canManage} rows={3} value={draft.subtitle} onChange={event=>setDraft({...draft,subtitle:event.target.value})}/></label>
+       <h4>{isOffer?'Offer':'Content'}</h4>
+       {isOffer
+        ? <p className="ystore-help">The strip is one running line of text. The title and the line under it are read as a sentence, so keep them short.</p>
+        : <label>Eyebrow<input maxLength={80} disabled={!canManage} value={draft.eyebrow} onChange={event=>setDraft({...draft,eyebrow:event.target.value})} placeholder="NEW IN"/></label>}
+       <label>{isOffer?'Offer':'Title'}<input required maxLength={160} disabled={!canManage} value={draft.title} onChange={event=>setDraft({...draft,title:event.target.value})} placeholder={isOffer?'Free delivery on orders over 2,999':undefined}/></label>
+       <label>{isOffer?'Detail':'Subtitle'}<textarea maxLength={240} disabled={!canManage} rows={isOffer?2:3} value={draft.subtitle} onChange={event=>setDraft({...draft,subtitle:event.target.value})} placeholder={isOffer?'Anywhere in India.':undefined}/></label>
       </section>
-      <section className="ystore-card">
+      {/* The strip is an announcement rather than a way somewhere, so it has
+          neither a button to label nor a destination to set. */}
+      {!isOffer&&<section className="ystore-card">
        <h4>Button</h4>
        <label>Label<input maxLength={40} disabled={!canManage} value={draft.button_label} onChange={event=>setDraft({...draft,button_label:event.target.value})} placeholder="Shop now"/></label>
        <label>Links to<input maxLength={240} disabled={!canManage} value={draft.link_url} onChange={event=>setDraft({...draft,link_url:event.target.value})} placeholder="/shop?category=Filament"/></label>
        <p className="ystore-help">A path on this store, such as /shop or /category/filament, or a full address.</p>
-      </section>
+      </section>}
      </div>
      <aside className="ystore-side">
       <section className="ystore-card">
@@ -196,7 +206,9 @@ export function AdminStorefrontManager({api,canManage=true}:{api:Api;canManage?:
        </label>
        <p className="ystore-help">Saving a shown banner puts it live immediately.</p>
       </section>
-      <section className="ystore-card">
+      {/* No artwork on the offer strip: it draws text only, so an uploader here
+          would invite a picture the storefront then ignores. */}
+      {!isOffer&&<section className="ystore-card">
        <h4>Artwork</h4>
        {/* The uploader takes a clip as well as a picture: a hero slide renders a
            silent looping video when the file is one. */}
@@ -205,16 +217,18 @@ export function AdminStorefrontManager({api,canManage=true}:{api:Api;canManage?:
         : draft.image_url
          ? <img src={draft.image_url} alt={draft.title} style={{maxWidth:'100%',borderRadius:8}}/>
          : <p className="ystore-help">No artwork</p>}
-      </section>
+      </section>}
       <section className="ystore-card">
-       <h4>Placement</h4>
-       <label>Kind
+       <h4>{isOffer?'Order':'Placement'}</h4>
+       {/* Reached from the Offer strip view, so the kind is already settled; a
+           dropdown here would only offer to move it somewhere else. */}
+       {!isOffer&&<label>Kind
         <select disabled={!canManage} value={draft.placement} onChange={event=>setDraft({...draft,placement:event.target.value as Placement})}>
          <option value="offer">Offer strip (above the hero)</option>
          <option value="hero">Hero carousel</option>
          <option value="promo">Promotional strip</option>
         </select>
-       </label>
+       </label>}
        {draft.placement==='promo'&&<label>Position on the homepage
         <select disabled={!canManage} value={draft.section} onChange={event=>setDraft({...draft,section:event.target.value})}>
          {SLOTS.map(([value,text])=><option key={value} value={value}>{text}</option>)}
