@@ -6,13 +6,14 @@ import './AdminPagesManager.css';
 
 type Api=<T>(path:string,method?:string,body?:unknown)=>Promise<T>;
 type Page<T>={results:T[];next:string|null};
-type Menu='services'|'support';
+type Menu='services'|'support'|'about';
 type Status='draft'|'published';
 type Block={heading:string;body:string;points:string[];image:string;alt:string};
 type Note={heading:string;body:string};
 type ServicePage={id:number;menu:Menu;slug:string;nav_label:string;title:string;eyebrow:string;intro:string;
  hero_image_url:string;hero_alt:string;hero_kicker:string;points:string[];blocks:Block[];
  notes_heading:string;notes:Note[];contact_heading:string;contact_body:string;
+ contact_email:string;contact_phone:string;contact_address:string;contact_map_url:string;
  seo_title:string;seo_description:string;status:Status;
  sort_order:number;created_at:string;updated_at:string};
 type Draft=Omit<ServicePage,'id'|'created_at'|'updated_at'>;
@@ -20,6 +21,7 @@ type Draft=Omit<ServicePage,'id'|'created_at'|'updated_at'>;
 const MENUS:{key:Menu;label:string}[]=[
  {key:'services',label:'Services'},
  {key:'support',label:'Support'},
+ {key:'about',label:'About us'},
 ];
 const VIEWS=[
  {key:'all',label:'All'},
@@ -31,7 +33,7 @@ const blankBlock=():Block=>({heading:'',body:'',points:[],image:'',alt:''});
 const blankNote=():Note=>({heading:'',body:''});
 const blank:Draft={menu:'services',slug:'',nav_label:'',title:'',eyebrow:'SERVICES',intro:'',
  hero_image_url:'',hero_alt:'',hero_kicker:'',points:[],blocks:[],notes_heading:'',notes:[],
- contact_heading:'',contact_body:'',
+ contact_heading:'',contact_body:'',contact_email:'',contact_phone:'',contact_address:'',contact_map_url:'',
  seo_title:'',seo_description:'',status:'draft',sort_order:0};
 
 const slugify=(value:string)=>value.toLowerCase().trim().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
@@ -49,13 +51,21 @@ function moved<T>(list:T[],from:number,to:number):T[]{
  return next;
 }
 
-export function AdminPagesManager({api,canManage=true}:{api:Api;canManage?:boolean}){
+type Contact={contact_email:string;contact_phone:string;store_address:string;map_url:string};
+
+export function AdminPagesManager({api,canManage=true,canEditContact=false}:{
+ api:Api;canManage?:boolean;canEditContact?:boolean;
+}){
  const [rows,setRows]=useState<ServicePage[]>([]);
  const [loading,setLoading]=useState(true);
  const [selectedId,setSelectedId]=useState<number|null>(null),[draft,setDraft]=useState<Draft>(blank);
  const [open,setOpen]=useState(false);
  const [view,setView]=useState<string>('all'),[search,setSearch]=useState('');
  const [busy,setBusy]=useState(false),[error,setError]=useState(''),[notice,setNotice]=useState('');
+ // The shop's details, read only, so the per-page fields can show what each
+ // one falls back to when it is left empty. Changing them is Settings' job.
+ const [contact,setContact]=useState<Contact|null>(null);
+
 
  const load=useCallback(async()=>{
   setLoading(true);
@@ -70,6 +80,14 @@ export function AdminPagesManager({api,canManage=true}:{api:Api;canManage?:boole
   }catch(e){setError((e as Error).message)}finally{setLoading(false)}
  },[api]);
  useEffect(()=>{const timer=setTimeout(()=>void load(),0);return()=>clearTimeout(timer)},[load]);
+ useEffect(()=>{
+  if(!canEditContact)return;
+  let live=true;
+  // Needs settings.manage, which this screen does not; a refusal simply leaves
+  // the panel out rather than showing an error for something optional here.
+  api<Contact>('settings/').then(row=>{if(live)setContact(row)}).catch(()=>{});
+  return()=>{live=false};
+ },[api,canEditContact]);
 
  const visible=useMemo(()=>{
   const term=search.trim().toLowerCase();
@@ -87,6 +105,8 @@ export function AdminPagesManager({api,canManage=true}:{api:Api;canManage?:boole
       hero_kicker:item.hero_kicker||'',points:item.points||[],blocks:item.blocks||[],
       notes_heading:item.notes_heading||'',notes:item.notes||[],
       contact_heading:item.contact_heading||'',contact_body:item.contact_body||'',
+      contact_email:item.contact_email||'',contact_phone:item.contact_phone||'',
+      contact_address:item.contact_address||'',contact_map_url:item.contact_map_url||'',
       seo_title:item.seo_title||'',
       seo_description:item.seo_description||'',status:item.status,sort_order:item.sort_order}
    : blank);
@@ -133,6 +153,22 @@ export function AdminPagesManager({api,canManage=true}:{api:Api;canManage?:boole
   }catch(e){setError((e as Error).message)}
  }
 
+ /** Delete from the list, without opening the page first.
+  *
+  *  Same confirmation as the editor's: unpublishing is the reversible option
+  *  and the wording says so, because a row in a table is an easy thing to
+  *  delete by accident.
+  */
+ async function removeRow(item:ServicePage){
+  if(!window.confirm(`Delete “${item.title}”? This cannot be undone — unpublish it instead if you may want it back.`))return;
+  setBusy(true);setError('');
+  try{
+   await api(`pages/${item.id}/`,'DELETE');
+   setNotice(`“${item.title}” deleted.`);
+   await load();
+  }catch(e){setError((e as Error).message)}finally{setBusy(false)}
+ }
+
  /** Confirmed first: unlike unpublishing, this cannot be undone. */
  async function remove(){
   if(!window.confirm(`Delete “${draft.title}”? This cannot be undone — unpublish it instead if you may want it back.`))return;
@@ -151,7 +187,7 @@ export function AdminPagesManager({api,canManage=true}:{api:Api;canManage?:boole
    </button>
    <div className="ypage-editor-head">
     <h3>{selectedId?draft.title||'Edit page':'Write a page'}</h3>
-    <code>/{draft.menu}/{slugify(draft.slug||draft.title)||'handle'}</code>
+    <code>{draft.menu==='about'?'/about':`/${draft.menu}/${slugify(draft.slug||draft.title)||'handle'}`}</code>
    </div>
    {error&&<p className="adm-alert" role="alert">{error}</p>}
 
@@ -244,13 +280,29 @@ export function AdminPagesManager({api,canManage=true}:{api:Api;canManage?:boole
        <label>Body<textarea rows={2} maxLength={320} disabled={!canManage} value={draft.contact_body}
          onChange={event=>patch({contact_body:event.target.value})}
          placeholder="Send the details and we will reply with what it costs and how long it takes."/></label>
+
+       <p className="ypage-help ypage-contact-note">Below are <strong>this page&rsquo;s own</strong> contact details. Services and support are often answered by different people, so each page can name its own. Leave a field empty and the page falls back to the shop&rsquo;s, set under Settings &rarr; Store details &mdash; editing one page never changes another.</p>
+       <label>Email<input type="email" maxLength={200} disabled={!canManage} value={draft.contact_email}
+         onChange={event=>patch({contact_email:event.target.value})}
+         placeholder={contact?.contact_email||'Falls back to the store email'}/></label>
+       <label>Phone<input maxLength={20} disabled={!canManage} value={draft.contact_phone}
+         onChange={event=>patch({contact_phone:event.target.value})}
+         placeholder={contact?.contact_phone||'Falls back to the store phone'}/></label>
+       <label>Address<textarea rows={3} disabled={!canManage} value={draft.contact_address}
+         onChange={event=>patch({contact_address:event.target.value})}
+         placeholder={contact?.store_address||'Falls back to the store address'}/>
+        <small>One line per line. Leave empty to print the shop&rsquo;s address.</small></label>
+       <label>Location link<input type="url" maxLength={500} disabled={!canManage} value={draft.contact_map_url}
+         onChange={event=>patch({contact_map_url:event.target.value})}
+         placeholder={contact?.map_url||'Falls back to the store location link'}/>
+        <small>A Google Maps link. With one set the address becomes &ldquo;Open in Maps&rdquo;; without one it stays plain text.</small></label>
       </section>
 
       <section className="ypage-card">
        <h4>Search engine listing</h4>
        <label>URL handle<input required disabled={!canManage} value={draft.slug||slugify(draft.title)}
          onChange={event=>patch({slug:event.target.value})}/></label>
-       <p className="ypage-help">/{draft.menu}/{slugify(draft.slug||draft.title)||'handle'}</p>
+       <p className="ypage-help">{draft.menu==='about'?'/about — About is one page, so it answers on /about rather than on its handle.':`/${draft.menu}/${slugify(draft.slug||draft.title)||'handle'}`}</p>
        <label>Page title<input maxLength={180} disabled={!canManage} value={draft.seo_title}
          onChange={event=>patch({seo_title:event.target.value})} placeholder="Falls back to the page title"/></label>
        <label>Meta description<textarea maxLength={320} rows={2} disabled={!canManage} value={draft.seo_description}
@@ -373,10 +425,15 @@ export function AdminPagesManager({api,canManage=true}:{api:Api;canManage?:boole
          </button>
         </td>
         <td>{MENUS.find(menu=>menu.key===item.menu)?.label||item.menu}</td>
-        <td><code>/{item.menu}/{item.slug}</code></td>
+        <td><code>{item.menu==='about'?'/about':`/${item.menu}/${item.slug}`}</code></td>
         <td><span className={`ypage-state ${item.status}`}>{item.status==='published'?'Published':'Draft'}</span></td>
-        <td>{canManage&&<button className="ypage-text-button" onClick={()=>void toggle(item)}>
-         {item.status==='published'?'Unpublish':'Publish'}</button>}</td>
+        <td className="ypage-row-actions">{canManage&&<>
+         <button className="ypage-text-button" onClick={()=>void toggle(item)}>
+          {item.status==='published'?'Unpublish':'Publish'}</button>
+         <button className="ypage-text-button ypage-row-delete" disabled={busy}
+           aria-label={`Delete ${item.title}`} onClick={()=>void removeRow(item)}>
+          <Trash size={14}/> Delete</button>
+        </>}</td>
        </tr>)}</tbody>
      </table>
     </div>:<div className="ypage-empty">

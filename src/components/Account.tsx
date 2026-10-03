@@ -8,7 +8,7 @@ import {useAccountContext} from '../features/account/context';
 type Item={name:string;option_one:string;option_two:string;quantity:number;line_total_paise:number};
 type Order={
  number:string;created_at:string;status:string;payment_method:string;payment_status:string;
- total_paise:number;shipping_paise:number;courier:string;tracking_number:string;tracking_url:string;
+ total_paise:number;shipping_paise:number;
  city:string;state:string;pincode:string;items:Item[];
  return_status:string|null;refund_status:string|null;
 };
@@ -20,10 +20,6 @@ const words=(value:string)=>value.replace(/_/g,' ').replace(/^./,c=>c.toUpperCas
  *  initialism. */
 const PAYMENT:Record<string,string>={cod_due:'COD due',pending:'Pending',paid:'Paid',failed:'Failed',refunded:'Refunded'};
 const payment=(value:string)=>PAYMENT[value]??words(value);
-
-/** Stages a customer is actually waiting through, in order.
- *  Cancelled and returned are ends rather than steps, so they are not on it. */
-const STAGES=['placed','confirmed','processing','packed','shipped','delivered'] as const;
 
 export function Account(){
  const {account,ready,busy,signOut}=useAccountContext();
@@ -78,7 +74,6 @@ export function Account(){
   </div>}
 
   {orders?.map(order=>{
-   const stage=STAGES.indexOf(order.status as typeof STAGES[number]);
    const ended=order.status==='cancelled'||order.status==='returned'||order.status==='refunded';
    return <article className="account-order" key={order.number}>
     <div className="account-order-head">
@@ -91,13 +86,6 @@ export function Account(){
       <strong>{formatPrice(order.total_paise/100)}</strong>
      </div>
     </div>
-
-    {/* Only while the order is still moving: a progress bar on a cancelled
-        order would be telling somebody their parcel is on its way. */}
-    {!ended&&stage>=0&&<ol className="account-track" aria-label="Order progress">
-     {STAGES.map((name,index)=>
-      <li key={name} className={index<=stage?'done':''}><span/>{words(name)}</li>)}
-    </ol>}
 
     <ul className="account-items">
      {order.items.map((item,index)=><li key={`${item.name}-${index}`}>
@@ -113,9 +101,6 @@ export function Account(){
 
     <div className="account-order-foot">
      <span>{order.payment_method.toUpperCase()} · {payment(order.payment_status)}</span>
-     {order.tracking_number&&(order.tracking_url
-      ? <a href={order.tracking_url} target="_blank" rel="noreferrer">Track {order.tracking_number} <ArrowRight size={14}/></a>
-      : <span>Tracking: {order.tracking_number}</span>)}
      {order.return_status&&<span className="account-return">Return {words(order.return_status)}
       {order.refund_status?` · refund ${words(order.refund_status)}`:''}</span>}
     </div>

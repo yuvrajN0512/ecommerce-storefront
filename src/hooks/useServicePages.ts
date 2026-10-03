@@ -16,9 +16,15 @@ export type ServicePageData={
  points:string[];
  blocks:ServiceBlock[];
  notes:{heading:string;items:ServiceNote[]};
- /** The closing block's wording. The details below it come from store settings. */
+ /** The closing block. Each contact field is this page's own; blank means fall
+  *  back to the shop's, so services and support can be answered by different
+  *  people without every page repeating the same details. */
  contact_heading:string;
  contact_body:string;
+ contact_email:string;
+ contact_phone:string;
+ contact_address:string;
+ contact_map_url:string;
  seo_title:string;
  seo_description:string;
 };

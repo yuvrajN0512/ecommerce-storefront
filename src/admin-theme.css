@@ -1646,6 +1646,59 @@ tr:hover .yprod-open{transform:translateX(3px);color:var(--adm-ink-3)}
 .yeditor-delete:hover,.ycat-delete:hover{background:#fdf4f2}
 .yeditor-delete:disabled,.ycat-delete:disabled{opacity:.5;cursor:default}
 .yeditor-archive .yeditor-delete{margin-top:9px}
+
+/* Admin lists read as stacked records on a phone. Desktop keeps the dense tables. */
+@media(max-width:700px){
+ .adm-shell :is(.pay-tabs,.yinv-views,.ystore-views,.ydis-tabs,.adm-settings-nav){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;overflow:visible}
+ .adm-shell :is(.pay-tabs,.yinv-views,.ystore-views,.ydis-tabs,.adm-settings-nav) button{min-width:0;white-space:normal;text-align:center;justify-content:center}
+ .adm-shell :is(.yprod-tabs,.yenq-views,.ypage-views){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;overflow:visible}
+ .adm-shell :is(.yprod-tabs,.yenq-views,.ypage-views) button{min-width:0;white-space:normal;justify-content:center;text-align:center}
+ .adm-shell .adm-settings-nav{grid-auto-flow:row;grid-auto-columns:auto;grid-template-columns:1fr}
+ .adm-shell .adm-settings-nav button{justify-content:flex-start;text-align:left}
+ .adm-shell .ystore-card label.ystore-check{display:flex;align-items:center;justify-content:flex-start;gap:9px}
+ .adm-shell .ystore-card label.ystore-check input{width:auto;flex:none;margin:0}
+ .adm-shell :is(.yprod-table-wrap,.pay-table-wrap,.yinv-table-wrap,.ycat-table-wrap,.ybrand-table-wrap,.ystore-table-wrap,.ypage-table-wrap,.yblog-table-wrap,.yfaq-table-wrap,.ycust-table-wrap){overflow:visible;padding:10px}
+ .adm-shell :is(.yprod-table-wrap,.pay-table-wrap,.yinv-table-wrap,.ycat-table-wrap,.ybrand-table-wrap,.ystore-table-wrap,.ypage-table-wrap,.yblog-table-wrap,.yfaq-table-wrap,.ycust-table-wrap)>table{display:block;min-width:0;width:100%}
+ .adm-shell :is(.yprod-table-wrap,.pay-table-wrap,.yinv-table-wrap,.ycat-table-wrap,.ybrand-table-wrap,.ystore-table-wrap,.ypage-table-wrap,.yblog-table-wrap,.yfaq-table-wrap,.ycust-table-wrap) tbody{display:block}
+ .adm-shell :is(.yprod-table-wrap,.pay-table-wrap,.yinv-table-wrap,.ycat-table-wrap,.ybrand-table-wrap,.ystore-table-wrap,.ypage-table-wrap,.yblog-table-wrap,.yfaq-table-wrap,.ycust-table-wrap) thead{display:none}
+ .adm-shell :is(.yprod-table-wrap,.pay-table-wrap,.yinv-table-wrap,.ycat-table-wrap,.ybrand-table-wrap,.ystore-table-wrap,.ypage-table-wrap,.yblog-table-wrap,.yfaq-table-wrap,.ycust-table-wrap) tbody tr{display:block;min-width:0;margin:0 0 10px;padding:12px 14px;border:1px solid var(--adm-line);border-radius:10px;background:#fff}
+ .adm-shell :is(.yprod-table-wrap,.pay-table-wrap,.yinv-table-wrap,.ycat-table-wrap,.ybrand-table-wrap,.ystore-table-wrap,.ypage-table-wrap,.yblog-table-wrap,.yfaq-table-wrap,.ycust-table-wrap) tbody td{display:flex;align-items:center;justify-content:space-between;gap:10px;min-width:0;width:100%;padding:7px 0;border:0;white-space:normal;overflow-wrap:anywhere;text-align:right}
+ .adm-shell :is(.yprod-table-wrap,.pay-table-wrap,.yinv-table-wrap,.ycat-table-wrap,.ybrand-table-wrap,.ystore-table-wrap,.ypage-table-wrap,.yblog-table-wrap,.yfaq-table-wrap,.ycust-table-wrap) tbody td+td{border-top:1px solid var(--adm-line-soft)}
+ .adm-shell :is(.yprod-table-wrap,.pay-table-wrap,.yinv-table-wrap,.ycat-table-wrap,.ybrand-table-wrap,.ystore-table-wrap,.ypage-table-wrap,.yblog-table-wrap,.yfaq-table-wrap,.ycust-table-wrap) tbody td::before{flex:none;color:var(--adm-ink-4);font-size:11px;font-weight:600;text-align:left}
+ .adm-shell :is(.yprod-table-wrap,.pay-table-wrap,.yinv-table-wrap,.ycat-table-wrap,.ybrand-table-wrap,.ystore-table-wrap,.ypage-table-wrap,.yblog-table-wrap,.yfaq-table-wrap,.ycust-table-wrap) tbody td>*{min-width:0;max-width:100%}
+ .adm-shell :is(.yprod-table-wrap,.pay-table-wrap,.yinv-table-wrap,.ycat-table-wrap,.ybrand-table-wrap,.ystore-table-wrap,.ypage-table-wrap,.yblog-table-wrap,.yfaq-table-wrap,.ycust-table-wrap) tbody td:first-child{border-top:0;text-align:left}
+ .adm-shell :is(.yprod-table-wrap,.pay-table-wrap,.yinv-table-wrap,.ycat-table-wrap,.ybrand-table-wrap,.ystore-table-wrap,.ypage-table-wrap,.yblog-table-wrap,.yfaq-table-wrap,.ycust-table-wrap) tbody td button{white-space:normal;overflow-wrap:anywhere;text-align:left}
+ .adm-shell :is(.yprod-table-wrap,.pay-table-wrap,.yinv-table-wrap,.ycat-table-wrap,.ybrand-table-wrap,.ystore-table-wrap,.ypage-table-wrap,.yblog-table-wrap,.yfaq-table-wrap,.ycust-table-wrap) tbody td :is(strong,small){white-space:normal;overflow-wrap:anywhere}
+ .adm-shell :is(.ycat-table-wrap,.ybrand-table-wrap,.ystore-table-wrap,.yblog-table-wrap,.yfaq-table-wrap) thead:has(input[type=checkbox]){display:block;padding:6px 14px}
+ .adm-shell :is(.ycat-table-wrap,.ybrand-table-wrap,.ystore-table-wrap,.yblog-table-wrap,.yfaq-table-wrap) thead:has(input[type=checkbox]) tr{display:block}
+ .adm-shell :is(.ycat-table-wrap,.ybrand-table-wrap,.ystore-table-wrap,.yblog-table-wrap,.yfaq-table-wrap) thead:has(input[type=checkbox]) th:not(:first-child){display:none}
+ .adm-shell :is(.ycat-table-wrap,.ybrand-table-wrap,.ystore-table-wrap,.yblog-table-wrap,.yfaq-table-wrap) thead:has(input[type=checkbox]) th:first-child{display:flex;align-items:center;gap:8px;width:100%;padding:5px 0;border:0}
+ .adm-shell :is(.ycat-table-wrap,.ybrand-table-wrap,.ystore-table-wrap,.yblog-table-wrap,.yfaq-table-wrap) thead:has(input[type=checkbox]) th:first-child::after{content:'Select all';font-size:12px;color:var(--adm-ink-3);font-weight:500}
+ .yprod-table-wrap td:nth-child(2)::before{content:'Status'}.yprod-table-wrap td:nth-child(3)::before{content:'Brand'}.yprod-table-wrap td:nth-child(4)::before{content:'Category'}.yprod-table-wrap td:nth-child(5)::before{content:'Stock'}.yprod-table-wrap td:nth-child(6)::before{content:'Price'}
+ .pay-table-wrap td:nth-child(2)::before{content:'Date'}.pay-table-wrap td:nth-child(3)::before{content:'Customer'}.pay-table-wrap td:nth-child(4)::before{content:'Total'}.pay-table-wrap td:nth-child(5)::before{content:'Payment'}.pay-table-wrap td:nth-child(6)::before{content:'Method'}.pay-table-wrap td:nth-child(7)::before{content:'Reference'}
+ .yinv-table-wrap td:nth-child(2)::before{content:'SKU'}.yinv-table-wrap td:nth-child(3)::before{content:'Unavailable'}.yinv-table-wrap td:nth-child(4)::before{content:'Committed'}.yinv-table-wrap td:nth-child(5)::before{content:'Available'}.yinv-table-wrap td:nth-child(6)::before{content:'On hand'}.yinv-table-wrap td:nth-child(7)::before{content:'Incoming'}
+ .ycat-table-wrap td:nth-child(3)::before,.ybrand-table-wrap td:nth-child(3)::before{content:'Handle'}
+ .ycat-table-wrap td:nth-child(4)::before{content:'Parent'}.ycat-table-wrap td:nth-child(5)::before,.ybrand-table-wrap td:nth-child(4)::before{content:'Products'}
+ .ycat-table-wrap td:nth-child(6)::before{content:'Navigation'}.ycat-table-wrap td:nth-child(7)::before,.ybrand-table-wrap td:nth-child(6)::before,.ypage-table-wrap td:nth-child(4)::before,.yblog-table-wrap td:nth-child(5)::before,.yfaq-table-wrap td:nth-child(4)::before{content:'Status'}
+ .ybrand-table-wrap td:nth-child(5)::before{content:'Brand wall'}
+ .ystore-table-wrap td:nth-child(3)::before{content:'Links to'}.ystore-table-wrap td:nth-child(4)::before{content:'Order'}.ystore-table-wrap td:nth-child(5)::before{content:'Status'}
+ .ystore-table-wrap table:has(thead th:nth-child(7)) td:nth-child(3)::before{content:'Position'}.ystore-table-wrap table:has(thead th:nth-child(7)) td:nth-child(4)::before{content:'Links to'}.ystore-table-wrap table:has(thead th:nth-child(7)) td:nth-child(5)::before{content:'Order'}.ystore-table-wrap table:has(thead th:nth-child(7)) td:nth-child(6)::before{content:'Status'}
+ .ypage-table-wrap td:nth-child(2)::before{content:'Menu'}.ypage-table-wrap td:nth-child(3)::before{content:'Address'}
+ .yblog-table-wrap td:nth-child(3)::before{content:'Handle'}.yblog-table-wrap td:nth-child(4)::before{content:'Published'}
+ .yfaq-table-wrap td:nth-child(3)::before{content:'Order'}
+ .ycust-table-wrap td:nth-child(2)::before{content:'Mobile'}.ycust-table-wrap td:nth-child(3)::before{content:'Location'}.ycust-table-wrap td:nth-child(4)::before{content:'Orders'}.ycust-table-wrap td:nth-child(5)::before{content:'Amount spent'}.ycust-table-wrap td:nth-child(6)::before{content:'Refunded'}.ycust-table-wrap td:nth-child(7)::before{content:'Last order'}
+ .adm-shell .yov-table-wrap{overflow:visible}
+ .adm-shell .yov-table-wrap :is(table,tbody){display:block;width:100%;min-width:0}
+ .adm-shell .yov-table-wrap thead{display:none}
+ .adm-shell .yov-table-wrap tbody tr{display:block;margin:0 0 9px;padding:10px 12px;border:1px solid var(--adm-line);border-radius:9px}
+ .adm-shell .yov-table-wrap tbody td{display:flex;align-items:center;justify-content:space-between;gap:9px;padding:6px 0;border:0;white-space:normal;overflow-wrap:anywhere;text-align:right}
+ .adm-shell .yov-table-wrap tbody td+td{border-top:1px solid var(--adm-line-soft)}
+ .adm-shell .yov-table-wrap tbody td::before{flex:none;color:var(--adm-ink-4);font-size:11px;font-weight:600;text-align:left}
+ .yov-table-wrap td:nth-child(2)::before{content:'Customer'}.yov-table-wrap td:nth-child(3)::before{content:'Status'}.yov-table-wrap td:nth-child(4)::before{content:'Total'}
+ .adm-shell .yov-bottom-strip section{overflow:visible}
+ .adm-shell .yov-bottom-strip section>div,.adm-shell .yov-bottom-strip .yov-stock>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));min-width:0;gap:8px}
+ .adm-shell .yov-bottom-strip section>div button{min-width:0;padding:8px;margin:0;text-align:left}
+}
 .ycat-delete{margin-right:auto}
 .yeditor-row-delete,.ydis-delete,.adm-staff-remove{color:#a3391f}
 .yeditor-row-delete:hover,.ydis-delete:hover,.adm-staff-remove:hover{color:#872d16;text-decoration:underline}

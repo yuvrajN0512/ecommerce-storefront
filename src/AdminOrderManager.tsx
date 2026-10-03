@@ -1241,6 +1241,18 @@ export function OrderManager({
               <strong>{count.toLocaleString("en-IN")} orders</strong>
               <span>{loading ? "Updating…" : `Page ${page}`}</span>
             </div>
+            {rows.length > 0 && <label className="yorders-mobile-select">
+              <input
+                type="checkbox"
+                aria-label="Select every order on this page"
+                checked={allSelected}
+                ref={(node) => {
+                  if (node) node.indeterminate = chosen.length > 0 && !allSelected;
+                }}
+                onChange={toggleAll}
+              />
+              Select all orders on this page
+            </label>}
             {loading && !rows.length ? (
               <SkeletonTable
                 wrapClassName="yorders-table-wrap"
@@ -1314,7 +1326,7 @@ export function OrderManager({
                             </button>
                             <small>{order.city}</small>
                           </td>
-                          <td>{shortDate(order.created_at)}</td>
+                          <td className="yorders-date">{shortDate(order.created_at)}</td>
                           <td>
                             <strong>{order.guest_name}</strong>
                             <small>{order.mobile}</small>

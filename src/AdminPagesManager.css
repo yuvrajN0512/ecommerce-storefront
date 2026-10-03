@@ -111,3 +111,15 @@
  .ypage-state{font-size:9px}
  .ypage-text-button{font-size:10px}
 }
+
+/* Separates the page's own contact fields from the wording above them, so the
+   card reads as two things rather than one long run of inputs. */
+.ypage-contact-note{margin-top:16px;padding-top:14px;border-top:1px solid #ededed}
+
+/* Publish and Delete sit together at the end of a row. Delete is set apart in
+   red rather than placed first, so the destructive one is never the button the
+   hand lands on by default. */
+.ypage-row-actions{display:flex;align-items:center;gap:6px;justify-content:flex-end}
+.ypage-row-delete{color:#a3391f}
+.ypage-row-delete:hover{background:#fdf4f2;border-radius:6px}
+.ypage-row-delete:disabled{opacity:.5;cursor:default}

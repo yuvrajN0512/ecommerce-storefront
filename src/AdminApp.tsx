@@ -142,7 +142,7 @@ export function AdminApp(){
   </div>
  </div>}
  {section==='storefront'&&<AdminStorefrontManager api={request} canManage={allowed.has('content.manage')}/>}
- {section==='pages'&&<AdminPagesManager api={request} canManage={allowed.has('content.manage')}/>}
+ {section==='pages'&&<AdminPagesManager api={request} canManage={allowed.has('content.manage')} canEditContact={allowed.has('settings.manage')}/>}
  {section==='blog'&&<AdminBlogManager api={request} canManage={allowed.has('blog.manage')}/>}
  {section==='faqs'&&<AdminFaqManager api={request} canManage={allowed.has('content.manage')}/>}
  {section==='categories'&&<AdminCategoriesManager api={request} canManage={allowed.has('categories.manage')}/>}

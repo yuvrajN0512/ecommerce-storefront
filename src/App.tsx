@@ -27,6 +27,7 @@ import {PageHero} from './components/PageHero';
 import {ContactPage} from './components/ContactPage';
 import {BlogPage,BlogPostPage} from './components/BlogPage';
 import {PrintCube} from './components/PrintCube';
+import {WhatsAppButton} from './components/WhatsAppButton';
 import {StorefrontSkeleton} from './components/StorefrontSkeleton';
 import {Lightbox} from './components/Lightbox';
 import {ProductVideo} from './components/ProductVideo';
@@ -523,17 +524,6 @@ function Bag({products,bag,onChange}:{products:Product[];bag:BagLine[];onChange:
  </main>;
 }
 
-function About(){
- return <main className="page-wrap prose-page">
-  <PageHero image={17716911} alt="An enclosed 3D printer running in a workshop, lit from inside"
-            eyebrow="ABOUT US" title={`About ${STORE}`}
-            kicker="Printers, filament, resin and the tools around them — stocked and shipped by us."/>
-  <p>We supply 3D printers, resin, filament and the tools around them to hobbyists, makers and professionals across India. Everything we list is stocked and shipped by us, so what you order is what leaves our warehouse.</p>
-  <p>3D Evolution is a unit of Wyngroups.</p>
-  <Link className="button" to="/shop">Browse the shop <ArrowRight size={17}/></Link>
- </main>;
-}
-
 function NotFound(){
  return <main className="page-wrap">
   <PageHero image={18296466} alt="A 3D printer part-way through a print, lit in red"
@@ -607,7 +597,8 @@ export default function App(){
         <Route path="/signin" element={<SignIn/>}/>
         <Route path="/account" element={<Account/>}/>
         <Route path="/policies/:slug" element={<PolicyPage/>}/>
-        <Route path="/about" element={<About/>}/>
+        {/* Written in the admin like the service pages, not in this file. */}
+        <Route path="/about" element={<ServicePage/>}/>
         <Route path="/contact" element={<ContactPage/>}/>
         <Route path="/blog" element={<BlogPage/>}/>
         <Route path="/blog/:slug" element={<BlogPostPage/>}/>
@@ -620,6 +611,8 @@ export default function App(){
        </Routes>}
   </div>
   <Footer/>
+  {/* Outside the routes: the way to ask a question belongs on every page. */}
+  <WhatsAppButton/>
   <div className={`toast${notice?' visible':''}`} role="status">
    {notice&&<><Check size={18}/>{notice}<Link to="/bag">View bag</Link></>}
   </div>

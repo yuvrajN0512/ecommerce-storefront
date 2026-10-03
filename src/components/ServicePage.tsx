@@ -15,13 +15,21 @@ import {useStoreDetails} from '../hooks/useStoreDetails';
 export function ServicePage() {
  const {pathname} = useLocation();
  const {pages, ready} = useServicePages();
- // The address and the email are the store's, not the page's: they are written
- // once under Settings and every page that prints them follows.
  const details = useStoreDetails();
  const page = pages.find(item => item.path === pathname);
- const email = details?.contact_email || '3devolution.in@gmail.com';
- const address = details?.store_address
+ // This page's own desk first, the shop's second. The design service and the
+ // support line are answered by different people on different numbers, so a
+ // page that names its own contact must not be overwritten by the store-wide
+ // one; a page that names none falls back rather than printing nothing.
+ const email = page?.contact_email || details?.contact_email || '3devolution.in@gmail.com';
+ const phone = page?.contact_phone || details?.contact_phone || '';
+ const mapUrl = page?.contact_map_url || details?.map_url || '';
+ const address = page?.contact_address || details?.store_address
   || ['11L Saint Thomas Road, Palayamkottai,', 'Tirunelveli, Tamil Nadu 627002, India'].join('\n');
+ // Drawn the same whether the row is a link or not, so the two branches below
+ // cannot drift apart.
+ const addressLines = address.split(/\r?\n/).map((line, index) =>
+  <span key={index}>{index > 0 && <br/>}{line}</span>);
 
  useEffect(() => {
   if (page) document.title = `${page.seo_title || page.title} | 3D Evolution`;
@@ -80,19 +88,49 @@ export function ServicePage() {
     </div>
    </section>}
 
-   {/* The fallbacks are the words this block carried when it was written into
-       the component, so a page left blank still closes the way it always did. */}
+   {/* The wording is the page's, written in the admin; the ways to reach the
+       shop are the shop's, written once under Settings. Each is a labelled row
+       rather than a button with details trailing under it, so the three read as
+       one list of ways in rather than one call to action and some small print.
+       The fallbacks are the words this block carried when it lived in the
+       component, so a page left blank still closes the way it always did. */}
    <section className="service-contact">
-    <h2>{page.contact_heading || 'Talk to us'}</h2>
-    <p>{page.contact_body || 'Send the details and we will reply with what it costs and how long it takes.'}</p>
-    <a className="button" href={`mailto:${email}`}>
-     <EnvelopeSimple size={18}/> {email}
-    </a>
-    {details?.contact_phone && <a className="service-contact-phone" href={`tel:${details.contact_phone.replace(/\s/g,'')}`}>
-     <Phone size={16}/> {details.contact_phone}
-    </a>}
-    <address><MapPin size={16}/> {address.split(/\r?\n/).map((line,index) =>
-     <span key={index}>{index > 0 && <br/>}{line}</span>)}</address>
+    <div className="service-contact-copy">
+     <h2>{page.contact_heading || 'Talk to us'}</h2>
+     <p>{page.contact_body || 'Send the details and we will reply with what it costs and how long it takes.'}</p>
+    </div>
+    <ul className="service-contact-list">
+     <li>
+      <a href={`mailto:${email}`}>
+       <span className="service-contact-mark"><EnvelopeSimple size={19}/></span>
+       <span className="service-contact-text"><small>Email</small><strong>{email}</strong></span>
+      </a>
+     </li>
+     {phone && <li>
+      <a href={`tel:${phone.replace(/[^+\d]/g, '')}`}>
+       <span className="service-contact-mark"><Phone size={19}/></span>
+       <span className="service-contact-text"><small>Phone</small><strong>{phone}</strong></span>
+      </a>
+     </li>}
+     <li>
+      {/* A map link when one is set, so "Visit" is something a phone can act
+          on; plain text when it is not, rather than a link to nowhere. */}
+      {mapUrl
+       ? <a href={mapUrl} target="_blank" rel="noreferrer">
+          <span className="service-contact-mark"><MapPin size={19}/></span>
+          <span className="service-contact-text"><small>Visit</small>
+           <address>{addressLines}</address>
+           <em>Open in Maps</em>
+          </span>
+         </a>
+       : <div>
+          <span className="service-contact-mark"><MapPin size={19}/></span>
+          <span className="service-contact-text"><small>Visit</small>
+           <address>{addressLines}</address>
+          </span>
+         </div>}
+     </li>
+    </ul>
    </section>
 
    <Link className="service-back" to="/shop">Browse the shop <ArrowRight size={16}/></Link>

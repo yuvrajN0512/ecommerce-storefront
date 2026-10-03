@@ -30,3 +30,33 @@
 .yorders-payment-review{display:grid;justify-items:start;gap:8px;margin-top:14px}
 .yorders-payment-review p{margin:0;font-size:12px;color:#666}
 @media(max-width:700px){.yorders-head-actions{width:100%}.yorders-ship-manual>div{grid-template-columns:1fr}}
+
+.yorders-mobile-select{display:none}
+@media(max-width:700px){
+ .yorders-views{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;overflow:visible;border:0}
+ .yorders-views button{min-width:0;padding:10px 4px;border:1px solid #dedede;border-radius:8px;white-space:normal;font-size:12px;line-height:1.2}
+ .yorders-views button.active{border-color:#c3330f;background:#fdf3f0}
+ .yorders-table-wrap{overflow:visible;padding:0 12px 12px}
+ .yorders table,.yorders tbody{display:block;min-width:0;width:100%}
+ .yorders thead{display:none}
+ .yorders-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:7px 12px;position:relative;margin:0 0 10px;padding:14px 14px 14px 42px;border:1px solid #e4e4e4;border-radius:12px;background:#fff}
+ .yorders-row td{display:block;min-width:0;padding:0;border:0;white-space:normal}
+ .yorders-row td:nth-child(1){position:absolute;top:16px;left:13px}
+ .yorders-row td:nth-child(2){grid-column:1;grid-row:1;overflow-wrap:anywhere}
+ .yorders-row td:nth-child(3){grid-column:2;grid-row:2;text-align:right;color:#777;font-size:11px}
+ .yorders-row td:nth-child(4){grid-column:1;grid-row:2}
+ .yorders-row td:nth-child(5){grid-column:2;grid-row:1;text-align:right}
+ .yorders-row td:nth-child(6){grid-column:1;grid-row:3}
+ .yorders-row td:nth-child(7){grid-column:2;grid-row:3;text-align:right}
+ .yorders-row td:nth-child(8){grid-column:1;grid-row:4;color:#777}
+ .yorders-row td:nth-child(8)::after{content:' items'}
+ .yorders-row td:nth-child(9){grid-column:2;grid-row:4;text-align:right}
+ .yorders-row td strong,.yorders-row td small{overflow-wrap:anywhere}
+ .yorders-mobile-select{display:flex;align-items:center;gap:9px;padding:0 16px 12px;font-size:12px;color:#555}
+ .yorders-mobile-select input{flex:none}
+}
+@media(max-width:360px){
+ .yorders-row{column-gap:6px}
+ .yorders-order-link{font-size:11px;letter-spacing:-.2px}
+ .yorders-row td:nth-child(8){text-align:left}
+}

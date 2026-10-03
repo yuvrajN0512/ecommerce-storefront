@@ -1,5 +1,13 @@
 # Prototype Instructions
 
+## Offer strip artwork (3 October 2026)
+
+The Offer strip above the hero is text only. Its admin editor must not ask for an image, and the backend must accept an offer banner without uploaded artwork or an image URL. Hero and promotional banners still require artwork.
+
+## Order tracking and mobile Orders (3 October 2026)
+
+The owner does not want customer order tracking. Keep the old `/track-order` route absent and do not show courier tracking links or a progress rail in the customer account. Keep staff shipment details for fulfilment. At phone widths, the admin Orders views wrap into a grid and order rows appear as cards with number, customer, total and statuses visible without horizontal scrolling.
+
 ## Admin content reset (30 September 2026)
 
 The owner removed the current Content group, including Banners and Store pages, from the staff dashboard while preparing a new plan. Keep those screens and their old frontend components out of the admin until the replacement plan is supplied. Existing storefront content and backend data remain in place.
