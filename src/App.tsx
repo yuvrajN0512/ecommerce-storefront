@@ -18,6 +18,7 @@ import {ProductCard} from './components/ProductCard';
 import {VariantPicker} from './components/VariantPicker';
 import {readAxes,variantFor,openingAxes,type Axes} from './utils/variants';
 import {Home} from './components/Home';
+import {OfferStrip} from './components/OfferStrip';
 import {UTILITY_MENU} from './catalogue';
 import {useServicePages,serviceMenu} from './hooks/useServicePages';
 import {matchesBrandName} from './services/brands';
@@ -595,6 +596,7 @@ export default function App(){
   <AddToBagProvider value={add}>
   <a className="skip-link" href="#content">Skip to content</a>
   <ScrollReset/>
+  <OfferStrip/>
   <Header count={validBag.reduce((total,line)=>total+line.quantity,0)} products={products}/>
   <div id="content">
    {pathname!=='/signin'&&loading&&!products.length

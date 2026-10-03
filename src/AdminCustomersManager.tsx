@@ -1,5 +1,5 @@
 import {useEffect,useState,type FormEvent} from 'react';
-import {ArrowLeft,MagnifyingGlass,MapPin,Phone,Receipt,Users} from '@phosphor-icons/react';
+import {ArrowLeft,MagnifyingGlass,MapPin,Phone,Receipt,Users,X} from '@phosphor-icons/react';
 import {SkeletonTable} from './components/Skeleton';
 import './AdminCustomersManager.css';
 
@@ -69,7 +69,8 @@ export function AdminCustomersManager({api}:{api:Api}){
     <form onSubmit={search}>
      <MagnifyingGlass size={18}/>
      <input aria-label="Search customers" placeholder="Search name, mobile or order number"
-            value={draftQuery} onChange={event=>setDraftQuery(event.target.value)}/>
+            value={draftQuery} onChange={event=>{setDraftQuery(event.target.value);if(!event.target.value)setQuery('')}}/>
+     {(draftQuery||query)&&<button className="ycust-search-clear" type="button" aria-label="Clear customer search" onClick={()=>{setDraftQuery('');setQuery('')}}><X size={15}/></button>}
      <button>Search</button>
     </form>
     <select aria-label="Sort customers" value={sort} onChange={event=>setSort(event.target.value)}>

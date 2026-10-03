@@ -4,6 +4,8 @@
 
 Keep the offer strip orange, with a continuous leftward text marquee and soft fades at both edges. The opening words should be visible when the strip first appears; pause it on hover or focus and retain a manual pause control. On All products, show Brand, Price and Sort menus below their controls, limit brands to the selected category, and paginate products. Deduplicate simultaneous public reads and keep successful public catalogue/content responses briefly in session storage. Never put staff or customer data or passwords in that cache. Staff sessions end after 30 minutes; clear transient client state on lock or sign-out and retain only the username for the next sign-in. Let the browser password manager handle password autofill.
 
+The offer strip belongs above the storefront header on every page. Use the storefront orange for active admin controls and action boxes. Admin index pages share a single outlined search style with a leading search icon, clear affordance and orange Search action where submission is required.
+
 ## Offer strip artwork (3 October 2026)
 
 The Offer strip above the hero is text only. Its admin editor must not ask for an image, and the backend must accept an offer banner without uploaded artwork or an image URL. Hero and promotional banners still require artwork.
