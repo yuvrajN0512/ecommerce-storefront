@@ -59,12 +59,12 @@ export function OfferStrip(){
   return()=>controller.abort();
  },[]);
 
- // Roughly 11 characters a second, which is readable at a glance without
- // crawling. One copy's worth of text decides it; the track holds two.
+ // Keep the strip brisk while scaling its duration to the amount of text.
+ // One copy's worth of text decides it; the track holds two.
  const seconds=useMemo(()=>{
   const characters=offers.reduce((total,offer)=>
    total+`${offer.title}${offer.subtitle}`.length+8,0);
-  return Math.max(18,Math.round(characters/11));
+  return Math.max(12,Math.round(characters/18));
  },[offers]);
 
  if(!offers.length)return null;
