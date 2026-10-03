@@ -101,19 +101,12 @@
 .adm-content.adm-has-own-header>.adm-heading{display:none}
 
 /* ---------- cards ---------- */
-.adm-metric,.adm-panel{background:var(--adm-surface);border:1px solid var(--adm-line);border-radius:var(--adm-radius);box-shadow:var(--adm-shadow)}
-.adm-metric{padding:16px 18px;border-top:1px solid var(--adm-line)}
-.adm-metric p{font-size:13px;color:var(--adm-ink-3);margin:0 0 8px;font-weight:500}
-.adm-metric strong{font-family:var(--adm-sans);font-size:26px;font-weight:650;letter-spacing:-.5px;
- font-variant-numeric:tabular-nums;color:var(--adm-ink)}
-.adm-metric small{font-size:12px;color:var(--adm-ink-4);margin-top:6px}
-.adm-metrics{gap:12px;margin-bottom:16px}
+.adm-panel{background:var(--adm-surface);border:1px solid var(--adm-line);border-radius:var(--adm-radius);box-shadow:var(--adm-shadow)}
 .adm-panel{padding:18px}
 .adm-panel h2{font-size:15px;font-weight:650;letter-spacing:-.1px}
 .adm-panel-head{margin-bottom:14px}
 .adm-panel-head h2 span{font-size:13px;color:var(--adm-ink-4);font-weight:500}
 .adm-panel-head>button:not(.adm-primary){color:var(--adm-ink-2);font-size:13px;font-weight:500}
-.adm-two-col{gap:16px}
 
 /* ---------- tables: quiet rules, numbers that line up ---------- */
 .adm-panel table{font-size:13px}
@@ -143,15 +136,11 @@
  box-shadow:var(--adm-shadow)}
 .adm-primary:hover{background:#000}
 .adm-primary:disabled{background:#c4c4c4;box-shadow:none;cursor:not-allowed}
-.adm-link,.adm-module-list button{color:var(--adm-ink-2);font-size:13px}
-.adm-small{background:#f0f0f0;color:var(--adm-ink-2);border-radius:7px;font-size:12px;font-weight:550}
-.adm-search{border-radius:8px;border-color:var(--adm-line);color:var(--adm-ink-4)}
-.adm-search input,.adm-field,.adm-product-form input,.adm-product-form select,.adm-product-form textarea,.adm-variant-form input,.adm-inline-form input,.adm-inline-form select,.adm-coupon-form input,.adm-coupon-form select,.adm-content-form input,.adm-login input{font-size:13px;color:var(--adm-ink)}
-.adm-field,.adm-product-form input,.adm-product-form select,.adm-product-form textarea,.adm-variant-form input,.adm-inline-form input,.adm-inline-form select,.adm-coupon-form input,.adm-coupon-form select,.adm-content-form input,.adm-login input{border:1px solid #c9c9c9;border-radius:8px;box-shadow:var(--adm-shadow)}
-.adm-field:focus,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid #1a1a1a;outline-offset:-1px}
-.adm-form-grid label,.adm-coupon-form label,.adm-content-form label{font-size:12.5px;font-weight:600;color:var(--adm-ink-2);text-transform:none;letter-spacing:0}
-.adm-form-card{border-color:var(--adm-line);border-radius:var(--adm-radius);box-shadow:var(--adm-shadow)}
-.adm-form-card h3{font-size:14px;font-weight:650}
+.adm-link{color:var(--adm-ink-2);font-size:13px}
+.adm-login input{font-size:13px;color:var(--adm-ink)}
+.adm-login input{border:1px solid #c9c9c9;border-radius:8px;box-shadow:var(--adm-shadow)}
+input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid #1a1a1a;outline-offset:-1px}
+.adm-form-grid label{font-size:12.5px;font-weight:600;color:var(--adm-ink-2);text-transform:none;letter-spacing:0}
 .adm-setting{border-top:1px solid var(--adm-line-soft);padding:16px 0}
 .adm-setting strong{font-size:13.5px;font-weight:600}
 .adm-setting small{font-size:12.5px;color:var(--adm-ink-3)}
@@ -159,10 +148,6 @@
 .adm-setting input:checked{background:var(--adm-ink)}
 .adm-muted{font-size:13px;color:var(--adm-ink-3);margin:0 0 14px}
 .adm-empty{color:var(--adm-ink-4)}
-.adm-quick>button{border-bottom:1px solid var(--adm-line-soft);padding:14px 0}
-.adm-quick>button>svg:first-child,.adm-quick>button>svg:last-child{color:var(--adm-ink-4)}
-.adm-quick strong{font-size:13px;font-weight:600}
-.adm-quick small{font-size:12.5px;color:var(--adm-ink-4)}
 
 /* ---------- sign in ---------- */
 .adm-auth{background:var(--adm-bg)}
@@ -174,7 +159,6 @@
 /* ---------- shipping and delivery ---------- */
 .adm-ship{display:grid;gap:16px;max-width:860px}
 .adm-ship .adm-panel{padding:18px}
-.adm-ship-note{font-size:12.5px;color:var(--adm-ink-4)}
 .adm-money-input{display:inline-flex;align-items:center;gap:0;border:1px solid #c9c9c9;border-radius:8px;
  background:#fff;box-shadow:var(--adm-shadow);overflow:hidden;min-height:36px}
 .adm-money-input span{padding:0 9px;color:var(--adm-ink-4);font-size:13px;border-right:1px solid var(--adm-line);
@@ -197,7 +181,6 @@
 @media(max-width:1050px){.adm-shell{grid-template-columns:208px minmax(0,1fr)}.adm-content{padding:20px 18px 60px}.adm-top{padding:0 18px}}
 @media(max-width:700px){
  .adm-heading h1{font-size:19px}
- .adm-metric strong{font-size:21px}
  .adm-content{padding:16px 14px 60px}
  .adm-mobile-nav{border-top:1px solid var(--adm-line)}
  .adm-mobile-nav button{color:var(--adm-ink-4);font-size:9.5px}
@@ -240,14 +223,8 @@
  background-repeat:no-repeat;background-position:right 11px center;
 }
 /* labels sit above their field, quiet and readable */
-.adm-form-grid label,.adm-coupon-form label,.adm-content-form label,.adm-login label{
+.adm-form-grid label,.adm-login label{
  font-size:13px;font-weight:550;color:var(--adm-ink-2);letter-spacing:0;text-transform:none;gap:5px}
-.adm-search{border:1px solid var(--adm-field-border);border-radius:8px;background:#fff;
- box-shadow:inset 0 1px 1px rgba(0,0,0,.04)}
-.adm-search:focus-within{border-color:var(--adm-ink);box-shadow:0 0 0 2px var(--adm-ink)}
-.adm-shell .adm-search input:not([type=checkbox]):not([type=radio]){
- border:0;box-shadow:none;min-height:32px;padding:0;background:transparent}
-.adm-shell .adm-search input:focus{box-shadow:none;border:0}
 .adm-money-input{border-color:var(--adm-field-border);box-shadow:inset 0 1px 1px rgba(0,0,0,.04)}
 /* the wrapper draws the field, so the inner input must not draw one too */
 .adm-shell .adm-money-input input:not([type=checkbox]):not([type=radio]){
@@ -287,8 +264,6 @@
 .yov-footnote{font-size:12px;color:var(--adm-ink-4);line-height:1.6}
 .yov-chart-scale span{font-size:11.5px;color:var(--adm-ink-4);font-variant-numeric:tabular-nums}
 .yov-chart-dates span{font-size:12px;color:var(--adm-ink-4);font-variant-numeric:tabular-nums}
-.yov-chart svg polyline{stroke:var(--adm-ink-2);stroke-width:1.5;fill:none;
- stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke}
 .yov-chart svg line{stroke:var(--adm-line-soft);stroke-width:1;vector-effect:non-scaling-stroke}
 /* status keys are single lowercase words, but the stock labels are phrases:
    capitalising each word gave "Out Of Stock". Sentence case for both. */
@@ -346,11 +321,11 @@
 /* ================= one page-title scale across every module =================
    Managers render their own header; match the shell's title size and drop the
    uppercase eyebrows so Home and the rest of the admin read as one product. */
-.yprod-kicker,.yorders-kicker,.yinv-kicker,.ycat-kicker,.ycollections-kicker,.ycust-kicker,.ydis-kicker,.yops-kicker,.yship-kicker,.yship-head>div>p,.yret-head>div>p{display:none}
-.yprod-head h2,.yorders-panel-title h2,.yinv-head h2,.ycat-head h2,.ycollections-head h2,.ycust-head h2,.ydis-head h2,.yops-header h2,.yship-head h2,.yret-head h2{
+.yprod-kicker,.yorders-kicker,.ycust-kicker,.ydis-kicker,.yops-kicker{display:none}
+.yprod-head h2,.yorders-panel-title h2,.yinv-head h2,.ycat-head h2,.ycust-head h2,.ydis-head h2,.yops-header h2{
  font-family:var(--adm-sans);font-size:21px;font-weight:650;letter-spacing:-.24px;
  margin:0 0 3px;color:var(--adm-ink)}
-.yprod-head h2+p,.yorders-panel-title h2+p,.yinv-head h2+p,.ycat-head h2+p,.ycollections-head h2+p,.ycust-head h2+p,.ydis-head h2+p,.yops-header h2+p,.yship-head h2+span,.yret-head h2+span{
+.yprod-head h2+p,.yorders-panel-title h2+p,.yinv-head h2+p,.ycat-head h2+p,.ycust-head h2+p,.ydis-head h2+p,.yops-header h2+p{
  font-size:13px;color:var(--adm-ink-3)}
 /* Some module headers have no class of their own, so match the block that holds
    the (now hidden) eyebrow and size the title inside it. */
@@ -362,11 +337,6 @@
 /* ================= Home: flat, tighter cards =================
    Every metric card reads the same; emphasis comes from the figure, not a fill.
    `min-height` on the stat cards was padding them out with empty space. */
-.yov-stat-primary{background:var(--adm-surface);color:var(--adm-ink);border-color:var(--adm-line)}
-.yov-stat-primary .yov-stat-top,.yov-stat-primary small,.yov-stat-primary p{color:var(--adm-ink-3)}
-.yov-stat-primary .yov-stat-top svg{color:var(--adm-ink-4)}
-.yov-stat-primary strong{color:var(--adm-ink)}
-.yov-stat-primary p{color:var(--adm-ink-4)}
 
 .adm-content .yov-stats{gap:10px;margin-bottom:10px}
 .yov-stat{padding:12px 14px;min-height:0}
@@ -559,7 +529,7 @@
 
 /* ---- type: Archivo for headings, DM Sans for everything else ---- */
 .adm-shell,.adm-auth{font-family:var(--adm-sans);background:#fff}
-.adm-heading h1,.adm-panel h2,.adm-brand strong,.ycollections-head h2,.ydis h2,.yret-head h2{
+.adm-heading h1,.adm-panel h2,.adm-brand strong,.ydis h2{
  font-family:var(--adm-display);font-weight:700;letter-spacing:-.026em}
 .adm-heading h1{font-size:26px}
 /* the shop's eyebrow, which the admin had switched off */
@@ -567,9 +537,9 @@
  text-transform:uppercase;color:var(--adm-accent);margin:0 0 8px}
 
 /* ---- surfaces: hairline border, shadow only on hover ---- */
-.adm-metric,.adm-panel{border:1px solid var(--adm-line);border-radius:var(--adm-radius);
+.adm-panel{border:1px solid var(--adm-line);border-radius:var(--adm-radius);
  box-shadow:none;transition:border-color .2s,box-shadow .2s}
-.adm-metric:hover,.adm-panel:hover{border-color:#dcdcdc;box-shadow:var(--adm-lift)}
+.adm-panel:hover{border-color:#dcdcdc;box-shadow:var(--adm-lift)}
 .adm-panel tbody tr{transition:background .15s}
 .adm-panel tbody tr:hover{background:#fafafa}
 .adm-top{background:#fff;border-bottom:1px solid var(--adm-line)}
@@ -597,11 +567,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{
 .adm-brand strong{letter-spacing:-.01em;font-size:15px}
 
 /* ---- rounded corners follow the shop, not the old 8px grid ---- */
-.ycollections-panel,.yret-list,.yret-detail,.ycollections-dialog,.ydis-dialog,.ycollections-grid article{border-radius:var(--adm-radius)}
-.ycollections-grid article{
- transition:border-color .2s,box-shadow .2s,transform .2s}
-.ycollections-grid article:hover{
- border-color:#dcdcdc;box-shadow:var(--adm-lift);transform:translateY(-2px)}
+.ydis-dialog{border-radius:var(--adm-radius)}
 
 /* ---- the same motion vocabulary, in the smaller doses a tool wants ---- */
 @keyframes adm-rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
@@ -614,14 +580,13 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{
 .adm-content>*{animation:adm-rise .4s cubic-bezier(.22,.61,.36,1) backwards}
 .adm-content>*:nth-child(2){animation-delay:40ms}
 .adm-content>*:nth-child(3){animation-delay:80ms}
-.ycollections-overlay,.ydis-overlay{animation:adm-fade .18s ease both}
+.ydis-overlay{animation:adm-fade .18s ease both}
 @keyframes adm-fade{from{opacity:0}to{opacity:1}}
-.ycollections-dialog,.ydis-dialog{
+.ydis-dialog{
  animation:adm-rise .28s cubic-bezier(.22,.61,.36,1) both}
 
 @media(prefers-reduced-motion:reduce){
- .adm-content>*,.ycollections-dialog,.ydis-dialog,
- .ycollections-overlay,.ydis-overlay{animation:none}
+ .adm-content>*,.ydis-dialog,.ydis-overlay{animation:none}
 }
 
 /* ================= Home, restyled to the shop =================
@@ -897,9 +862,9 @@ tr:hover .yprod-open{transform:translateX(3px);color:var(--adm-ink-3)}
 .yeditor-help,.yeditor-file-note{font-size:12px;color:var(--adm-ink-4);line-height:1.6}
 
 /* media: dropping a file is the primary gesture here, so it answers the pointer */
-.yeditor-media-drop,.yeditor-upload{border:1px dashed var(--adm-line);border-radius:12px;
+.yeditor-media-drop{border:1px dashed var(--adm-line);border-radius:12px;
  background:#fcfcfc;color:var(--adm-ink-4);transition:border-color .2s,background .2s,color .2s}
-.yeditor-media-drop:hover,.yeditor-upload:hover{border-color:var(--adm-accent);
+.yeditor-media-drop:hover{border-color:var(--adm-accent);
  background:#fdf7f5;color:var(--adm-accent)}
 .yeditor-media img{border-radius:10px;background:#fff}
 .yeditor-make-primary{font-size:12px;color:var(--adm-accent);font-weight:600}
@@ -991,11 +956,6 @@ tr:hover .yprod-open{transform:translateX(3px);color:var(--adm-ink-3)}
  letter-spacing:-.02em;font-variant-numeric:tabular-nums}
 
 /* ---- stock status, in the admin's shared vocabulary ---- */
-.yinv-status{font-size:11.5px;font-weight:600;padding:5px 10px;letter-spacing:.01em}
-.yinv-status.available{background:#eaf4ee;color:#2f6b47}
-.yinv-status.low{background:#fdeee9;color:#a82b0b}
-.yinv-status.out{background:#fbeceb;color:#a33f39}
-.yinv-status.paused{background:#f2f2f2;color:var(--adm-ink-3)}
 
 /* ---- the audit trail: a sign you can actually see ---- */
 .yinv-positive{color:#2f6b47;font-weight:700;font-variant-numeric:tabular-nums}
@@ -1006,8 +966,7 @@ tr:hover .yprod-open{transform:translateX(3px);color:var(--adm-ink-3)}
  transition:gap .2s}
 .yinv-adjust svg{transition:transform .2s cubic-bezier(.22,.61,.36,1)}
 .yinv-adjust:hover svg{transform:translateX(3px)}
-.yinv-count,.yinv-pages{font-size:12.5px;color:var(--adm-ink-3);font-variant-numeric:tabular-nums}
-.yinv-count strong{font-size:13px;color:var(--adm-ink);font-weight:650}
+.yinv-pages{font-size:12.5px;color:var(--adm-ink-3);font-variant-numeric:tabular-nums}
 .yinv-pages{border-top:1px solid var(--adm-line-soft)}
 .yinv-empty{color:var(--adm-ink-4)}
 .yinv-empty svg{color:#c8c8c8}
@@ -1018,11 +977,11 @@ tr:hover .yprod-open{transform:translateX(3px);color:var(--adm-ink-3)}
 .yinv-dialog{border-radius:18px;box-shadow:0 28px 70px rgba(0,0,0,.28)}
 .yinv-dialog-head h3{font-family:var(--adm-display);font-weight:700;letter-spacing:-.026em}
 /* before and after, so the consequence of the number you typed is legible */
-.yinv-current,.yinv-preview{background:#fafafa;border:1px solid var(--adm-line-soft);
+.yinv-preview{background:#fafafa;border:1px solid var(--adm-line-soft);
  border-radius:11px;font-variant-numeric:tabular-nums}
 .yinv-preview{background:#fdf3f0;border-color:#f3d9d1}
 .yinv-preview strong{color:var(--adm-accent)}
-.yinv-current strong,.yinv-preview strong{font-family:var(--adm-display);font-weight:700;
+.yinv-preview strong{font-family:var(--adm-display);font-weight:700;
  letter-spacing:-.02em;font-size:16px}
 
 /* ================= Customers, restyled to the shop =================
@@ -1053,9 +1012,8 @@ tr:hover .yprod-open{transform:translateX(3px);color:var(--adm-ink-3)}
 .ycust-avatar{background:linear-gradient(140deg,var(--adm-accent),#e0561f);color:#fff;
  font-family:var(--adm-display);font-weight:700;letter-spacing:-.02em;
  box-shadow:0 4px 14px rgba(195,51,15,.24)}
-.ycust-open,.ycust-back{font-size:12.5px;font-weight:600;color:var(--adm-accent)}
-.ycust-open svg,.ycust-back svg{transition:transform .2s cubic-bezier(.22,.61,.36,1)}
-.ycust-open:hover svg{transform:translateX(3px)}
+.ycust-back{font-size:12.5px;font-weight:600;color:var(--adm-accent)}
+.ycust-back svg{transition:transform .2s cubic-bezier(.22,.61,.36,1)}
 .ycust-back:hover svg{transform:translateX(-3px)}
 
 /* ---- order history ---- */
@@ -1150,47 +1108,10 @@ tr:hover .yprod-open{transform:translateX(3px);color:var(--adm-ink-3)}
    must not be. */
 
 /* ================= Shipments ================= */
-.yship-head h2,.yship-detail h3,.yship-detail h2{font-family:var(--adm-display);font-weight:700;
- letter-spacing:-.026em}
-.yship-kicker{color:var(--adm-accent)}
-.yship-metrics>*{border-radius:var(--adm-radius)}
-.yship-metrics strong{font-family:var(--adm-display);font-weight:700;letter-spacing:-.03em;
- font-variant-numeric:tabular-nums}
-.yship-list,.yship-detail{background:#fff;border:1px solid var(--adm-line);
- border-radius:var(--adm-radius);box-shadow:none;transition:border-color .2s,box-shadow .2s}
-.yship-list:hover,.yship-detail:hover{border-color:#dcdcdc;box-shadow:var(--adm-lift)}
-.yship-tools{border-bottom:1px solid var(--adm-line-soft);padding:16px}
-.yship-tools label,.yship-tools form{border-radius:10px;transition:border-color .15s,box-shadow .15s}
-.yship-tools label:focus-within,.yship-tools form:focus-within{border-color:var(--adm-accent);
- box-shadow:0 0 0 3px rgba(195,51,15,.09)}
 
 /* the parcel list: selection is a state you must be able to see */
-.yship-row{border-bottom:1px solid var(--adm-line-soft);padding:15px 17px;
- border-left:3px solid transparent;transition:background .15s,border-color .15s}
-.yship-row:hover{background:#fafafa}
-.yship-row.active{background:#fdf3f0;border-left-color:var(--adm-accent)}
-.yship-row strong{font-size:13px;font-weight:650}
-.yship-row small{font-size:11.5px;color:var(--adm-ink-4)}
-.yship-row b{font-variant-numeric:tabular-nums}
-.yship-box{background:#f5f5f5;color:var(--adm-ink-4);border-radius:10px;width:38px;height:38px}
-.yship-row.active .yship-box{background:var(--adm-accent);color:#fff}
 
 /* the detail: courier, facts, tracking */
-.yship-provider{border:1px solid var(--adm-line);border-radius:12px;background:#fafafa}
-.yship-provider-icon{background:#fdf3f0;color:var(--adm-accent);border-radius:10px}
-.yship-facts div{font-variant-numeric:tabular-nums}
-.yship-facts span{font-size:11.5px;color:var(--adm-ink-4)}
-.yship-facts strong{font-size:13px;color:var(--adm-ink)}
-.yship-address{background:#fafafa;border:1px solid var(--adm-line-soft);border-radius:11px;
- color:var(--adm-ink-3);font-size:12.5px;line-height:1.7}
-.yship-tracking span{font-size:10.5px;letter-spacing:.14em;color:var(--adm-accent);font-weight:700}
-.yship-tracking strong,.yship-tracking code{font-family:var(--adm-num),ui-monospace,monospace;
- font-size:13px;letter-spacing:.04em}
-.yship-book{border-top:1px solid var(--adm-line);padding-top:18px}
-.yship-actions button{border-radius:10px}
-.yship-empty{color:var(--adm-ink-4)}
-.yship-empty svg{color:#c8c8c8}
-.yship-empty strong{font-size:13.5px;color:var(--adm-ink-2)}
 
 /* ================= Shipping and delivery rates ================= */
 .adm-ship .adm-panel{padding:22px;border-radius:var(--adm-radius)}
@@ -1203,7 +1124,7 @@ tr:hover .yprod-open{transform:translateX(3px);color:var(--adm-ink-3)}
  box-shadow:0 0 0 3px rgba(195,51,15,.09)}
 /* unsaved changes are a warning, not a footnote */
 .adm-ship-dirty{color:var(--adm-accent);font-weight:600}
-.adm-ship-hint,.adm-ship-note,.adm-ship-small{color:var(--adm-ink-4);line-height:1.6}
+.adm-ship-hint,.adm-ship-small{color:var(--adm-ink-4);line-height:1.6}
 .adm-ship-preview .adm-panel-head h2{font-family:var(--adm-display);font-weight:700;
  letter-spacing:-.026em}
 
@@ -1220,7 +1141,7 @@ tr:hover .yprod-open{transform:translateX(3px);color:var(--adm-ink-3)}
    transaction row used a grey identical to hover, the same bug Shipments had. */
 
 /* ---- header, tabs, metrics ---- */
-.yops-header h2,.yops-detail h3,.yops-card-head h2{font-family:var(--adm-display);font-weight:700;
+.yops-header h2,.yops-detail h3{font-family:var(--adm-display);font-weight:700;
  letter-spacing:-.026em}
 .yops-kicker{color:var(--adm-accent)}
 .pay-tabs{gap:2px;border-bottom:1px solid var(--adm-line);padding-bottom:0}
@@ -1234,13 +1155,6 @@ tr:hover .yprod-open{transform:translateX(3px);color:var(--adm-ink-3)}
 .yops-card{background:#fff;border:1px solid var(--adm-line);border-radius:var(--adm-radius);
  box-shadow:none;transition:border-color .2s,box-shadow .2s}
 .yops-card:hover{border-color:#dcdcdc;box-shadow:var(--adm-lift)}
-.yops-row{border-bottom:1px solid var(--adm-line-soft);padding:16px 22px;
- border-left:3px solid transparent;font-variant-numeric:tabular-nums;
- transition:background .15s,border-color .15s}
-.yops-row:hover{background:#fafafa}
-.yops-row.selected{background:#fdf3f0;border-left-color:var(--adm-accent)}
-.yops-row strong{font-size:13px;font-weight:650}
-.yops-row small{font-size:11.5px;color:var(--adm-ink-4)}
 
 /* ---- payment state, in the admin's vocabulary ---- */
 .yops-badge{font-size:11.5px;font-weight:600;padding:5px 10px;text-transform:none;
@@ -1268,12 +1182,9 @@ tr:hover .yprod-open{transform:translateX(3px);color:var(--adm-ink-3)}
 .pay-reference code{font-family:var(--adm-num),ui-monospace,monospace;font-size:12.5px;
  background:#f6f6f6;border-radius:6px;padding:3px 7px;color:var(--adm-ink-2)}
 .pay-reference span{font-size:11.5px;color:var(--adm-ink-4)}
-.yops-reason{border-top:1px solid var(--adm-line);border-bottom:1px solid var(--adm-line)}
 .yops-review{border-top:1px solid var(--adm-line);font-variant-numeric:tabular-nums}
 .yops-review h4{font-family:var(--adm-display);font-weight:700;font-size:14px;letter-spacing:-.02em}
 .yops-muted{color:var(--adm-ink-4);font-size:12.5px;line-height:1.6}
-.yops-done{background:#eaf4ee;color:#2f6b47;border-radius:10px;font-size:12.5px;font-weight:600}
-.yops-field{font-size:12.5px;font-weight:600;color:var(--adm-ink-2)}
 
 /* ---- warnings and destructive actions ---- */
 .yops-banner{border:1px solid #f3d9d1;background:#fdf3f0;color:#a82b0b;border-radius:11px;
@@ -1370,66 +1281,13 @@ tr:hover .yprod-open{transform:translateX(3px);color:var(--adm-ink-3)}
    whether a collection is ready to publish. */
 
 /* ---- header, panel, toolbar ---- */
-.ycollections-head h2,.ycollections-dialog h2{font-family:var(--adm-display);font-weight:700;
- letter-spacing:-.026em}
-.ycollections-kicker{color:var(--adm-accent)}
-.ycollections-panel{background:#fff;border:1px solid var(--adm-line);border-radius:var(--adm-radius);
- box-shadow:none;transition:border-color .2s,box-shadow .2s}
-.ycollections-panel:hover{border-color:#dcdcdc;box-shadow:var(--adm-lift)}
-.ycollections-toolbar{border-bottom:1px solid var(--adm-line-soft);padding:18px 22px}
-.ycollections-toolbar>div strong{font-size:13.5px;font-weight:650}
-.ycollections-toolbar>div span{background:#f6f6f6;color:var(--adm-ink-3);border-radius:20px;
- font-size:11.5px;padding:4px 9px;font-variant-numeric:tabular-nums}
-.ycollections-toolbar label{border:1px solid var(--adm-line);border-radius:10px;
- transition:border-color .15s,box-shadow .15s}
-.ycollections-toolbar label:focus-within{border-color:var(--adm-accent);
- box-shadow:0 0 0 3px rgba(195,51,15,.09)}
 
 /* ---- collection cards ---- */
-.ycollections-grid article{border:1px solid var(--adm-line);border-radius:var(--adm-radius);
- overflow:hidden;transition:border-color .2s,box-shadow .2s,transform .2s}
-.ycollections-grid article:hover{border-color:#dcdcdc;box-shadow:var(--adm-lift);
- transform:translateY(-2px)}
 /* wide and contained, so the cover reads as the artwork it is */
-.ycollections-cover{height:auto;aspect-ratio:16/9;background:#fafafa;color:#c4c4c4}
-.ycollections-cover img{width:100%;height:100%;object-fit:contain;padding:6px}
-.ycollections-cover>span{font-size:11px;font-weight:600;padding:5px 10px;letter-spacing:.01em;
- box-shadow:0 2px 8px rgba(0,0,0,.14)}
-.ycollections-cover>span.live{background:#eaf4ee;color:#2f6b47}
-.ycollections-cover>span.draft{background:#fdeee9;color:#a82b0b}
-.ycollections-card{padding:16px}
-.ycollections-card h3{font-family:var(--adm-display);font-weight:700;letter-spacing:-.02em;font-size:15px}
-.ycollections-card p{font-family:var(--adm-num),ui-monospace,monospace;font-size:11.5px;
- color:var(--adm-ink-4)}
 /* the count is what you check before publishing, so it outranks the handle */
-.ycollections-card>strong{font-size:12.5px;font-weight:650;color:var(--adm-ink-2);
- font-variant-numeric:tabular-nums}
-.ycollections-card button{font-size:12.5px;font-weight:600;color:var(--adm-ink-2);border-radius:8px;
- transition:color .15s,background .15s}
-.ycollections-card button:hover{color:var(--adm-accent);background:#fdf3f0}
 
 /* ---- the editor ---- */
-.ycollections-overlay{background:rgba(12,12,12,.55);backdrop-filter:blur(3px)}
-.ycollections-dialog{border-radius:18px;box-shadow:0 28px 70px rgba(0,0,0,.28)}
-.ycollections-fields label{font-size:12.5px;font-weight:600;color:var(--adm-ink-2)}
-.ycollections-preview{height:auto;aspect-ratio:16/9;object-fit:contain;background:#fafafa;
- border:1px solid var(--adm-line-soft);border-radius:10px}
 /* the product picker is a list you scan, so it behaves like the other lists */
-.ycollections-picker>div strong{font-size:13.5px;font-weight:650}
-.ycollections-picker>div span{color:var(--adm-accent);font-weight:600;font-size:12.5px;
- font-variant-numeric:tabular-nums}
-.ycollections-picker>input{border:1px solid var(--adm-line);border-radius:10px;
- transition:border-color .15s,box-shadow .15s}
-.ycollections-picker>input:focus{outline:none;border-color:var(--adm-accent);
- box-shadow:0 0 0 3px rgba(195,51,15,.09)}
-.ycollections-options{border-top:1px solid var(--adm-line-soft);max-height:230px}
-.ycollections-options label{padding:9px 4px;border-radius:8px;transition:background .15s}
-.ycollections-options label:hover{background:#fafafa}
-.ycollections-options label small{color:var(--adm-ink-4);font-size:11.5px}
-.ycollections-check input,.ycollections-options input[type=checkbox]{accent-color:var(--adm-accent)}
-.ycollections-empty{color:var(--adm-ink-4)}
-.ycollections-empty svg{color:#c8c8c8}
-.ycollections-empty h3{font-family:var(--adm-display);font-size:14.5px;color:var(--adm-ink-2)}
 
 /* ================= Categories, restyled to the shop =================
    This screen holds two lists — the category tree and the collections built on
@@ -1446,13 +1304,6 @@ tr:hover .yprod-open{transform:translateX(3px);color:var(--adm-ink-3)}
 /* ---- header and tabs ---- */
 .ycat-head h2,.ycat-dialog-head h2{
  font-family:var(--adm-display);font-weight:700;letter-spacing:-.026em}
-.ycat-kicker{color:var(--adm-accent)}
-.ycat-tabs{border-bottom:1px solid var(--adm-line);gap:2px}
-.ycat-tabs button{font-size:13px;color:var(--adm-ink-3);font-weight:500;padding:13px 15px;
- border-radius:8px 8px 0 0;border-bottom:2px solid transparent;
- transition:color .15s,background .15s,border-color .15s}
-.ycat-tabs button:hover{color:var(--adm-ink);background:#fafafa}
-.ycat-tabs button.active{color:var(--adm-accent);border-bottom-color:var(--adm-accent);font-weight:600}
 
 /* ---- panels ---- */
 .ycat-panel{background:#fff;border:1px solid var(--adm-line);border-radius:var(--adm-radius);
@@ -1461,14 +1312,10 @@ tr:hover .yprod-open{transform:translateX(3px);color:var(--adm-ink-3)}
 .ycat-search{border:1px solid var(--adm-line);border-radius:10px;
  transition:border-color .15s,box-shadow .15s}
 .ycat-search:focus-within{border-color:var(--adm-accent);box-shadow:0 0 0 3px rgba(195,51,15,.09)}
-.ycat-info{font-size:12.5px;color:var(--adm-ink-4);line-height:1.6}
 /* the folder tile carries the state, so an active range reads before you reach the pill */
 .ycat-icon{width:38px;height:38px;border-radius:10px;background:#f5f5f5;color:var(--adm-ink-4);
  transition:background .2s,color .2s}
 /* a collection cover is artwork: contained on white, not cropped into a tile */
-.ycat-cover{width:54px;height:38px;border-radius:9px;background:#fff;
- border:1px solid var(--adm-line-soft);overflow:hidden}
-.ycat-cover img{object-fit:contain;padding:3px}
 
 /* ---- published state, finally distinguishable ---- */
 .ycat-state{font-size:11.5px;font-weight:600;padding:5px 10px;letter-spacing:.01em;
@@ -1482,17 +1329,7 @@ tr:hover .yprod-open{transform:translateX(3px);color:var(--adm-ink-3)}
 .ycat-text-button:hover{color:var(--adm-accent);background:#fdf3f0}
 
 /* ---- the dialogs ---- */
-.ycat-overlay{background:rgba(12,12,12,.55);backdrop-filter:blur(3px)}
-.ycat-dialog{border-radius:18px;box-shadow:0 28px 70px rgba(0,0,0,.28);padding:26px}
-.ycat-dialog label{font-size:12.5px;font-weight:600;color:var(--adm-ink-2)}
-.ycat-dialog input,.ycat-dialog textarea,.ycat-dialog select{border:1px solid var(--adm-line);
- border-radius:10px;transition:border-color .15s,box-shadow .15s}
-.ycat-dialog input:focus,.ycat-dialog textarea:focus,.ycat-dialog select:focus{outline:none;
- border-color:var(--adm-accent);box-shadow:0 0 0 3px rgba(195,51,15,.09)}
-.ycat-product-picker{border:1px solid var(--adm-line);border-radius:12px;padding:14px}
-.ycat-product-picker label{padding:8px 4px;border-radius:8px;transition:background .15s}
-.ycat-product-picker label:hover{background:#fafafa}
-.ycat-check input,.ycat-product-picker input[type=checkbox]{accent-color:var(--adm-accent)}
+.ycat-check input{accent-color:var(--adm-accent)}
 .ycat-empty{color:var(--adm-ink-4);min-height:230px}
 .ycat-empty svg{color:#c8c8c8}
 .ycat-empty strong{font-size:13.5px;color:var(--adm-ink-2);margin-top:12px}
@@ -1500,9 +1337,6 @@ tr:hover .yprod-open{transform:translateX(3px);color:var(--adm-ink-3)}
 /* the second line of a row holds two different kinds of fact, so they are set
    apart rather than run together with a middot: where the thing sits in the
    tree, and the URL it publishes to */
-
-.ycat-trail{color:var(--adm-ink-4)}
-.ycat-count{font-weight:650;color:var(--adm-ink-2);font-variant-numeric:tabular-nums}
 
 /* ================= the sidebar stays put =================
    The sidebar was already `position:sticky; top:0`, but `overflow-x:hidden` on
@@ -1653,13 +1487,13 @@ tr:hover .yprod-open{transform:translateX(3px);color:var(--adm-ink-3)}
     Discounts it became a 30x22 orange blob with "Create discount" painted off
     the right edge of the screen. Let the header wrap and hold the button's
     size, so the action drops under the title at full width instead. */
- .ycat-head,.ycollections-head,.ycust-head,.ydis-head,
- .yinv-head,.yprod-head,.yship-head{flex-wrap:wrap;gap:12px}
- .ycat-head .adm-primary,.ycollections-head .adm-primary,.ycust-head .adm-primary,.ydis-head .adm-primary,.yinv-head .adm-primary,.yprod-head .adm-primary,.yship-head .adm-primary{flex:0 0 auto}
+ .ycat-head,.ycust-head,.ydis-head,
+ .yinv-head,.yprod-head{flex-wrap:wrap;gap:12px}
+ .ycat-head .adm-primary,.ycust-head .adm-primary,.ydis-head .adm-primary,.yinv-head .adm-primary,.yprod-head .adm-primary{flex:0 0 auto}
 
  /* 9px and 10px are below what anyone should have to read on a phone */
  .adm-brand small,.adm-nav-label{font-size:11px}
- .adm-eyebrow,.yorders-kicker,.yops-kicker,.yprod-kicker,.yinv-kicker,.ycust-kicker,.ydis-kicker,.ycollections-kicker,.ycat-kicker{font-size:11px}
+ .adm-eyebrow,.yorders-kicker,.yops-kicker,.yprod-kicker,.ycust-kicker,.ydis-kicker{font-size:11px}
 }
 
 @media(pointer:coarse){
@@ -1674,11 +1508,11 @@ tr:hover .yprod-open{transform:translateX(3px);color:var(--adm-ink-3)}
  /* the bare text buttons that act on a row (Edit, Hide, Open, Previous, Next).
     Padding with a cancelling negative margin keeps every table and card the
     exact height it has now. */
- .ycat-text-button,.ycust-open,.adm-text-button,.text-button,.ycollections-grid footer button,.adm-pager button{
+ .ycat-text-button,.text-button{
   padding-block:13px;margin-block:-13px}
 
  /* tab pills across the managers */
- .adm-tabs button,.ydis-tabs button,.ycat-tabs button,.yship-tabs button{min-height:44px}
+ .ydis-tabs button{min-height:44px}
 }
 
 /* the bottom bar is the whole navigation on a phone, and it was 37px rows
@@ -1696,10 +1530,10 @@ tr:hover .yprod-open{transform:translateX(3px);color:var(--adm-ink-3)}
   padding-block:13px;margin-block:-13px}
 
  /* pagers, card footers and the search button beside a filter field */
- .yops-page button,.yinv-page button,.yorders-pagination button,.ycollections-card button,.yinv-filter form button,.yorders-filter form button,.yprod-filter form button,.ycust-head form button{min-height:44px}
+ .yorders-pagination button,.yorders-filter form button,.ycust-head form button{min-height:44px}
 
  /* the tab strips each manager puts above its table */
- .adm-content nav button,.yship-tabs button,.yops-tabs button{min-height:44px}
+ .adm-content nav button{min-height:44px}
 
  /* the shipping rate amount boxes */
  .adm-num,.adm-rate-name{min-height:44px}
@@ -1716,7 +1550,7 @@ tr:hover .yprod-open{transform:translateX(3px);color:var(--adm-ink-3)}
  /* the rate field's own reset is (0,4,1); match it rather than lose to it */
  .adm-shell .adm-money-input input:not([type=checkbox]):not([type=radio]){min-height:44px}
  /* Categories' Edit and Hide landed two pixels short of the mark */
- .adm-shell .ycat-text-button,.adm-shell .ycust-open,.adm-shell .yinv-adjust,.adm-shell .yorders-order-link{padding-block:15px;margin-block:-15px}
+ .adm-shell .ycat-text-button,.adm-shell .yinv-adjust,.adm-shell .yorders-order-link{padding-block:15px;margin-block:-15px}
 }
 
 /* Categories, Collections and Discounts each shrink their header action to an
@@ -1728,9 +1562,8 @@ tr:hover .yprod-open{transform:translateX(3px);color:var(--adm-ink-3)}
    each manager's stylesheet is injected after this file. */
 @media(max-width:760px){
  .adm-shell .ycat-head .adm-primary,
- .adm-shell .ycollections-head .adm-primary,
  .adm-shell .ydis-head .adm-primary{font-size:12px;padding:11px 15px}
- .adm-shell .ycat-head .adm-primary svg,.adm-shell .ycollections-head .adm-primary svg,.adm-shell .ydis-head .adm-primary svg{width:18px;height:18px;flex:0 0 auto}
+ .adm-shell .ycat-head .adm-primary svg,.adm-shell .ydis-head .adm-primary svg{width:18px;height:18px;flex:0 0 auto}
 }
 
 /* ---------- shipping: contextual save bar and page width (30 September 2026) ----------

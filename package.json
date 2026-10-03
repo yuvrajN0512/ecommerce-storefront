@@ -10,7 +10,9 @@
     "typecheck": "tsc --noEmit",
     "lint": "eslint src",
     "format:check": "prettier --check src/**/*.{ts,tsx,css}",
-    "test:sites": "node --test tests/sites-worker.test.mjs"
+    "test:sites": "node --test tests/sites-worker.test.mjs",
+    "css:prune": "node scripts/prune-css.mjs",
+    "css:prune:apply": "node scripts/prune-css.mjs --apply"
   },
   "dependencies": {
     "@phosphor-icons/react": "^2.1.10",
@@ -30,6 +32,7 @@
     "eslint-plugin-react-refresh": "^0.5.7",
     "globals": "^17.12.0",
     "prettier": "^3.9.8",
+    "purgecss": "^8.0.0",
     "typescript": "^6.0.3",
     "typescript-eslint": "^8.70.0"
   }

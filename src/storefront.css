@@ -131,15 +131,9 @@ h1,h2,h3{font-family:'Archivo',system-ui,sans-serif;font-weight:700;letter-spaci
 
 /* ---------- hero ---------- */
 .hero{background:linear-gradient(135deg,#0b0b0b,#1a1a1a 62%,#262626);color:#fff;padding:74px 20px 78px}
-.hero-copy{max-width:1280px;margin:0 auto}
-.hero h1,.hero-lead{max-width:760px}
+.hero h1{max-width:760px}
 .hero .eyebrow{color:var(--red)}
 .hero h1{font-size:clamp(32px,5vw,54px);line-height:1.04;margin:0 0 14px;color:#fff}
-.hero-lead{font-size:17px;line-height:1.6;color:#c9c9c9;margin:0 0 26px;max-width:56ch}
-.hero-actions{display:flex;gap:12px;flex-wrap:wrap}
-.hero-actions .button{background:var(--red);border-color:var(--red);color:#fff}
-.hero-actions .button:hover{background:var(--accent);border-color:var(--accent)}
-.hero-actions .button.ghost{background:rgba(255,255,255,.08);color:#fff;border-color:rgba(255,255,255,.28)}
 
 /* ---------- sections ---------- */
 .shelf,.band,.feature{max-width:1280px;margin:0 auto;padding:44px 20px}
@@ -238,8 +232,6 @@ h1,h2,h3{font-family:'Archivo',system-ui,sans-serif;font-weight:700;letter-spaci
 .detail-price s{color:var(--ink-3);font-size:16px}
 .detail-stock{font-size:13.5px;font-weight:600;color:#1d7a46;margin:0 0 24px}
 .detail-stock.out{color:#b23b3b}
-.detail-options-label{display:block;font-size:13px;font-weight:600;margin-bottom:9px}
-.option-list{display:flex;flex-wrap:wrap;gap:9px;margin-bottom:24px}
 .option{border:1px solid var(--line);background:#fff;border-radius:9px;padding:10px 14px;font-size:13.5px;
  font-weight:500;cursor:pointer;display:inline-flex;align-items:center;gap:7px}
 .option:hover:not(:disabled){border-color:var(--ink-2)}
@@ -343,9 +335,7 @@ h1,h2,h3{font-family:'Archivo',system-ui,sans-serif;font-weight:700;letter-spaci
 .hero h1{font-family:'Archivo',system-ui,sans-serif;font-weight:800;font-size:clamp(32px,5vw,54px);
  line-height:1.04;letter-spacing:-.03em;text-align:left;color:#fff;margin:0 0 14px}
 /* the old hero laid its copy over a photo, absolutely positioned and centred */
-.hero-copy{position:static;inset:auto;display:block;flex-direction:initial;align-items:initial;justify-content:initial;padding:0;width:100%;max-width:1280px;margin:0 auto;text-align:left}
 .hero{display:block;place-items:initial;position:static}
-.hero-actions{justify-content:flex-start}
 
 /* ---------- the shop's own menu, with its sub-ranges ---------- */
 .primary-nav{gap:2px}
@@ -438,20 +428,7 @@ h1,h2,h3{font-family:'Archivo',system-ui,sans-serif;font-weight:700;letter-spaci
 .hero{position:relative;overflow:hidden;padding:0;height:auto;max-height:none;min-height:0}
 .hero::after{content:'';position:absolute;top:-200px;right:-160px;width:640px;height:640px;
  background:radial-gradient(circle,rgba(240,67,30,.24),transparent 62%);pointer-events:none}
-.hero-inner{position:relative;z-index:1;max-width:1280px;margin:0 auto;padding:58px 20px 62px;
- display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.85fr);gap:48px;align-items:center}
-.hero-copy{max-width:none;min-width:0}
-.hero h1,.hero-lead{max-width:none}
-.hero-showcase{justify-self:end;width:100%;max-width:430px;min-width:0}
-.hero-shot{display:block;border-radius:16px;overflow:hidden;background:#141414;border:1px solid #262626;
- transition:transform .2s,border-color .2s}
-.hero-shot:hover{transform:translateY(-3px);border-color:var(--red)}
-.hero-shot img{width:100%;aspect-ratio:1;object-fit:contain;padding:22px;display:block;background:#fff}
-.hero-shot span{display:grid;gap:3px;padding:14px 16px 16px}
-.hero-shot small{font-size:10.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--red)}
-.hero-shot strong{font-size:14px;font-weight:600;color:#fff;line-height:1.4;
- display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.hero-shot em{font-style:normal;font-size:15px;color:#fff;font-weight:700}
+.hero h1{max-width:none}
 
 /* ================= tiles with pictures ================= */
 .range-grid,.maker-grid{display:grid}
@@ -468,12 +445,9 @@ h1,h2,h3{font-family:'Archivo',system-ui,sans-serif;font-weight:700;letter-spaci
 .maker-tile strong{padding:11px 10px 0;font-size:13.5px}
 
 @media(max-width:1080px){
- .hero-inner{grid-template-columns:minmax(0,1fr);gap:30px;padding:46px 20px 52px}
- .hero-showcase{justify-self:start;max-width:340px}
  .range-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
 @media(max-width:760px){
- .hero-showcase{max-width:none}
  .range-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 
@@ -489,10 +463,6 @@ html,body{max-width:100%;overflow-x:clip}
    260px max-width for its clothing banner; both have to be undone here. */
 @media(max-width:760px){
  .hero h1{white-space:normal;max-width:none;font-size:clamp(28px,8vw,38px);letter-spacing:-.02em}
- .hero-lead{font-size:15.5px}
- .hero-inner{padding:38px 18px 44px;gap:26px}
- .hero-showcase{max-width:none}
- .hero-shot img{padding:16px}
  .footer-inner{grid-template-columns:1fr;gap:26px;padding:36px 18px}
  /* a long address must wrap rather than widen its column */
  .footer-note a,.footer-note address{overflow-wrap:anywhere}
@@ -1475,7 +1445,7 @@ a.contact-line:hover span{color:var(--accent)}
  .policy-back,.service-back,.bag-continue{min-height:44px;display:inline-flex;align-items:center}
 
  /* the shop filters sat one pixel under */
- .selects select,.filters select{min-height:44px}
+ .filters select{min-height:44px}
 }
 
 /* the bottom bar's <small> inherits `smaller` from the browser and lands at
@@ -1528,11 +1498,7 @@ a.contact-line:hover span{color:var(--accent)}
 .range-tile:hover .tile-photo img{transform:scale(1.06)}
 .tile-text{display:flex;align-items:center;justify-content:space-between;gap:10px;
  padding:14px 16px 16px;margin-top:auto}
-.tile-lines{display:grid;gap:3px;min-width:0}
 .range-name{font-size:15px;font-weight:650;color:var(--ink);line-height:1.25}
-.tile-go{flex:0 0 auto;color:var(--accent);opacity:0;
- transition:opacity .2s,transform .2s cubic-bezier(.22,.61,.36,1)}
-.range-tile:hover .tile-go{opacity:1;transform:translateX(3px)}
 
 @media(max-width:640px){
  .range-grid{gap:10px}
@@ -1541,7 +1507,6 @@ a.contact-line:hover span{color:var(--accent)}
  .tile-text{padding:11px 12px 13px}
  .range-name{font-size:13.5px}
  /* no hover on a phone, so the arrow is simply always there */
- .tile-go{opacity:1}
 }
 
 /* ---------- a colour per range ----------
@@ -1556,7 +1521,6 @@ a.contact-line:hover span{color:var(--accent)}
 .range-tile:hover::before{transform:scaleX(1)}
 .tile-text{background:var(--tint-wash)}
 .range-tile:hover{border-color:var(--tint)}
-.tile-go{color:var(--tint)}
 .range-name{color:var(--ink)}
 
 @media(prefers-reduced-motion:reduce){.range-tile::before{transform:scaleX(1)}}
