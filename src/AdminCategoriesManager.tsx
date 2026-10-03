@@ -116,16 +116,31 @@ export function AdminCategoriesManager({api,canManage=true}:{api:Api;canManage?:
  /** Delete for good. The server refuses a category that still holds products
   *  or sub-categories and names what is in the way, so hiding stays the route
   *  for one that is merely out of season. */
- async function remove(){
-  const item=categories.find(row=>row.id===selectedId);
+ async function remove(target?:Category){
+  const item=target??categories.find(row=>row.id===selectedId);
   if(!item)return;
   if(!window.confirm(`Delete “${item.name}”? This cannot be undone — hide it instead if you may want it back.`))return;
   setBusy(true);setError('');
   try{
-   await api(`categories/${selectedId}/`,'DELETE');
+   await api(`categories/${item.id}/`,'DELETE');
    setOpen(false);setNotice('Category deleted.');
    await load();
   }catch(e){setError((e as Error).message)}finally{setBusy(false)}
+ }
+
+ async function bulkDelete(){
+  const chosen=categories.filter(item=>picked.includes(item.id));
+  if(!chosen.length||!window.confirm(`Delete ${chosen.length} selected categor${chosen.length===1?'y':'ies'}? Categories with products or subcategories will be kept.`))return;
+  setBusy(true);setError('');setNotice('');
+  const failures:string[]=[];let deleted=0;
+  for(const item of chosen){
+   try{await api(`categories/${item.id}/`,'DELETE');deleted++}
+   catch(e){failures.push(`${item.name}: ${(e as Error).message}`)}
+  }
+  setPicked([]);setBusy(false);
+  if(failures.length)setError(failures.join(' '));
+  if(deleted)setNotice(`${deleted} categor${deleted===1?'y':'ies'} deleted.`);
+  await load();
  }
 
  /** Bulk activate or hide. Reports per category what did not happen and why
@@ -246,6 +261,7 @@ export function AdminCategoriesManager({api,canManage=true}:{api:Api;canManage?:
     <div>
      <button type="button" disabled={busy} onClick={()=>void bulkActive(true)}>Activate</button>
      <button type="button" disabled={busy} onClick={()=>void bulkActive(false)}>Hide</button>
+     <button type="button" disabled={busy} onClick={()=>void bulkDelete()}><Trash size={15}/> Delete selected</button>
      <button type="button" disabled={busy} onClick={()=>setPicked([])}>Clear</button>
     </div>
    </div>}
@@ -272,7 +288,7 @@ export function AdminCategoriesManager({api,canManage=true}:{api:Api;canManage?:
        <td className="ycat-num">{item.product_count??0}</td>
        <td className="ycat-muted">{item.show_in_navigation?'Shown':'—'}</td>
        <td><span className={`ycat-state ${item.is_active?'active':'draft'}`}>{item.is_active?'Active':'Hidden'}</span></td>
-       <td>{canManage&&<button className="ycat-text-button" onClick={()=>void toggle(item)}>{item.is_active?'Hide':'Show'}</button>}</td>
+       <td>{canManage&&<div className="ycat-row-actions"><button className="ycat-text-button" onClick={()=>void toggle(item)}>{item.is_active?'Hide':'Show'}</button><button className="ycat-text-button" disabled={busy} onClick={()=>void remove(item)}><Trash size={14}/> Delete</button></div>}</td>
       </tr>;
      })}</tbody>
     </table>

@@ -1,5 +1,5 @@
 import {useCallback,useEffect,useMemo,useState,type FormEvent} from 'react';
-import {ArrowClockwise,ArrowRight,ClipboardText,ImageSquare,MagnifyingGlass,Package,X} from '@phosphor-icons/react';
+import {ArrowClockwise,ArrowRight,ClipboardText,ImageSquare,MagnifyingGlass,Package,Trash,X} from '@phosphor-icons/react';
 import {SkeletonTable} from './components/Skeleton';
 import './AdminInventoryManager.css';
 
@@ -35,7 +35,7 @@ const REASONS=[
  {key:'return',label:'Return restock',sign:1,help:'Customer returned goods, back on hand.'},
 ] as const;
 
-export function AdminInventoryManager({api,refresh}:{api:Api;refresh:number}){
+export function AdminInventoryManager({api,refresh,canDelete=false}:{api:Api;refresh:number;canDelete?:boolean}){
  const [tab,setTab]=useState<'stock'|'history'>('stock');
  const [view,setView]=useState<string>('all');
  const [category,setCategory]=useState(''),[categories,setCategories]=useState<string[]>([]);
@@ -48,6 +48,7 @@ export function AdminInventoryManager({api,refresh}:{api:Api;refresh:number}){
  // Pending inline edits to On hand, keyed by variant id, as Shopify's editable
  // quantity cells work: type into several rows, then save them together.
  const [edits,setEdits]=useState<Record<number,string>>({});
+ const [picked,setPicked]=useState<number[]>([]);
  const [loading,setLoading]=useState(false),[busy,setBusy]=useState(false),[error,setError]=useState(''),[notice,setNotice]=useState('');
 
  const loadStock=useCallback(async()=>{
@@ -78,7 +79,22 @@ export function AdminInventoryManager({api,refresh}:{api:Api;refresh:number}){
  // A pending edit belongs to the row it was typed into, so every control that
  // changes which rows are on screen drops them first. Done here rather than in
  // an effect so there is no render where a stale edit is still counted.
- function requery(apply:()=>void){setEdits({});apply()}
+ function requery(apply:()=>void){setEdits({});setPicked([]);apply()}
+
+ async function deleteVariants(items:Variant[]){
+  if(!items.length||!window.confirm(`Delete ${items.length} selected SKU${items.length===1?'':'s'}? SKUs with orders or stock history will be kept.`))return;
+  setBusy(true);setError('');setNotice('');
+  const failures:string[]=[];let deleted=0;
+  for(const item of items){
+   try{await api(`variants/${item.id}/`,'DELETE');deleted++}
+   catch(e){failures.push(`${item.sku}: ${(e as Error).message}`)}
+  }
+  setPicked([]);setEdits({});
+  await loadStock();
+  if(failures.length)setError(failures.join(' '));
+  if(deleted)setNotice(`${deleted} SKU${deleted===1?'':'s'} deleted.`);
+  setBusy(false);
+ }
 
  const pending=useMemo(()=>rows
   .map(row=>({row,next:Number(edits[row.id])}))
@@ -175,7 +191,8 @@ export function AdminInventoryManager({api,refresh}:{api:Api;refresh:number}){
    <div className="yinv-filters">
     <form onSubmit={event=>{event.preventDefault();requery(()=>{setPage(1);setSearch(draftSearch.trim())})}}>
      <MagnifyingGlass size={18}/>
-     <input aria-label="Search stock" placeholder="Search product, SKU or brand" value={draftSearch} onChange={event=>setDraftSearch(event.target.value)}/>
+     <input aria-label="Search stock" placeholder="Search product, SKU or brand" value={draftSearch} onChange={event=>{const value=event.target.value;setDraftSearch(value);if(!value)requery(()=>{setSearch('');setView('all');setCategory('');setPage(1)})}}/>
+     {(draftSearch||search)&&<button className="yinv-search-clear" type="button" aria-label="Clear stock search" onClick={()=>{setDraftSearch('');requery(()=>{setSearch('');setView('all');setCategory('');setPage(1)})}}><X size={15}/></button>}
      <button>Search</button>
     </form>
     <select aria-label="Inventory category" value={category} onChange={event=>requery(()=>{setCategory(event.target.value);setPage(1)})}>
@@ -183,6 +200,7 @@ export function AdminInventoryManager({api,refresh}:{api:Api;refresh:number}){
      {categories.map(name=><option key={name} value={name}>{name}</option>)}
     </select>
    </div>
+   {picked.length>0&&canDelete&&<div className="yinv-bulk" role="status"><span>{picked.length} selected</span><button type="button" disabled={busy} onClick={()=>void deleteVariants(rows.filter(item=>picked.includes(item.id)))}><Trash size={15}/> Delete selected</button><button type="button" onClick={()=>setPicked([])}>Clear</button></div>}
 
    {/* The totals read as a sentence rather than a row of cards: Shopify states
        them inline above the table and keeps the emphasis on the rows. */}
@@ -198,10 +216,11 @@ export function AdminInventoryManager({api,refresh}:{api:Api;refresh:number}){
 
    {loading&&!rows.length
     ? <SkeletonTable wrapClassName="yinv-table-wrap" rows={8}
-                     headings={['Product','SKU','Unavailable','Committed','Available','On hand','Incoming','']}/>
+                     headings={[...(canDelete?['Select']:[]),'Product','SKU','Unavailable','Committed','Available','On hand','Incoming','']}/>
     : rows.length?<div className="yinv-table-wrap">
     <table>
      <thead><tr>
+      {canDelete&&<th className="yinv-tick"><input type="checkbox" aria-label="Select all visible SKUs" checked={rows.length>0&&rows.every(item=>picked.includes(item.id))} onChange={event=>setPicked(event.target.checked?rows.map(item=>item.id):[])}/></th>}
       <th>Product</th><th>SKU</th>
       <th className="yinv-num">Unavailable</th><th className="yinv-num">Committed</th>
       <th className="yinv-num">Available</th><th className="yinv-num">On hand</th>
@@ -215,6 +234,7 @@ export function AdminInventoryManager({api,refresh}:{api:Api;refresh:number}){
       // effect of a recount is visible before it is saved.
       const preview=changed?Math.max(target-item.committed-item.unavailable,0):item.available;
       return <tr key={item.id} className={changed?'yinv-edited':undefined}>
+       {canDelete&&<td className="yinv-tick"><input type="checkbox" aria-label={`Select ${item.sku}`} checked={picked.includes(item.id)} onChange={()=>setPicked(current=>current.includes(item.id)?current.filter(id=>id!==item.id):[...current,item.id])}/></td>}
        <td>
         <div className="yinv-product">
          <span className="yinv-photo">{item.product_image||item.product_image_url
@@ -243,7 +263,7 @@ export function AdminInventoryManager({api,refresh}:{api:Api;refresh:number}){
          {item.incoming?number(item.incoming):'—'}
         </button>
        </td>
-       <td><button className="yinv-adjust" onClick={()=>openAdjustment(item)}>Adjust <ArrowRight size={15}/></button></td>
+       <td><div className="yinv-row-actions"><button className="yinv-adjust" onClick={()=>openAdjustment(item)}>Adjust <ArrowRight size={15}/></button>{canDelete&&<button className="yinv-delete" disabled={busy} onClick={()=>void deleteVariants([item])}><Trash size={15}/> Delete</button>}</div></td>
       </tr>;
      })}</tbody>
     </table>

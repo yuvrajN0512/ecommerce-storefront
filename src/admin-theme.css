@@ -96,6 +96,14 @@
 .adm-refresh{border:1px solid var(--adm-line);border-radius:8px;padding:7px 12px;font-size:13px;font-weight:500;
  color:var(--adm-ink-2);box-shadow:var(--adm-shadow)}
 .adm-refresh:hover{background:#fafafa}
+.adm-refresh:hover:not(:disabled),.yorders-outline:hover:not(:disabled){
+ border-color:var(--adm-accent);background:#fff3ed;color:var(--adm-accent)}
+.ycat-row-actions,.ybrand-row-actions{display:flex;align-items:center;gap:8px;white-space:nowrap}
+.ycat-row-actions button,.ybrand-row-actions button{display:inline-flex;align-items:center;gap:4px}
+.ycat-row-actions button:hover,.ybrand-row-actions button:hover{color:var(--adm-accent)}
+.adm-session-end{font-size:11px;color:var(--adm-ink-3);white-space:nowrap}
+.adm-login-hint{margin:16px 0 0;font-size:12px;color:var(--adm-ink-3)}
+@media(max-width:700px){.adm-session-end{font-size:10px}}
 
 /* one page header per screen: the module supplies its own on most sections */
 .adm-content.adm-has-own-header>.adm-heading{display:none}
@@ -715,6 +723,15 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{
  transition:border-color .15s,box-shadow .15s}
 .yorders-filter form:focus-within{border-color:var(--adm-accent);
  box-shadow:0 0 0 3px rgba(195,51,15,.09)}
+.yorders-filter form{background:#fff;overflow:hidden;min-height:42px}
+.yorders-filter form input{font-size:13px;color:var(--adm-ink)}
+.yorders-filter form input::placeholder{color:var(--adm-ink-4)}
+.yorders-filter form button[type=submit]{align-self:stretch;border-radius:0 9px 9px 0;
+ background:var(--adm-accent);color:#fff;font-size:12px;font-weight:600;padding:0 16px}
+.yorders-filter form button[type=submit]:hover{background:var(--adm-accent-dark)}
+.yorders-filter form .yorders-search-clear{display:grid;place-items:center;flex:none;
+ width:30px;height:30px;border-radius:6px;background:transparent;color:var(--adm-ink-3);padding:0}
+.yorders-filter form .yorders-search-clear:hover{background:#f1f1f1;color:var(--adm-ink)}
 
 /* ---- the list ---- */
 .yorders-table-wrap th{border-bottom:1px solid var(--adm-line);font-size:12.5px;font-weight:600;
@@ -762,7 +779,7 @@ tr:hover .yorders-row-arrow{transform:translateX(3px);color:var(--adm-ink-3)}
 .yorders-outline{border:1px solid var(--adm-line);border-radius:10px;padding:10px 14px;
  font-size:13px;font-weight:500;color:var(--adm-ink-2);background:#fff;
  transition:border-color .15s,background .15s,color .15s}
-.yorders-outline:hover:not(:disabled){border-color:var(--adm-accent);color:var(--adm-accent);background:#fff}
+.yorders-outline:hover:not(:disabled){border-color:var(--adm-accent);color:var(--adm-accent);background:#fff3ed}
 .yorders-back{font-size:13px;color:var(--adm-ink-3);transition:color .15s}
 .yorders-back:hover{color:var(--adm-accent)}
 .yorders-danger{color:#a33f39;font-size:12.5px}

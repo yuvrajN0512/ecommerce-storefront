@@ -1,7 +1,7 @@
 import {useEffect, useState} from 'react';
 import {Link, useParams} from 'react-router-dom';
 import {ArrowLeft, ArrowRight, Notebook} from '@phosphor-icons/react';
-import {apiGet} from '../services/api';
+import {publicGet} from '../services/api';
 import {PageHero} from './PageHero';
 import {useStoreDetails} from '../hooks/useStoreDetails';
 import {RichText} from './RichText';
@@ -34,7 +34,7 @@ export function BlogPage(){
  useEffect(()=>{document.title='Blog | 3D Evolution'},[]);
  useEffect(()=>{
   const controller=new AbortController();
-  apiGet<{results:Post[]}|Post[]>('blog/',controller.signal)
+  publicGet<{results:Post[]}|Post[]>('blog/')
    .then(data=>{ if(!controller.signal.aborted) setPosts(Array.isArray(data)?data:data.results) })
    .catch(()=>{ if(!controller.signal.aborted) setFailed(true) });
   return ()=>controller.abort();
@@ -90,7 +90,7 @@ export function BlogPostPage(){
  useEffect(()=>{
   if(!slug) return;
   const controller=new AbortController();
-  apiGet<Post>(`blog/${slug}/`,controller.signal)
+  publicGet<Post>(`blog/${slug}/`)
    .then(row=>{ if(!controller.signal.aborted) setLoaded({slug,post:row}) })
    .catch(()=>{ if(!controller.signal.aborted) setLoaded({slug,post:null}) });
   return ()=>controller.abort();

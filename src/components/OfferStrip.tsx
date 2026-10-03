@@ -1,4 +1,4 @@
-import {useEffect,useMemo,useState} from 'react';
+import {useEffect,useLayoutEffect,useMemo,useRef,useState} from 'react';
 import {Link} from 'react-router-dom';
 import {Pause,Play} from '@phosphor-icons/react';
 import type {Banner} from '../types/catalog';
@@ -50,6 +50,9 @@ export function OfferStrip(){
  // keyboard has no hover to offer.
  const [paused,setPaused]=useState(false);
  const [hovered,setHovered]=useState(false);
+ const [repeats,setRepeats]=useState(1);
+ const marqueeRef=useRef<HTMLDivElement>(null);
+ const runRef=useRef<HTMLDivElement>(null);
 
  useEffect(()=>{
   const controller=new AbortController();
@@ -59,13 +62,27 @@ export function OfferStrip(){
   return()=>controller.abort();
  },[]);
 
+ // Fill at least one viewport before the loop restarts. A single short offer
+ // otherwise leaves most of the strip blank as it moves away from the left edge.
+ useLayoutEffect(()=>{
+  if(!offers.length)return;
+  const resize=()=>{
+   const width=marqueeRef.current?.clientWidth||0;
+   const oneRun=runRef.current?.scrollWidth||0;
+   if(width&&oneRun)setRepeats(current=>Math.max(1,Math.ceil(width/(oneRun/current))+1));
+  };
+  resize();
+  window.addEventListener('resize',resize);
+  return()=>window.removeEventListener('resize',resize);
+ },[offers]);
+
  // Keep the strip brisk while scaling its duration to the amount of text.
  // One copy's worth of text decides it; the track holds two.
  const seconds=useMemo(()=>{
   const characters=offers.reduce((total,offer)=>
    total+`${offer.title}${offer.subtitle}`.length+8,0);
-  return Math.max(12,Math.round(characters/18));
- },[offers]);
+  return Math.max(12,Math.round(characters*repeats/18));
+ },[offers,repeats]);
 
  if(!offers.length)return null;
 
@@ -77,16 +94,16 @@ export function OfferStrip(){
   onFocusCapture={()=>setHovered(true)}
   onBlurCapture={()=>setHovered(false)}>
 
-  <div className="offer-marquee">
-   <div className="offer-track" style={{animationDuration:`${seconds}s`}}>
+  <div className="offer-marquee" ref={marqueeRef}>
+   <div className="offer-track" key={repeats} style={{animationDuration:`${seconds}s`}}>
     {/* The real list, read once by assistive technology. */}
-    <div className="offer-run">
-     {offers.map((offer,index)=><Offer key={`a-${index}`} offer={offer}/>)}
+    <div className="offer-run" ref={runRef}>
+     {Array.from({length:repeats},(_,copy)=>offers.map((offer,index)=><Offer key={`a-${copy}-${index}`} offer={offer}/>))}
     </div>
     {/* The seam filler. Hidden from assistive technology and from the tab
         order, so the offers are not announced or tabbed through twice. */}
     <div className="offer-run" aria-hidden="true" inert>
-     {offers.map((offer,index)=><Offer key={`b-${index}`} offer={offer}/>)}
+     {Array.from({length:repeats},(_,copy)=>offers.map((offer,index)=><Offer key={`b-${copy}-${index}`} offer={offer}/>))}
     </div>
    </div>
   </div>

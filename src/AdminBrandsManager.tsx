@@ -104,13 +104,30 @@ export function AdminBrandsManager({api,canManage=true}:{api:Api;canManage?:bool
 
  /** Only ever offered on a brand with nothing filed under it. The server
   *  refuses the rest by name, so a stale count here cannot delete stock. */
- async function remove(){
+ async function remove(target?:Brand){
+  const item=target??brands.find(row=>row.id===selectedId);
+  if(!item||!window.confirm(`Delete “${item.name}”? This cannot be undone. Brands with products will be kept.`))return;
   setBusy(true);setError('');
   try{
-   await api(`brands/${selectedId}/`,'DELETE');
+   await api(`brands/${item.id}/`,'DELETE');
    setOpen(false);setNotice('Brand deleted.');
    await load();
   }catch(e){setError((e as Error).message)}finally{setBusy(false)}
+ }
+
+ async function bulkDelete(){
+  const chosen=brands.filter(item=>picked.includes(item.id));
+  if(!chosen.length||!window.confirm(`Delete ${chosen.length} selected brand${chosen.length===1?'':'s'}? Brands with products will be kept.`))return;
+  setBusy(true);setError('');setNotice('');
+  const failures:string[]=[];let deleted=0;
+  for(const item of chosen){
+   try{await api(`brands/${item.id}/`,'DELETE');deleted++}
+   catch(e){failures.push(`${item.name}: ${(e as Error).message}`)}
+  }
+  setPicked([]);setBusy(false);
+  if(failures.length)setError(failures.join(' '));
+  if(deleted)setNotice(`${deleted} brand${deleted===1?'':'s'} deleted.`);
+  await load();
  }
 
  /** Bulk activate or hide. Reports per brand what did not happen and why
@@ -238,6 +255,7 @@ export function AdminBrandsManager({api,canManage=true}:{api:Api;canManage?:bool
     <div>
      <button type="button" disabled={busy} onClick={()=>void bulkActive(true)}>Activate</button>
      <button type="button" disabled={busy} onClick={()=>void bulkActive(false)}>Hide</button>
+     <button type="button" disabled={busy} onClick={()=>void bulkDelete()}><Trash size={15}/> Delete selected</button>
      <button type="button" disabled={busy} onClick={()=>setPicked([])}>Clear</button>
     </div>
    </div>}
@@ -265,7 +283,7 @@ export function AdminBrandsManager({api,canManage=true}:{api:Api;canManage?:bool
        <td className="ybrand-num">{item.product_count??0}</td>
        <td className="ybrand-muted">{item.show_in_wall?'Shown':'—'}</td>
        <td><span className={`ybrand-state ${item.is_active?'active':'draft'}`}>{item.is_active?'Active':'Hidden'}</span></td>
-       <td>{canManage&&<button className="ybrand-text-button" onClick={()=>void toggle(item)}>{item.is_active?'Hide':'Show'}</button>}</td>
+       <td>{canManage&&<div className="ybrand-row-actions"><button className="ybrand-text-button" onClick={()=>void toggle(item)}>{item.is_active?'Hide':'Show'}</button><button className="ybrand-text-button" disabled={busy} onClick={()=>void remove(item)}><Trash size={14}/> Delete</button></div>}</td>
       </tr>)}</tbody>
     </table>
    </div>:<div className="ybrand-empty">

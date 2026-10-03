@@ -1,4 +1,4 @@
-import {apiGet} from './api';
+import {publicGet} from './api';
 
 /** A maker as the admin keeps it, for the homepage brand wall. */
 export type Brand={
@@ -16,7 +16,8 @@ export type Brand={
 /** The brands the owner has active and left on the wall, in display order.
  *  Unpaginated: there are a few dozen at most, and the wall wants all of them. */
 export function getBrands(signal?:AbortSignal):Promise<Brand[]>{
- return apiGet<Brand[]>('brands/',signal);
+ if(signal?.aborted)return Promise.reject(new DOMException('Aborted','AbortError'));
+ return publicGet<Brand[]>('brands/');
 }
 
 /** Does a product's written brand belong to this maker?

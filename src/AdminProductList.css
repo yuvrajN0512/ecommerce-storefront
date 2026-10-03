@@ -3,3 +3,5 @@
 
 /* The on-hand/committed breakdown under the available figure. */
 .yprod-committed{display:block;margin-top:3px;font-size:10.5px;color:#9a9a9a}
+.yprod-filters form .yprod-search-clear{display:grid;place-items:center;flex:none;width:30px;height:30px;padding:0;border-radius:6px;background:transparent;color:#777}
+.yprod-filters form .yprod-search-clear:hover{background:#f1f1f1;color:#222}

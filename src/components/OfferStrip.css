@@ -2,20 +2,22 @@
    One line of plain text running continuously across the brand red. No pills,
    no buttons and one weight throughout: it is a line to be read on the way
    past, not a second hero competing with the one below it. */
-.offer-strip{display:flex;align-items:center;gap:6px;background:var(--red);color:#fff;
+.offer-strip{--offer-fade:clamp(24px,8vw,96px);display:flex;align-items:center;gap:6px;background:var(--red);color:#fff;
  padding-right:10px;overflow:hidden}
 
 .offer-marquee{flex:1;min-width:0;overflow:hidden;
  /* The text fades out at both edges instead of being chopped off mid-letter
     against the bar's end. */
- -webkit-mask-image:linear-gradient(90deg,transparent,#000 28px,#000 calc(100% - 28px),transparent);
- mask-image:linear-gradient(90deg,transparent,#000 28px,#000 calc(100% - 28px),transparent)}
+ -webkit-mask-image:linear-gradient(90deg,transparent,#000 var(--offer-fade),#000 calc(100% - var(--offer-fade)),transparent);
+ mask-image:linear-gradient(90deg,transparent,#000 var(--offer-fade),#000 calc(100% - var(--offer-fade)),transparent)}
 
 /* Two copies of the list side by side. Sliding exactly -50% puts the second
    copy where the first started, so the restart is invisible. */
 .offer-track{display:flex;width:max-content;animation:offer-run linear infinite}
 .offer-run{display:flex;align-items:center;flex:none}
-@keyframes offer-run{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+/* Start the first sentence after the left fade so its opening letters are
+   visible. The same offset at both ends preserves the seamless repeat. */
+@keyframes offer-run{from{transform:translateX(var(--offer-fade))}to{transform:translateX(calc(-50% + var(--offer-fade)))}}
 
 .offer-strip.is-paused .offer-track{animation-play-state:paused}
 

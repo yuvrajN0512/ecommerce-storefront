@@ -1,7 +1,7 @@
 import {useEffect, useState} from 'react';
 import {Link, useParams} from 'react-router-dom';
 import {ArrowRight} from '@phosphor-icons/react';
-import {apiGet} from '../services/api';
+import {publicGet} from '../services/api';
 import {PageHero} from './PageHero';
 import {RichText} from './RichText';
 
@@ -37,7 +37,7 @@ export function PolicyPage(){
  useEffect(()=>{
   if(!page) return;
   const controller = new AbortController();
-  apiGet<Policies>('policies/',controller.signal)
+  publicGet<Policies>('policies/')
    .then(row=>{ if(!controller.signal.aborted) setPolicies(row); })
    // an aborted request is this effect being cleaned up, not a real failure
    .catch(()=>{ if(!controller.signal.aborted) setFailed(true); });

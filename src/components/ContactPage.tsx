@@ -1,7 +1,7 @@
 import {useEffect, useState, type FormEvent} from 'react';
 import {Link} from 'react-router-dom';
 import {ArrowRight, EnvelopeSimple, MapPin, Phone, CheckCircle, Package, Wrench, Storefront} from '@phosphor-icons/react';
-import {apiGet, apiPost, ApiError} from '../services/api';
+import {publicGet, apiPost, ApiError} from '../services/api';
 import {PageHero} from './PageHero';
 
 type Policies = {store_name:string; contact_email:string; contact_phone:string; gst_number:string};
@@ -40,7 +40,7 @@ export function ContactPage(){
 
  useEffect(()=>{
   const controller = new AbortController();
-  apiGet<Policies>('policies/', controller.signal)
+  publicGet<Policies>('policies/')
    .then(row=>{ if(!controller.signal.aborted) setPolicies(row) })
    // The details below are a convenience, not the point of the page: if they
    // cannot be loaded the form still works, so this failure stays quiet.

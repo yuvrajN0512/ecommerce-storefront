@@ -1,5 +1,5 @@
 import {useEffect,useState} from 'react';
-import {apiGet} from '../services/api';
+import {publicGet} from '../services/api';
 
 export type ServiceBlock={heading:string;body:string;points:string[];image:string;alt:string};
 export type ServiceNote={heading:string;body:string};
@@ -29,14 +29,6 @@ export type ServicePageData={
  seo_description:string;
 };
 
-/** One shared request per page load, as the other content hooks do it. */
-let pending:Promise<ServicePageData[]>|null=null;
-function loadOnce():Promise<ServicePageData[]>{
- // A failed attempt is not cached, so a later mount can retry.
- if(!pending)pending=apiGet<ServicePageData[]>('pages/').catch(error=>{pending=null;throw error});
- return pending;
-}
-
 /** The published service and support pages.
  *
  *  `ready` matters here in a way it does not for the FAQ band: the page
@@ -47,7 +39,7 @@ export function useServicePages():{pages:ServicePageData[];ready:boolean}{
  const [state,setState]=useState<{pages:ServicePageData[];ready:boolean}>({pages:[],ready:false});
  useEffect(()=>{
   let live=true;
-  loadOnce()
+  publicGet<ServicePageData[]>('pages/')
    .then(rows=>{if(live)setState({pages:rows,ready:true})})
    // The menu falls back to its static entries and the page says it is missing,
    // which is the truth available: the server did not answer.

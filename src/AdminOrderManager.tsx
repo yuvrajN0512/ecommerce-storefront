@@ -16,6 +16,7 @@ import {
   Printer,
   Truck,
   WarningCircle,
+  X,
 } from "@phosphor-icons/react";
 import { SkeletonTable } from "./components/Skeleton";
 import "./AdminOrderManager.css";
@@ -164,6 +165,7 @@ export function OrderManager({
   const [rows, setRows] = useState<Order[]>([]),
     [selected, setSelected] = useState<Order | null>(null);
   const openRequest = useRef(0);
+  const listRequest = useRef(0);
   const [view, setView] = useState(initialView),
     [draftSearch, setDraftSearch] = useState(""),
     [search, setSearch] = useState("");
@@ -198,6 +200,7 @@ export function OrderManager({
     canShip = permissions.includes("shipping.book"),
     canCancel = canEdit && permissions.includes("orders.cancel");
   const load = useCallback(async () => {
+    const requestId = ++listRequest.current;
     setLoading(true);
     setError("");
     try {
@@ -206,6 +209,7 @@ export function OrderManager({
       if (payment) params.set("payment", payment);
       if (method) params.set("method", method);
       const data = await api<Page<Order>>(`orders/?${params}`);
+      if(requestId!==listRequest.current)return;
       setRows(data.results);
       setCount(data.count);
       setHasNext(Boolean(data.next));
@@ -213,9 +217,9 @@ export function OrderManager({
         current.filter((id) => data.results.some((order) => order.id === id)),
       );
     } catch (e) {
-      setError((e as Error).message);
+      if(requestId===listRequest.current)setError((e as Error).message);
     } finally {
-      setLoading(false);
+      if(requestId===listRequest.current)setLoading(false);
     }
   }, [api, view, search, payment, method, page]);
   useEffect(() => {
@@ -534,8 +538,22 @@ export function OrderManager({
   }
   function submitSearch(event: FormEvent) {
     event.preventDefault();
+    if (!draftSearch.trim()) { clearSearch(); return; }
     setPage(1);
+    setSelected(null);
     setSearch(draftSearch.trim());
+  }
+  function clearSearch() {
+    openRequest.current += 1;
+    listRequest.current += 1;
+    setSelected(null);
+    setDraftSearch("");
+    setSearch("");
+    setView("all");
+    setPayment("");
+    setMethod("");
+    setPage(1);
+    setChosen([]);
   }
   const step = selected && nextStatus[selected.status];
   return (
@@ -1139,8 +1157,9 @@ export function OrderManager({
                   aria-label="Search orders"
                   placeholder="Search order, customer, mobile or PIN"
                   value={draftSearch}
-                  onChange={(event) => setDraftSearch(event.target.value)}
+                  onChange={(event) => {if(event.target.value)setDraftSearch(event.target.value);else clearSearch()}}
                 />
+                {(draftSearch||search)&&<button className="yorders-search-clear" type="button" aria-label="Clear order search" onClick={clearSearch}><X size={15}/></button>}
                 <button type="submit">Search</button>
               </form>
               <select

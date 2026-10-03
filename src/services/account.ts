@@ -32,9 +32,13 @@ function firebase(){
 /** Who is signed in, from the server's session rather than Firebase's.
  *  The server is the only side that has verified anything, so it is the only
  *  side worth asking. */
-export async function getAccount(signal?:AbortSignal):Promise<Account|null>{
- const session=await apiGet<Session>('account/session/',signal);
- return session.authenticated?session:null;
+let accountPending:Promise<Account|null>|null=null;
+export function getAccount(signal?:AbortSignal):Promise<Account|null>{
+ if(signal?.aborted)return Promise.reject(new DOMException('Aborted','AbortError'));
+ if(!accountPending)accountPending=apiGet<Session>('account/session/')
+  .then(session=>session.authenticated?session:null)
+  .finally(()=>{accountPending=null});
+ return accountPending;
 }
 
 /** Start Google sign-in. Navigates away and does not return.
@@ -73,7 +77,13 @@ function withTimeout<T>(work:Promise<T>,seconds:number,what:string):Promise<T>{
  ]);
 }
 
-export async function completeSignIn():Promise<Account|null>{
+let signInPending:Promise<Account|null>|null=null;
+export function completeSignIn():Promise<Account|null>{
+ if(!signInPending)signInPending=finishSignIn().finally(()=>{signInPending=null});
+ return signInPending;
+}
+
+async function finishSignIn():Promise<Account|null>{
  if(!firebaseConfigured)return null;
  const auth=getAuth(firebase());
  const result=await withTimeout(getRedirectResult(auth),12,'Google sign-in');

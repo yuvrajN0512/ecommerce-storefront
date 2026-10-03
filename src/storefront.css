@@ -216,6 +216,24 @@ h1,h2,h3{font-family:'Archivo',system-ui,sans-serif;font-weight:700;letter-spaci
 .shop-filters select:hover{border-color:#cfcfcf;background-color:var(--shade)}
 .shop-filters select:focus-visible{outline:none;border-color:var(--accent);
  box-shadow:0 0 0 3px rgba(195,51,15,.16)}
+.shop-filter{position:relative;min-width:170px;flex:0 1 auto}
+.shop-filter summary{display:flex;align-items:center;justify-content:space-between;gap:22px;
+ min-height:42px;padding:10px 13px;border:1px solid var(--line);border-radius:11px;
+ background:#fff;box-shadow:0 1px 2px rgba(12,12,12,.04);font-size:14px;
+ font-weight:500;color:var(--ink);cursor:pointer;list-style:none}
+.shop-filter summary::-webkit-details-marker{display:none}
+.shop-filter summary:hover,.shop-filter[open] summary{border-color:#cfcfcf;background:var(--shade)}
+.shop-filter summary:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.shop-filter-menu{position:absolute;z-index:12;top:calc(100% + 5px);left:0;
+ min-width:100%;max-height:280px;overflow-y:auto;padding:5px;background:#fff;
+ border:1px solid var(--line);border-radius:10px;box-shadow:0 12px 28px rgba(0,0,0,.14)}
+.shop-filter-menu button{display:block;width:100%;padding:9px 10px;border-radius:6px;
+ text-align:left;white-space:nowrap;font-size:13px;color:var(--ink)}
+.shop-filter-menu button:hover,.shop-filter-menu button.selected{background:var(--shade)}
+@media(max-width:640px){.shop-filter{flex:1 1 calc(50% - 5px);min-width:0}.shop-filter-menu{min-width:max-content;max-width:min(280px,90vw)}}
+.shop-pagination{display:flex;align-items:center;justify-content:center;gap:14px;margin:38px 0 0;font-size:13px;color:var(--ink-3)}
+.shop-pagination button{min-height:40px;padding:9px 15px;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--ink)}
+.shop-pagination button:hover:not(:disabled){border-color:var(--accent);color:var(--accent)}
 
 /* ---------- product detail ---------- */
 .detail-layout{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:44px;align-items:start}
@@ -1286,7 +1304,7 @@ a.contact-line:hover span{color:var(--accent)}
 .nav-range>a::after{content:'';position:absolute;left:0;right:0;bottom:0;height:3px;
  background:var(--red);transform:scaleY(0);transform-origin:bottom;
  transition:transform .16s ease-out}
-.nav-range:hover>a,.nav-range:has(:focus-visible)>a{color:#fff;background:#161616}
+.nav-range:hover>a,.nav-range:has(:focus-visible)>a{color:#fff;background:none}
 .nav-range:hover>a::after,.nav-range:has(:focus-visible)>a::after{transform:scaleY(1)}
 .nav-range.current>a{color:#fff}
 .nav-range.current>a::after{transform:scaleY(1)}

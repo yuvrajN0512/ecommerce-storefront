@@ -1,4 +1,4 @@
-import {useCallback,useEffect,useState,type FormEvent} from 'react';
+import {useCallback,useEffect,useRef,useState,type FormEvent} from 'react';
 import {ArrowClockwise,ArrowRight,CaretDown,House,Tag,ClipboardText,Package,Gear,SignOut,Storefront,WarningCircle,Users,Folder,Ticket,CreditCard,Stack,Truck,List,X,ChatCircleText,Notebook,Question,FileText} from '@phosphor-icons/react';
 import {SettingsDetails} from './AdminModules';
 import {AdminOverview,type OverviewData} from './AdminOverview';
@@ -18,6 +18,7 @@ import {AdminCustomersManager} from './AdminCustomersManager';
 import {AdminDiscountsManager} from './AdminDiscountsManager';
 import {AdminShippingRates} from './AdminShippingRates';
 import {AdminStaffPermissions} from './AdminStaffPermissions';
+import {clearPublicCache} from './services/api';
 import './admin.css';
 import './admin-theme.css';
 
@@ -26,13 +27,33 @@ type Dashboard=OverviewData;
 type Order={id:number;number:string;guest_name:string;mobile:string;city:string;pincode:string;status:string;payment_method:string;payment_status:string;total_paise:number;created_at:string;items:{name:string;size:string;quantity:number}[];tracking_number:string};
 type Settings={checkout_enabled:boolean;cod_enabled:boolean;tax_policy_confirmed:boolean;store_name:string;hidden_sections:string[]};
 type Page<T>={results:T[]};
+type StaffSession={authenticated:boolean;username?:string;is_owner?:boolean;permissions?:string[];expires_at?:string|null};
+const STAFF_NAME_KEY='evolution:staff:username';
+function rememberedUsername(){try{return localStorage.getItem(STAFF_NAME_KEY)||''}catch{return ''}}
+function rememberUsername(value:string){try{localStorage.setItem(STAFF_NAME_KEY,value)}catch{/* The browser may block storage. */}}
+function clearStaffClientState(){clearPublicCache();staffReads.clear();try{sessionStorage.removeItem('evolution:staff:session')}catch{/* Storage may be unavailable. */}}
+let staffSessionPending:Promise<StaffSession>|null=null;
+function getStaffSession(){
+ if(!staffSessionPending)staffSessionPending=request<StaffSession>('session/').finally(()=>{staffSessionPending=null});
+ return staffSessionPending;
+}
 
 const root='/api/v1/staff';
 function cookie(name:string){return document.cookie.split('; ').find(part=>part.startsWith(name+'='))?.split('=')[1]||''}
-async function request<T>(path:string,method='GET',body?:unknown):Promise<T>{
+const staffReads=new Map<string,Promise<unknown>>();
+function request<T>(path:string,method='GET',body?:unknown):Promise<T>{
+ if(method!=='GET')return sendRequest<T>(path,method,body);
+ const pending=staffReads.get(path) as Promise<T>|undefined;
+ if(pending)return pending;
+ const read=sendRequest<T>(path,method,body).finally(()=>{if(staffReads.get(path)===read)staffReads.delete(path)});
+ staffReads.set(path,read);
+ return read;
+}
+async function sendRequest<T>(path:string,method:string,body?:unknown):Promise<T>{
  const response=await fetch(`${root}/${path}`,{method,credentials:'include',headers:{Accept:'application/json',...(body?{'Content-Type':'application/json'}:{}),...(method!=='GET'?{'X-CSRFToken':decodeURIComponent(cookie('csrftoken'))}:{})},body:body?JSON.stringify(body):undefined});
  const data=await response.json().catch(()=>({detail:'The server did not return a response.'}));
- if(!response.ok){const message=typeof data.detail==='string'?data.detail:Object.values(data).flat().join(' ');throw new Error(message||`Request failed (${response.status})`)}
+ if(!response.ok){if(response.status===401&&!['session/','login/','logout/'].includes(path))window.dispatchEvent(new Event('staff-session-expired'));const message=typeof data.detail==='string'?data.detail:Object.values(data).flat().join(' ');throw new Error(message||`Request failed (${response.status})`)}
+ if(method!=='GET'&&path!=='login/')clearPublicCache();
  return data as T;
 }
 type NavItem={key:Section;label:string;Icon:typeof House;need:string;children?:NavItem[]};
@@ -79,7 +100,8 @@ const SETTINGS_TABS:{key:SettingsTab;label:string;note:string;Icon:typeof Gear;n
 ];
 
 export function AdminApp(){
- const [session,setSession]=useState<{authenticated:boolean;username?:string;is_owner?:boolean;permissions?:string[]}|null>(null);
+ const locking=useRef(false);
+ const [session,setSession]=useState<StaffSession|null>(null);
  const [section,setSection]=useState<Section>('overview');
  const [busy,setBusy]=useState(false),[error,setError]=useState(''),[message,setMessage]=useState('');
  const [dashboard,setDashboard]=useState<Dashboard|null>(null),[orders,setOrders]=useState<Order[]>([]),[settings,setSettings]=useState<Settings|null>(null);
@@ -96,11 +118,20 @@ export function AdminApp(){
   try{
    if(next==='overview'){const [summary,latest]=await Promise.all([request<Dashboard>(`dashboard/?days=${overviewDays}`),request<Page<Order>>('orders/')]);setDashboard(summary);setOrders(latest.results)}
    if(next==='orders')setOrders((await request<Page<Order>>('orders/')).results);
-   if(next==='inventory')setRevision(value=>value+1);
    if(next==='settings')setSettings(await request<Settings>('settings/'));
   }catch(e){setError((e as Error).message)}finally{setBusy(false)}
  },[session,overviewDays]);
- useEffect(()=>{request<{authenticated:boolean;username?:string;is_owner?:boolean;permissions?:string[]}>('session/').then(setSession).catch(()=>setSession({authenticated:false}))},[]);
+ useEffect(()=>{let live=true;getStaffSession().then(data=>{if(live)setSession(data)}).catch(()=>{if(live)setSession({authenticated:false})});return()=>{live=false}},[]);
+ useEffect(()=>{
+  if(!session?.authenticated)return;
+  const end=Date.parse(session.expires_at||'');
+  if(!Number.isFinite(end))return;
+  const lock=()=>{if(locking.current)return;locking.current=true;clearStaffClientState();void request('logout/','POST').finally(()=>window.location.reload())};
+  const timer=window.setTimeout(lock,Math.max(0,end-Date.now()));
+  const onExpired=()=>lock();
+  window.addEventListener('staff-session-expired',onExpired);
+  return()=>{window.clearTimeout(timer);window.removeEventListener('staff-session-expired',onExpired)};
+ },[session]);
  useEffect(()=>{window.scrollTo(0,0)},[section]);
  useEffect(()=>{if(!mobileMenuOpen)return;const close=(event:KeyboardEvent)=>{if(event.key==='Escape')setMobileMenuOpen(false)};window.addEventListener('keydown',close);return()=>window.removeEventListener('keydown',close)},[mobileMenuOpen]);
  useEffect(()=>{const timer=setTimeout(()=>void load(section),0);return()=>clearTimeout(timer)},[section,load]);
@@ -115,14 +146,14 @@ export function AdminApp(){
  const current=reachable.some(item=>item.key===section)?section:(reachable[0]?.key??section);
  if(current!==section){setSection(current);return null}
  const title=flatNav.find(item=>item.key===section)?.label||'Home';
- return <div className="adm-shell"><aside className="adm-sidebar"><div className="adm-brand"><span className="adm-brand-mark">3D</span><span><strong>3D Evolution</strong><small>STORE ADMIN</small></span></div><p className="adm-nav-label">WORKSPACE</p><nav aria-label="Admin navigation">{menu.map(item=>{const holdsSection=section===item.key||!!item.children?.some(child=>child.key===section);const open=openGroup===null?holdsSection:openGroup===item.key;return <div key={item.key} className={`adm-nav-group${open?' open':''}`}><button className={section===item.key?'active':''} aria-current={section===item.key?'page':undefined} onClick={()=>{setSection(item.key);setMessage('');if(item.children)setOpenGroup(item.key)}}><item.Icon size={19} weight={section===item.key?'fill':'regular'}/>{item.label}{item.key==='orders'&&(dashboard?.orders_to_fulfil??0)>0&&<em>{dashboard?.orders_to_fulfil}</em>}</button>{item.children&&<button className="adm-nav-caret" type="button" aria-expanded={open} aria-label={`${open?'Collapse':'Expand'} ${item.label}`} onClick={()=>setOpenGroup(open?'':item.key)}><CaretDown size={13} weight="bold"/></button>}{item.children&&<div className={`adm-subnav${open?' open':''}`}>{item.children.map(child=><button key={child.key} className={section===child.key?'active':''} aria-current={section===child.key?'page':undefined} onClick={()=>{setSection(child.key);setMessage('')}}>{child.label}</button>)}</div>}</div>})}</nav><div className="adm-side-bottom"><a href="/" target="_blank" rel="noreferrer"><Storefront size={19}/> View storefront <ArrowRight size={15}/></a><button onClick={()=>void act(async()=>{await request('logout/','POST');setSession({authenticated:false})})}><SignOut size={19}/> Sign out</button></div></aside><div className="adm-main"><header className="adm-top"><button className="adm-mobile-brand" onClick={()=>setSection('overview')}>3D Evolution <span>ADMIN</span></button><span className="adm-top-store">3D Evolution / Store operations</span><div className="adm-top-right"><span className="adm-live"><i/> Staff workspace</span><span className="adm-avatar">{session.username?.slice(0,1).toUpperCase()}</span></div></header><main className={`adm-content${ownHeader.has(section)?' adm-has-own-header':''}`}><div className="adm-heading"><div><p className="adm-eyebrow">3D EVOLUTION COMMERCE</p><h1>{title}</h1><p>{section==='overview'?'A clear view of what needs your attention today.':section==='orders'?'Track orders from placement through delivery.':section==='payments'?'Review online payments and reserved stock.':section==='products'?'Manage the products customers see in your store.':section==='inventory'?'Keep variant-level stock accurate and traceable.':section==='categories'?'Organize your product catalogue.':section==='brands'?'Manage the makers you stock and how they appear.':section==='customers'?'Review guest order history, spending and delivery details.':section==='enquiries'?'Answer the messages sent from your contact page.':section==='pages'?'Write the service and support pages behind your storefront menus.':section==='blog'?'Write and publish posts for your storefront.':section==='faqs'?'Answer the questions shoppers ask, at the foot of your homepage.':section==='coupons'?'Create, schedule and control customer discount codes.':section==='shipping_rates'?'Set what delivery costs, by state.':'Set the rules for taking orders.'}</p></div><button className="adm-refresh" disabled={busy} onClick={()=>void load(section)}><ArrowClockwise size={17}/> Refresh</button></div>{error&&<div className="adm-alert" role="alert"><WarningCircle size={20}/>{error}</div>}{message&&<div className="adm-success" role="status">{message}</div>}{busy&&<div className="adm-progress"/>}
+ return <div className="adm-shell"><aside className="adm-sidebar"><div className="adm-brand"><span className="adm-brand-mark">3D</span><span><strong>3D Evolution</strong><small>STORE ADMIN</small></span></div><p className="adm-nav-label">WORKSPACE</p><nav aria-label="Admin navigation">{menu.map(item=>{const holdsSection=section===item.key||!!item.children?.some(child=>child.key===section);const open=openGroup===null?holdsSection:openGroup===item.key;return <div key={item.key} className={`adm-nav-group${open?' open':''}`}><button className={section===item.key?'active':''} aria-current={section===item.key?'page':undefined} onClick={()=>{setSection(item.key);setMessage('');if(item.children)setOpenGroup(item.key)}}><item.Icon size={19} weight={section===item.key?'fill':'regular'}/>{item.label}{item.key==='orders'&&(dashboard?.orders_to_fulfil??0)>0&&<em>{dashboard?.orders_to_fulfil}</em>}</button>{item.children&&<button className="adm-nav-caret" type="button" aria-expanded={open} aria-label={`${open?'Collapse':'Expand'} ${item.label}`} onClick={()=>setOpenGroup(open?'':item.key)}><CaretDown size={13} weight="bold"/></button>}{item.children&&<div className={`adm-subnav${open?' open':''}`}>{item.children.map(child=><button key={child.key} className={section===child.key?'active':''} aria-current={section===child.key?'page':undefined} onClick={()=>{setSection(child.key);setMessage('')}}>{child.label}</button>)}</div>}</div>})}</nav><div className="adm-side-bottom"><a href="/" target="_blank" rel="noreferrer"><Storefront size={19}/> View storefront <ArrowRight size={15}/></a><button onClick={()=>{if(locking.current)return;locking.current=true;clearStaffClientState();void request('logout/','POST').finally(()=>window.location.reload())}}><SignOut size={19}/> Sign out</button></div></aside><div className="adm-main"><header className="adm-top"><button className="adm-mobile-brand" onClick={()=>setSection('overview')}>3D Evolution <span>ADMIN</span></button><span className="adm-top-store">3D Evolution / Store operations</span><div className="adm-top-right"><span className="adm-live"><i/> Staff workspace</span><span className="adm-session-end">Session ends {new Date(session.expires_at||'').toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'})}</span><span className="adm-avatar">{session.username?.slice(0,1).toUpperCase()}</span></div></header><main className={`adm-content${ownHeader.has(section)?' adm-has-own-header':''}`}><div className="adm-heading"><div><p className="adm-eyebrow">3D EVOLUTION COMMERCE</p><h1>{title}</h1><p>{section==='overview'?'A clear view of what needs your attention today.':section==='orders'?'Track orders from placement through delivery.':section==='payments'?'Review online payments and reserved stock.':section==='products'?'Manage the products customers see in your store.':section==='inventory'?'Keep variant-level stock accurate and traceable.':section==='categories'?'Organize your product catalogue.':section==='brands'?'Manage the makers you stock and how they appear.':section==='customers'?'Review guest order history, spending and delivery details.':section==='enquiries'?'Answer the messages sent from your contact page.':section==='pages'?'Write the service and support pages behind your storefront menus.':section==='blog'?'Write and publish posts for your storefront.':section==='faqs'?'Answer the questions shoppers ask, at the foot of your homepage.':section==='coupons'?'Create, schedule and control customer discount codes.':section==='shipping_rates'?'Set what delivery costs, by state.':'Set the rules for taking orders.'}</p></div><button className="adm-refresh" disabled={busy} onClick={()=>void load(section)}><ArrowClockwise size={17}/> Refresh</button></div>{error&&<div className="adm-alert" role="alert"><WarningCircle size={20}/>{error}</div>}{message&&<div className="adm-success" role="status">{message}</div>}{busy&&<div className="adm-progress"/>}
  {section==='overview'&&<AdminOverview data={dashboard} orders={orders} days={overviewDays} busy={busy} permissions={session.permissions||[]} onDaysChange={setOverviewDays} onNavigate={(page,view)=>{if(page==='orders')setHomeOrderView(view||'all');setSection(page)}}/>}
  {section==='orders'&&<OrderManager key={homeOrderView} api={request} permissions={session.permissions||[]} initialView={homeOrderView}/>}
  {section==='payments'&&<PaymentReviewManager api={request} onOpenOrders={()=>setSection('orders')}/>}
  {section==='shipping_rates'&&<AdminShippingRates api={request}/>}
  
  {section==='products'&&<ProductManager api={request}/>}
- {section==='inventory'&&<AdminInventoryManager api={request} refresh={revision}/>}
+ {section==='inventory'&&<AdminInventoryManager api={request} refresh={revision} canDelete={allowed.has('products.edit')}/>}
  {section==='settings'&&settings&&<div className="adm-settings-shell">
   <nav className="adm-settings-nav" aria-label="Settings sections">
    {SETTINGS_TABS.filter(tab=>!tab.need||allowed.has(tab.need)).map(tab=>
@@ -156,7 +187,16 @@ export function AdminApp(){
  </main></div><nav className="adm-mobile-nav" aria-label="Admin mobile navigation">{reachable.filter(item=>['overview','orders','products','storefront'].includes(item.key)).map(item=><button key={item.key} className={section===item.key?'active':''} aria-label={item.label} aria-current={section===item.key?'page':undefined} onClick={()=>setSection(item.key)}><item.Icon size={20}/><span>{item.key==='storefront'?'Store':item.label}</span></button>)}<button type="button" className={mobileMenuOpen||!['overview','orders','products','storefront'].includes(section)?'active':''} aria-expanded={mobileMenuOpen} aria-controls="adm-mobile-menu" onClick={()=>setMobileMenuOpen(value=>!value)}><List size={20}/><span>More</span></button></nav>{mobileMenuOpen&&<div className="adm-mobile-menu-layer"><button type="button" className="adm-mobile-menu-backdrop" aria-label="Close menu" onClick={()=>setMobileMenuOpen(false)}/><div className="adm-mobile-menu" id="adm-mobile-menu" role="dialog" aria-modal="true" aria-label="Admin sections"><header><strong>Admin sections</strong><button type="button" aria-label="Close menu" onClick={()=>setMobileMenuOpen(false)}><X size={20}/></button></header><nav aria-label="All admin sections">{menu.map(item=><div className="adm-mobile-menu-group" key={item.key}><button type="button" className={section===item.key?'active':''} aria-current={section===item.key?'page':undefined} onClick={()=>{setSection(item.key);setMobileMenuOpen(false)}}><item.Icon size={19}/><span>{item.label}</span></button>{item.children?.map(child=><button type="button" key={child.key} className={`adm-mobile-menu-child${section===child.key?' active':''}`} aria-current={section===child.key?'page':undefined} onClick={()=>{setSection(child.key);setMobileMenuOpen(false)}}><child.Icon size={18}/><span>{child.label}</span></button>)}</div>)}</nav></div></div>}</div>
 }
 
-function Login({onLogin}:{onLogin:(session:{authenticated:boolean;username?:string})=>void}){const [username,setUsername]=useState(''),[password,setPassword]=useState(''),[error,setError]=useState(''),[busy,setBusy]=useState(false);async function submit(e:FormEvent){e.preventDefault();setBusy(true);setError('');try{onLogin(await request('login/','POST',{username,password}))}catch(e){setError((e as Error).message)}finally{setBusy(false)}}return <main className="adm-auth"><div className="adm-login"><div className="adm-login-brand"><span className="adm-brand-mark">3D</span><span>3D Evolution <small>ADMIN</small></span></div><p className="adm-kicker">STAFF ACCESS</p><h1>Welcome back.</h1><p>Sign in to manage your store, orders and inventory.</p><form onSubmit={submit}><label>Username<input autoComplete="username" value={username} onChange={e=>setUsername(e.target.value)} required/></label><label>Password<input type="password" autoComplete="current-password" value={password} onChange={e=>setPassword(e.target.value)} required/></label>{error&&<p className="adm-alert" role="alert">{error}</p>}<button className="adm-primary" disabled={busy}>{busy?'Signing in…':'Sign in to dashboard'} <ArrowRight size={18}/></button></form><a href="/">← Return to store</a></div></main>}
+function Login({onLogin}:{onLogin:(session:StaffSession)=>void}){
+ const [username,setUsername]=useState(rememberedUsername),[password,setPassword]=useState('');
+ const [error,setError]=useState(''),[busy,setBusy]=useState(false);
+ async function submit(e:FormEvent){
+  e.preventDefault();setBusy(true);setError('');
+  try{const next=await request<StaffSession>('login/','POST',{username,password});rememberUsername(username);setPassword('');onLogin(next)}
+  catch(e){setError((e as Error).message)}finally{setBusy(false)}
+ }
+ return <main className="adm-auth"><div className="adm-login"><div className="adm-login-brand"><span className="adm-brand-mark">3D</span><span>3D Evolution <small>ADMIN</small></span></div><p className="adm-kicker">STAFF ACCESS</p><h1>Welcome back.</h1><p>Sign in to manage your store, orders and inventory.</p><form onSubmit={submit}><label>Username<input name="username" autoComplete="username" value={username} onChange={e=>setUsername(e.target.value)} required/></label><label>Password<input name="password" type="password" autoComplete="current-password" value={password} onChange={e=>setPassword(e.target.value)} required/></label>{error&&<p className="adm-alert" role="alert">{error}</p>}<button className="adm-primary" disabled={busy}>{busy?'Signing in…':'Sign in to dashboard'} <ArrowRight size={18}/></button></form><p className="adm-login-hint">Your browser can remember the password securely. Staff sessions end after 30 minutes.</p><a href="/">← Return to store</a></div></main>
+}
 function Setting({label,note,checked,onChange}:{label:string;note:string;checked:boolean;onChange:(v:boolean)=>void}){return <label className="adm-setting"><span><strong>{label}</strong><small>{note}</small></span><input type="checkbox" checked={checked} onChange={e=>onChange(e.target.checked)}/></label>}
 
 

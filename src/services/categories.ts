@@ -1,16 +1,18 @@
 import type {Category,Product} from '../types/catalog';
-import {apiGet} from './api';
+import {publicGet} from './api';
 
 /** Every active category, in the display order set in the admin.
  *  Hidden categories are filtered out server-side, so anything returned is live. */
 export async function getCategories(signal?:AbortSignal):Promise<Category[]>{
- const data=await apiGet<{results:Category[]}|Category[]>('categories/',signal);
+ if(signal?.aborted)throw new DOMException('Aborted','AbortError');
+ const data=await publicGet<{results:Category[]}|Category[]>('categories/');
  return Array.isArray(data)?data:data.results;
 }
 
 /** One category, for its landing page. */
 export function getCategory(slug:string,signal?:AbortSignal):Promise<Category>{
- return apiGet<Category>(`categories/${slug}/`,signal);
+ if(signal?.aborted)return Promise.reject(new DOMException('Aborted','AbortError'));
+ return publicGet<Category>(`categories/${slug}/`);
 }
 
 /** The products that belong to a category.

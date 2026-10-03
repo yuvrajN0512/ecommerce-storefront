@@ -239,17 +239,30 @@ function Footer(){
  </footer>;
 }
 
+/** A storefront filter with its menu anchored below the field at every width. */
+function ShopFilter({label,value,options,onChange}:{label:string;value:string;options:[string,string][];onChange:(value:string)=>void}){
+ const selected=options.find(([key])=>key===value)?.[1]||options[0][1];
+ return <details className="shop-filter">
+  <summary aria-label={label}>{selected}<CaretDown size={14} aria-hidden="true"/></summary>
+  <div className="shop-filter-menu" role="group" aria-label={label}>
+   {options.map(([key,name])=><button key={key} type="button" className={key===value?'selected':''}
+    aria-current={key===value?'true':undefined}
+    onClick={event=>{onChange(key);event.currentTarget.closest('details')?.removeAttribute('open')}}>{name}</button>)}
+  </div>
+ </details>;
+}
+
 /** Catalogue browsing: search, category, brand and price, all reflected in the URL. */
 function Shop({products}:{products:Product[]}){
- const categoryNames=useCategories().map(category=>category.name);
  const [params,setParams]=useSearchParams();
  const category=params.get('category')||'';
  const brand=params.get('brand')||'';
  const query=(params.get('q')||'').toLowerCase();
  const sort=params.get('sort')||'featured';
  const maxPrice=Number(params.get('max')||0);
+ const requestedPage=Math.max(1,Number(params.get('page'))||1);
 
- const brands=useMemo(()=>[...new Set(products.map(p=>p.brand).filter(Boolean))].sort(),[products]);
+ const brands=useMemo(()=>[...new Set(products.filter(p=>!category||p.category===category).map(p=>p.brand).filter(Boolean))].sort(),[products,category]);
  const visible=useMemo(()=>{
   let list=products.filter(product=>
    (!category||product.category===category)&&
@@ -264,11 +277,21 @@ function Shop({products}:{products:Product[]}){
   // A sold-out product is still worth showing, but not first.
   return [...list].sort((a,b)=>Number(b.in_stock)-Number(a.in_stock));
  },[products,category,brand,query,sort,maxPrice]);
+ const pageCount=Math.max(1,Math.ceil(visible.length/24));
+ const page=Math.min(requestedPage,pageCount);
+ const pageProducts=visible.slice((page-1)*24,page*24);
 
  function set(key:string,value:string){
   const next=new URLSearchParams(params);
   if(value)next.set(key,value); else next.delete(key);
+  next.delete('page');
   setParams(next,{replace:true});
+ }
+ function goToPage(nextPage:number){
+  const next=new URLSearchParams(params);
+  if(nextPage===1)next.delete('page');else next.set('page',String(nextPage));
+  setParams(next);
+  window.scrollTo({top:0,behavior:'smooth'});
  }
 
  return <main className="page-wrap shop-page">
@@ -279,33 +302,24 @@ function Shop({products}:{products:Product[]}){
   </div>
 
   <div className="shop-filters">
-   <select aria-label="Category" value={category} onChange={event=>set('category',event.target.value)}>
-    <option value="">All categories</option>
-    {categoryNames.map(name=><option key={name} value={name}>{name}</option>)}
-   </select>
-   <select aria-label="Brand" value={brand} onChange={event=>set('brand',event.target.value)}>
-    <option value="">All brands</option>
-    {brands.map(name=><option key={name} value={name}>{name}</option>)}
-   </select>
-   <select aria-label="Maximum price" value={String(maxPrice||'')} onChange={event=>set('max',event.target.value)}>
-    <option value="">Any price</option>
-    <option value="2000">Under ₹2,000</option>
-    <option value="10000">Under ₹10,000</option>
-    <option value="50000">Under ₹50,000</option>
-    <option value="100000">Under ₹1,00,000</option>
-   </select>
-   <select aria-label="Sort by" value={sort} onChange={event=>set('sort',event.target.value)}>
-    <option value="featured">Featured</option>
-    <option value="low">Price, low to high</option>
-    <option value="high">Price, high to low</option>
-    <option value="name">Name A–Z</option>
-   </select>
+   <ShopFilter label="Brand" value={brand} options={[['','All brands'],...brands.map(name=>[name,name] as [string,string])]} onChange={value=>set('brand',value)}/>
+   <ShopFilter label="Maximum price" value={String(maxPrice||'')} options={[
+    ['','Any price'],['2000','Under ₹2,000'],['10000','Under ₹10,000'],['50000','Under ₹50,000'],['100000','Under ₹1,00,000'],
+   ]} onChange={value=>set('max',value)}/>
+   <ShopFilter label="Sort by" value={sort} options={[
+    ['featured','Featured'],['low','Price, low to high'],['high','Price, high to low'],['name','Name A–Z'],
+   ]} onChange={value=>set('sort',value)}/>
    {/* maxPrice is a Number, so a bare && would render a literal 0 when unset */}
    {Boolean(category||brand||query||maxPrice)&&<button className="text-link" onClick={()=>setParams({},{replace:true})}>Clear all</button>}
   </div>
 
   {visible.length
-   ? <div className="product-grid">{visible.map(product=><ProductCard key={product.id} product={product}/>)}</div>
+   ? <><div className="product-grid">{pageProducts.map(product=><ProductCard key={product.id} product={product}/>)}</div>
+      {pageCount>1&&<nav className="shop-pagination" aria-label="Product pages">
+       <button type="button" disabled={page===1} onClick={()=>goToPage(page-1)}>Previous</button>
+       <span>Page {page} of {pageCount}</span>
+       <button type="button" disabled={page===pageCount} onClick={()=>goToPage(page+1)}>Next</button>
+      </nav>}</>
    : <div className="empty-state"><h2>Nothing matches those filters.</h2><p>Try a wider price range or another category.</p>
       <button className="button" onClick={()=>setParams({},{replace:true})}>Clear filters</button></div>}
  </main>;
@@ -545,10 +559,10 @@ export default function App(){
  const [notice,setNotice]=useState('');
 
  const fetchCatalogue=useCallback((signal?:AbortSignal)=>
-  getProducts(signal)
-   .then(list=>{setProducts(list);setError('')})
-   .catch((e:Error)=>{if(e.name!=='AbortError')setError(e.message)})
-   .finally(()=>setLoading(false)),[]);
+  getProducts()
+   .then(list=>{if(!signal?.aborted){setProducts(list);setError('')}})
+   .catch((e:Error)=>{if(!signal?.aborted&&e.name!=='AbortError')setError(e.message)})
+   .finally(()=>{if(!signal?.aborted)setLoading(false)}),[]);
  useEffect(()=>{
   const controller=new AbortController();
   void fetchCatalogue(controller.signal);
