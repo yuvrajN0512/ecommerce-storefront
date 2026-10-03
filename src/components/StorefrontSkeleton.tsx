@@ -26,7 +26,11 @@ function HomeSkeleton(){
   <section className="band">
    <div className="skel-head"><Skeleton className="skel-text" width={190} height={22}/></div>
    <div className="range-grid">
-    {Array.from({length:5},(_unused,index)=><Skeleton key={index} className="skel-tile"/>)}
+    {Array.from({length:5},(_unused,index)=>
+     <div className="skel-tile" key={index}>
+      <Skeleton className="skel-tile-mark"/>
+      <Skeleton className="skel-text" width="72%"/>
+     </div>)}
    </div>
   </section>
   <section className="shelf">
