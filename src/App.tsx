@@ -18,7 +18,8 @@ import {ProductCard} from './components/ProductCard';
 import {VariantPicker} from './components/VariantPicker';
 import {readAxes,variantFor,openingAxes,type Axes} from './utils/variants';
 import {Home} from './components/Home';
-import {SERVICE_MENU} from './catalogue';
+import {UTILITY_MENU} from './catalogue';
+import {useServicePages,serviceMenu} from './hooks/useServicePages';
 import {matchesBrandName} from './services/brands';
 import {Checkout} from './components/Checkout';
 import {PolicyPage} from './components/PolicyPage';
@@ -26,6 +27,7 @@ import {PageHero} from './components/PageHero';
 import {ContactPage} from './components/ContactPage';
 import {BlogPage,BlogPostPage} from './components/BlogPage';
 import {PrintCube} from './components/PrintCube';
+import {StorefrontSkeleton} from './components/StorefrontSkeleton';
 import {Lightbox} from './components/Lightbox';
 import {ProductVideo} from './components/ProductVideo';
 import {DeliveryEstimate,type Quote} from './components/DeliveryEstimate';
@@ -96,7 +98,11 @@ function Header({count,products}:{count:number;products:Product[]}){
   name:category.name,slug:category.slug,children:categoryBrands(category,products),
  })),[categories,products]);
  const activeCategory=new URLSearchParams(queryString).get('category')||'';
- const activeUtility=SERVICE_MENU.find(item=>item.to===pathname||item.children.some(c=>c.to===pathname))?.name||'';
+ // Services and Support are written in the admin, so the bar is built from what
+ // the server publishes; Blog and Contact are app routes and stay fixed.
+ const {pages:servicePages}=useServicePages();
+ const utilityMenu=useMemo(()=>[...serviceMenu(servicePages),...UTILITY_MENU],[servicePages]);
+ const activeUtility=utilityMenu.find(item=>item.to===pathname||item.children.some(c=>c.to===pathname))?.name||'';
  function closeMenu(){setMenu(false);setOpenRange('')}
  // A clicked link keeps focus, and the panel opens on focus for keyboard users, so
  // without this the menu you just left stays open beside the one you move to.
@@ -176,7 +182,7 @@ function Header({count,products}:{count:number;products:Product[]}){
      </div>;
     })}
     {/* Not product ranges, so they sit apart on the right and stay out of the admin's categories. */}
-    {SERVICE_MENU.map(item=>{
+    {utilityMenu.map(item=>{
      const open=openRange===item.name;
      const current=activeUtility===item.name;
      // A caret over an empty panel is a promise of nothing, so an entry with
@@ -202,9 +208,6 @@ function Header({count,products}:{count:number;products:Product[]}){
 }
 
 function Footer(){
- // The first few navigation categories, so the footer follows the admin too
- // rather than the first five names of a constant.
- const footerCategories=navigationCategories(useCategories()).slice(0,5);
  // Written in the admin under Settings → Store details. The fallbacks are the
  // words that used to be in this template, so the footer never renders empty.
  const details=useStoreDetails();
@@ -215,23 +218,9 @@ function Footer(){
  const lines=(text:string)=>text.split('\n').map((line,index)=><span key={index}>{index>0&&<br/>}{line}</span>);
  return <footer className="site-footer">
   <div className="footer-inner">
-   <div>
+   <div className="footer-brand">
     <Link className="wordmark" to="/" aria-label="3D Evolution, home"><img src="/3d-evolution-logo.png" alt="3D Evolution" width="830" height="252"/></Link>
     <p>{lines(tagline)}</p>
-   </div>
-   <div>
-    <h3>Shop</h3>
-    {footerCategories.map(category=><Link key={category.slug} to={`/category/${category.slug}`}>{category.name}</Link>)}
-   </div>
-   <div>
-    <h3>Your order</h3>
-    <Link to="/bag">Shopping bag</Link>
-    <Link to="/account">Your orders</Link>
-    <Link to="/checkout">Checkout</Link>
-    <Link to="/policies/shipping">Shipping and delivery</Link>
-    <Link to="/blog">Blog</Link>
-    <Link to="/about">About us</Link>
-    <Link to="/contact">Contact us</Link>
    </div>
    <div className="footer-note">
     <h3>Contact</h3>
@@ -605,7 +594,7 @@ export default function App(){
   <Header count={validBag.reduce((total,line)=>total+line.quantity,0)} products={products}/>
   <div id="content">
    {pathname!=='/signin'&&loading&&!products.length
-    ? <div className="loading-state" role="status"><PrintCube label="Warming up the shop…"/></div>
+    ? <StorefrontSkeleton pathname={pathname}/>
     : pathname!=='/signin'&&error&&!products.length
      ? <div className="empty-state" role="alert"><h1>We couldn’t load the shop.</h1><p>{error}</p>
         <button className="button" onClick={retry}>Try again</button></div>

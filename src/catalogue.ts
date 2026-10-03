@@ -45,17 +45,17 @@ export const CATEGORY_TINTS:Record<string,{ink:string;wash:string}>={
 
 /** Services and support sit apart from the product ranges: they are not categories,
  *  so they stay out of the product ranges and out of the shop's category filter. */
-export const SERVICE_MENU:{name:string;to:string;children:{label:string;to:string}[]}[]=[
- {name:'Services',to:'/services/3d-printing',children:[
-  {label:'3D Print',to:'/services/3d-printing'},
-  {label:'Design',to:'/services/design'},
- ]},
- {name:'Support',to:'/support/technical',children:[
-  {label:'Tech Support',to:'/support/technical'},
-  {label:'Sales Support',to:'/support/sales'},
- ]},
- // No children: it is one page, so it sits in the bar as a plain link rather
- // than a menu with a single item behind a caret.
+/** The fixed right-hand entries.
+ *
+ *  Services and Support are no longer here: those pages are written in the
+ *  admin, so their menus are built from /api/v1/pages/ by serviceMenu() and a
+ *  page added there appears in the bar without a deploy. Blog and Contact are
+ *  routes in the app rather than content rows, so they stay.
+ *
+ *  No children: each is one page, so it sits in the bar as a plain link rather
+ *  than a menu with a single item behind a caret.
+ */
+export const UTILITY_MENU:{name:string;to:string;children:{label:string;to:string}[]}[]=[
  {name:'Blog',to:'/blog',children:[]},
  {name:'Contact',to:'/contact',children:[]},
 ];

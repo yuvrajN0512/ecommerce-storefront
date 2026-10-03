@@ -1,5 +1,6 @@
 import {useCallback,useEffect,useMemo,useState,type FormEvent} from 'react';
 import {ArrowClockwise,ArrowRight,ClipboardText,ImageSquare,MagnifyingGlass,Package,X} from '@phosphor-icons/react';
+import {SkeletonTable} from './components/Skeleton';
 import './AdminInventoryManager.css';
 
 type Api=<T>(path:string,method?:string,body?:unknown)=>Promise<T>;
@@ -195,7 +196,10 @@ export function AdminInventoryManager({api,refresh}:{api:Api;refresh:number}){
     <span>{loading?'Updating…':`Page ${page}`}</span>
    </p>}
 
-   {rows.length?<div className="yinv-table-wrap">
+   {loading&&!rows.length
+    ? <SkeletonTable wrapClassName="yinv-table-wrap" rows={8}
+                     headings={['Product','SKU','Unavailable','Committed','Available','On hand','Incoming','']}/>
+    : rows.length?<div className="yinv-table-wrap">
     <table>
      <thead><tr>
       <th>Product</th><th>SKU</th>
@@ -245,7 +249,7 @@ export function AdminInventoryManager({api,refresh}:{api:Api;refresh:number}){
     </table>
    </div>:<div className="yinv-empty">
     <Package size={31}/>
-    <strong>{loading?'Loading stock…':'No variants found'}</strong>
+    <strong>No variants found</strong>
     <p>Try another view, or add variants to a product.</p>
    </div>}
 

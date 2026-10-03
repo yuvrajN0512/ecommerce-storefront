@@ -1,0 +1,47 @@
+/* The offer strip above the hero.
+   One line of plain text running continuously across the brand red. No pills,
+   no buttons and one weight throughout: it is a line to be read on the way
+   past, not a second hero competing with the one below it. */
+.offer-strip{display:flex;align-items:center;gap:6px;background:var(--red);color:#fff;
+ padding-right:10px;overflow:hidden}
+
+.offer-marquee{flex:1;min-width:0;overflow:hidden;
+ /* The text fades out at both edges instead of being chopped off mid-letter
+    against the bar's end. */
+ -webkit-mask-image:linear-gradient(90deg,transparent,#000 28px,#000 calc(100% - 28px),transparent);
+ mask-image:linear-gradient(90deg,transparent,#000 28px,#000 calc(100% - 28px),transparent)}
+
+/* Two copies of the list side by side. Sliding exactly -50% puts the second
+   copy where the first started, so the restart is invisible. */
+.offer-track{display:flex;width:max-content;animation:offer-run linear infinite}
+.offer-run{display:flex;align-items:center;flex:none}
+@keyframes offer-run{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+
+.offer-strip.is-paused .offer-track{animation-play-state:paused}
+
+.offer-item{flex:none;padding:10px 0;margin-right:34px;color:inherit;white-space:nowrap;
+ font-size:13px;font-weight:500;letter-spacing:.01em}
+/* A dot between offers, so two of them do not read as one sentence. */
+.offer-item::after{content:'';display:inline-block;position:relative;top:-3px;margin-left:34px;
+ width:4px;height:4px;border-radius:50%;background:rgba(255,255,255,.5)}
+a.offer-item:hover{text-decoration:underline;text-underline-offset:3px}
+
+.offer-pause{display:grid;place-items:center;flex:none;width:24px;height:24px;border-radius:50%;
+ background:rgba(255,255,255,.14);color:#fff;transition:background .15s}
+.offer-pause:hover{background:rgba(255,255,255,.26)}
+
+@media(max-width:640px){
+ .offer-item{font-size:12px;margin-right:24px}
+ .offer-item::after{margin-left:24px}
+}
+
+/* Moving text is exactly what this setting is for: the strip stops and becomes
+   a row the visitor scrolls themselves, rather than running on its own. */
+@media(prefers-reduced-motion:reduce){
+ .offer-track{animation:none}
+ /* With nothing moving, the seam filler is just the offers printed twice. */
+ .offer-run[aria-hidden]{display:none}
+ .offer-marquee{overflow-x:auto;scrollbar-width:none}
+ .offer-marquee::-webkit-scrollbar{display:none}
+ .offer-pause{display:none}
+}

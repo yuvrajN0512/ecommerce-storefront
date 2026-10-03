@@ -17,6 +17,7 @@ import {
   Truck,
   WarningCircle,
 } from "@phosphor-icons/react";
+import { SkeletonTable } from "./components/Skeleton";
 import "./AdminOrderManager.css";
 
 type Api = <T>(path: string, method?: string, body?: unknown) => Promise<T>;
@@ -1240,7 +1241,23 @@ export function OrderManager({
               <strong>{count.toLocaleString("en-IN")} orders</strong>
               <span>{loading ? "Updating…" : `Page ${page}`}</span>
             </div>
-            {rows.length ? (
+            {loading && !rows.length ? (
+              <SkeletonTable
+                wrapClassName="yorders-table-wrap"
+                rows={8}
+                headings={[
+                  "",
+                  "Order",
+                  "Date",
+                  "Customer",
+                  "Total",
+                  "Payment",
+                  "Fulfilment",
+                  "Items",
+                  "",
+                ]}
+              />
+            ) : rows.length ? (
               <div className="yorders-table-wrap">
                 <table>
                   <thead>
@@ -1339,11 +1356,7 @@ export function OrderManager({
               <div className="yorders-empty">
                 <ClipboardText size={32} />
                 <strong>
-                  {loading
-                    ? "Loading orders…"
-                    : count
-                      ? "No orders on this page"
-                      : "No matching orders"}
+                  {count ? "No orders on this page" : "No matching orders"}
                 </strong>
                 <p>
                   {search || view !== "all" || payment || method

@@ -6,10 +6,10 @@ import './AdminStorefrontManager.css';
 type Api=<T>(path:string,method?:string,body?:unknown)=>Promise<T>;
 type Page<T>={count:number;next:string|null;results:T[]};
 type Banner={id:number;title:string;subtitle:string;eyebrow:string;button_label:string;
- placement:'hero'|'promo';section:string;image:string|null;image_url:string;link_url:string;
+ placement:'offer'|'hero'|'promo';section:string;image:string|null;image_url:string;link_url:string;
  is_active:boolean;sort_order:number};
 type Draft={title:string;subtitle:string;eyebrow:string;button_label:string;
- placement:'hero'|'promo';section:string;image_url:string;link_url:string;
+ placement:'offer'|'hero'|'promo';section:string;image_url:string;link_url:string;
  is_active:boolean;sort_order:string};
 
 /** The homepage slots a promotional strip can sit in, in page order.
@@ -28,20 +28,24 @@ const SLOTS=[
 ] as const;
 const slotLabel=(key:string)=>SLOTS.find(([value])=>value===key)?.[1]??key;
 
-/** The two kinds of storefront banner, as saved views. */
+type Placement='offer'|'hero'|'promo';
+
+/** The three kinds of storefront banner, as saved views, in the order they
+ *  appear down the homepage: the offer strip sits above the hero. */
 const VIEWS=[
+ {key:'offer',label:'Offer strip'},
  {key:'hero',label:'Hero carousel'},
  {key:'promo',label:'Promotional strips'},
 ] as const;
 
-const blank=(placement:'hero'|'promo'):Draft=>({
+const blank=(placement:'offer'|'hero'|'promo'):Draft=>({
  title:'',subtitle:'',eyebrow:'',button_label:'Shop now',placement,
  section:'categories',image_url:'',link_url:'',is_active:false,sort_order:'0',
 });
 
 export function AdminStorefrontManager({api,canManage=true}:{api:Api;canManage?:boolean}){
  const [rows,setRows]=useState<Banner[]>([]);
- const [view,setView]=useState<'hero'|'promo'>('hero');
+ const [view,setView]=useState<Placement>('hero');
  const [search,setSearch]=useState('');
  const [picked,setPicked]=useState<number[]>([]);
  const [selectedId,setSelectedId]=useState<number|null>(null),[draft,setDraft]=useState<Draft>(blank('hero'));
@@ -205,7 +209,8 @@ export function AdminStorefrontManager({api,canManage=true}:{api:Api;canManage?:
       <section className="ystore-card">
        <h4>Placement</h4>
        <label>Kind
-        <select disabled={!canManage} value={draft.placement} onChange={event=>setDraft({...draft,placement:event.target.value as 'hero'|'promo'})}>
+        <select disabled={!canManage} value={draft.placement} onChange={event=>setDraft({...draft,placement:event.target.value as Placement})}>
+         <option value="offer">Offer strip (above the hero)</option>
          <option value="hero">Hero carousel</option>
          <option value="promo">Promotional strip</option>
         </select>

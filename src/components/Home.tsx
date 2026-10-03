@@ -4,6 +4,7 @@ import {ArrowRight} from '@phosphor-icons/react';
 import type {Product} from '../types/catalog';
 import {ProductCard} from './ProductCard';
 import {HeroBanner} from './HeroBanner';
+import {OfferStrip} from './OfferStrip';
 import {PromoSlot} from './PromoBanner';
 import {usePromoBanners} from '../hooks/usePromoBanners';
 import {useCategories} from '../hooks/useCategories';
@@ -77,6 +78,8 @@ export function Home({products}:{products:Product[]}){
  return <main>
   {/* the banner carries artwork only, so the page heading lives here for search and screen readers */}
   <h1 className="sr-only">3D Evolution — 3D printers, resin, filament and maker supplies in India</h1>
+  {/* Whatever offer is running, above the hero rather than inside it. */}
+  <OfferStrip/>
   <HeroBanner/>
 
 

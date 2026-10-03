@@ -1,5 +1,6 @@
 import {useEffect,useState,type FormEvent} from 'react';
 import {ArrowLeft,MagnifyingGlass,MapPin,Phone,Receipt,Users} from '@phosphor-icons/react';
+import {SkeletonTable} from './components/Skeleton';
 import './AdminCustomersManager.css';
 
 type Api=<T>(path:string,method?:string,body?:unknown)=>Promise<T>;
@@ -83,7 +84,10 @@ export function AdminCustomersManager({api}:{api:Api}){
     <span>{loading?'Updating…':'Mobile numbers are masked until a customer is opened'}</span>
    </p>
 
-   {rows.length?<div className="ycust-table-wrap">
+   {loading&&!rows.length
+    ? <SkeletonTable wrapClassName="ycust-table-wrap"
+                     headings={['Customer','Mobile','Location','Orders','Amount spent','Refunded','Last order']}/>
+    : rows.length?<div className="ycust-table-wrap">
     <table>
      <thead><tr>
       <th>Customer</th><th>Mobile</th><th>Location</th>
@@ -105,7 +109,7 @@ export function AdminCustomersManager({api}:{api:Api}){
       <td className="ycust-muted">{date(row.last_order_at)}</td>
      </tr>)}</tbody>
     </table>
-   </div>:<div className="adm-empty"><Users size={28}/><p>{loading?'Loading customers…':'No customers found.'}</p></div>}
+   </div>:<div className="adm-empty"><Users size={28}/><p>No customers found.</p></div>}
   </section>
  </div>;
 }
