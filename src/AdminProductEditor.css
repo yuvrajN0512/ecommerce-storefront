@@ -27,3 +27,4 @@
    number of units physically on the shelf. */
 .yeditor-committed{display:block;margin-top:2px;font-size:10.5px;color:#9a9a9a}
  .yeditor-dropdown-field{display:grid;gap:7px;margin-bottom:16px;font-size:11px;font-weight:650;color:#4c4c4c}
+.yeditor-category-field .adm-dropdown-list{position:relative;top:auto;left:auto;right:auto;margin-top:5px;max-height:250px}

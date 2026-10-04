@@ -7,4 +7,6 @@
 .adm-dropdown-list{position:absolute;top:calc(100% + 5px);left:0;right:0;z-index:45;max-height:min(320px,40vh);overflow-y:auto;padding:5px;border:1px solid #e2e2e2;border-radius:9px;background:#fff;box-shadow:0 14px 32px #1717171c}
 .adm-dropdown-list button{display:block;width:100%;padding:9px 10px;border:0;border-radius:6px;background:#fff;color:var(--adm-ink,#303030);text-align:left;font-size:12px;cursor:pointer}
 .adm-dropdown-list button:hover,.adm-dropdown-list button.selected{background:#fff1e9;color:var(--adm-accent,#c3330f)}
+.adm-dropdown-list .adm-dropdown-child{padding-left:25px;color:#666}
+.adm-dropdown-list .adm-dropdown-child::before{content:'↳';margin-right:8px;color:#999}
 @media(max-width:700px){.adm-dropdown-trigger{min-height:44px}.adm-dropdown-list{max-height:min(300px,45vh)}}

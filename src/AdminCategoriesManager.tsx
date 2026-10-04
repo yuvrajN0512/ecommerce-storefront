@@ -30,6 +30,7 @@ export function AdminCategoriesManager({api,canManage=true}:{api:Api;canManage?:
  const [categories,setCategories]=useState<Category[]>([]);
  const [selectedId,setSelectedId]=useState<number|null>(null),[draft,setDraft]=useState<Draft>(blank);
  const [open,setOpen]=useState(false);
+ const [showCategoryImage,setShowCategoryImage]=useState(false);
  const [view,setView]=useState<string>('all'),[sort,setSort]=useState<string>('name');
  const [search,setSearch]=useState('');
  const [picked,setPicked]=useState<number[]>([]);
@@ -85,6 +86,7 @@ export function AdminCategoriesManager({api,canManage=true}:{api:Api;canManage?:
 
  function start(item?:Category,parentId?:number){
   setSelectedId(item?.id??null);
+  setShowCategoryImage(Boolean(item?.image_url));
   setDraft(item?{name:item.name,slug:item.slug,parent:item.parent?String(item.parent):'',brand_filter:item.brand_filter||'',description:item.description,sort_order:String(item.sort_order),is_active:item.is_active,show_in_navigation:item.show_in_navigation,image_url:item.image_url||'',headline:item.headline||'',eyebrow:item.eyebrow||'',seo_title:item.seo_title||'',seo_description:item.seo_description||''}:{...blank,parent:parentId?String(parentId):''});
   setOpen(true);setError('');setNotice('');window.scrollTo(0,0);
  }
@@ -220,13 +222,15 @@ export function AdminCategoriesManager({api,canManage=true}:{api:Api;canManage?:
        <label className="ycat-check"><input type="checkbox" disabled={!canManage} checked={draft.show_in_navigation} onChange={event=>setDraft({...draft,show_in_navigation:event.target.checked})}/> Show in navigation</label>
       </section>
       <section className="ycat-card">
-       <h4>Category image</h4>
+       <h4>Category image {draft.parent&&<span className="ycat-optional">optional</span>}</h4>
        {canManage
-        ? <AdminImageField label="Image" folder="categories" value={draft.image_url} onChange={url=>setDraft({...draft,image_url:url})}/>
+        ? !draft.parent||showCategoryImage||draft.image_url
+         ? <AdminImageField label="Image" folder="categories" value={draft.image_url} onChange={url=>setDraft({...draft,image_url:url})}/>
+         : <button type="button" className="ycat-add-image" onClick={()=>setShowCategoryImage(true)}>Add image (optional)</button>
         : draft.image_url
          ? <img src={draft.image_url} alt={draft.name} style={{maxWidth:'100%',borderRadius:8}}/>
          : <p className="ycat-help">No image</p>}
-       <p className="ycat-help">Used for the homepage tile and the category page. Without one the tile falls back to a photograph of something in the category.</p>
+       <p className="ycat-help">{draft.parent?'Subcategories can be saved without an image.':'Used for the homepage tile and the category page. Without one the tile falls back to a photograph of something in the category.'}</p>
       </section>
       <section className="ycat-card">
        <h4>Organization</h4>

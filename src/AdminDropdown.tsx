@@ -2,7 +2,7 @@ import {useEffect,useRef,useState} from 'react';
 import {CaretDown} from '@phosphor-icons/react';
 import './AdminDropdown.css';
 
-type Option={value:string;label:string};
+type Option={value:string;label:string;depth?:number};
 
 /** Browser-native select popups can flip upward near the bottom of a form.
  *  This menu stays attached below its field and scrolls when it is long. */
@@ -30,7 +30,7 @@ export function AdminDropdown({label,value,options,onChange,disabled=false}:{lab
    <span>{selected}</span><CaretDown size={14} aria-hidden="true"/>
   </button>
   {open&&<div className="adm-dropdown-list" role="menu" aria-label={label}>
-   {options.map(option=><button type="button" key={option.value} role="menuitemradio" aria-checked={option.value===value} className={option.value===value?'selected':''}
+   {options.map(option=><button type="button" key={option.value} role="menuitemradio" aria-checked={option.value===value} className={`${option.value===value?'selected':''}${option.depth?' adm-dropdown-child':''}`}
     onClick={()=>{onChange(option.value);setOpen(false)}}>{option.label}</button>)}
   </div>}
  </div>;
