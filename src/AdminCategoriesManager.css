@@ -35,7 +35,7 @@
 .ycat-bulk button:disabled{opacity:.5;cursor:default}
 
 .ycat-table-wrap{overflow-x:auto}
-.ycat table{width:100%;min-width:820px;border-collapse:collapse;text-align:left}
+.ycat table{width:100%;min-width:980px;border-collapse:collapse;text-align:left}
 .ycat th{font-size:12px;font-weight:600;color:#8f8f8f;background:#f8f8f8;padding:13px}
 .ycat td{font-size:13px;padding:12px 13px;border-bottom:1px solid #efefef;white-space:nowrap}
 .ycat tbody tr:hover td{background:#fafafa}
@@ -51,6 +51,15 @@
 .ycat-title strong{font-size:13px;font-weight:600;color:#2f2f2f}
 .ycat-title:hover strong{text-decoration:underline}
 .ycat-title .ycat-icon{width:34px;height:34px;border-radius:8px}
+.ycat-type{font-size:10px;color:#8c8c8c;font-weight:500}
+.ycat-parent-note{margin:7px 0 0;color:#777;font-size:12px}
+.ycat-card-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+.ycat-card-heading h4{margin:0}
+.ycat-card-heading button{display:inline-flex;align-items:center;gap:5px;color:#c3330f;font-size:12px;font-weight:600}
+.ycat-children{display:grid;gap:7px}
+.ycat-children button{display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:left;padding:10px 12px;border:1px solid #e8e8e8;border-radius:7px;background:#fff;color:#3a3a3a;font-size:12px}
+.ycat-children button:hover{border-color:#c3330f}
+.ycat-children small{color:#888;font-size:11px}
 
 /* Editor: fields in the main column, decisions in cards down the side. */
 .ycat-page{max-width:1080px}

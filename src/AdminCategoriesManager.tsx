@@ -82,11 +82,26 @@ export function AdminCategoriesManager({api,canManage=true}:{api:Api;canManage?:
  function toggleAll(){setPicked(allShown?[]:visible.map(item=>item.id))}
  function togglePick(id:number){setPicked(current=>current.includes(id)?current.filter(value=>value!==id):[...current,id])}
 
- function start(item?:Category){
+ function start(item?:Category,parentId?:number){
   setSelectedId(item?.id??null);
-  setDraft(item?{name:item.name,slug:item.slug,parent:item.parent?String(item.parent):'',description:item.description,sort_order:String(item.sort_order),is_active:item.is_active,show_in_navigation:item.show_in_navigation,image_url:item.image_url||'',headline:item.headline||'',eyebrow:item.eyebrow||'',seo_title:item.seo_title||'',seo_description:item.seo_description||''}:blank);
+  setDraft(item?{name:item.name,slug:item.slug,parent:item.parent?String(item.parent):'',description:item.description,sort_order:String(item.sort_order),is_active:item.is_active,show_in_navigation:item.show_in_navigation,image_url:item.image_url||'',headline:item.headline||'',eyebrow:item.eyebrow||'',seo_title:item.seo_title||'',seo_description:item.seo_description||''}:{...blank,parent:parentId?String(parentId):''});
   setOpen(true);setError('');setNotice('');window.scrollTo(0,0);
  }
+
+ // Keep parent choices in the same branch of the tree. The API also rejects
+ // cycles, but excluding descendants makes invalid choices impossible here.
+ const parentChoices=useMemo(()=>{
+  if(selectedId===null)return categories;
+  const excluded=new Set<number>([selectedId]);
+  let changed=true;
+  while(changed){
+   changed=false;
+   for(const item of categories)if(item.parent!==null&&excluded.has(item.parent)&&!excluded.has(item.id)){
+    excluded.add(item.id);changed=true;
+   }
+  }
+  return categories.filter(item=>!excluded.has(item.id));
+ },[categories,selectedId]);
 
  async function save(event:FormEvent){
   event.preventDefault();setBusy(true);setError('');
@@ -164,7 +179,7 @@ export function AdminCategoriesManager({api,canManage=true}:{api:Api;canManage?:
  if(open)return <div className="ycat">
   <section className="ycat-page" aria-label={selectedId?'Edit category':'Add category'}>
    <button type="button" className="ycat-back" onClick={()=>setOpen(false)}><ArrowLeft size={16}/> Categories</button>
-   <div className="ycat-dialog-head"><div><h3>{selectedId?draft.name||'Edit category':'Add category'}</h3></div></div>
+   <div className="ycat-dialog-head"><div><h3>{selectedId?draft.name||'Edit category':draft.parent?'Add subcategory':'Add category'}</h3>{draft.parent&&<p className="ycat-parent-note">Under {categories.find(item=>item.id===Number(draft.parent))?.name||'category'}</p>}</div></div>
    {error&&<p className="adm-alert" role="alert">{error}</p>}
    <form onSubmit={save}>
     {/* Shopify's editor shape: the record's own fields in the main column,
@@ -176,6 +191,9 @@ export function AdminCategoriesManager({api,canManage=true}:{api:Api;canManage?:
        <label>Name<input required maxLength={100} disabled={!canManage} value={draft.name} onChange={event=>setDraft({...draft,name:event.target.value})} placeholder="Resin printers"/></label>
        <label>Description<textarea disabled={!canManage} value={draft.description} onChange={event=>setDraft({...draft,description:event.target.value})} rows={4}/></label>
       </section>
+      {selectedId!==null&&<section className="ycat-card"><div className="ycat-card-heading"><h4>Subcategories</h4>{canManage&&<button type="button" onClick={()=>start(undefined,selectedId)}><Plus size={15}/> Add subcategory</button>}</div>
+       {categories.filter(item=>item.parent===selectedId).length? <div className="ycat-children">{categories.filter(item=>item.parent===selectedId).map(item=><button type="button" key={item.id} onClick={()=>start(item)}><span>{item.name}</span><small>{item.product_count??0} products · {item.is_active?'Active':'Hidden'}</small></button>)}</div>:<p className="ycat-help">No subcategories yet.</p>}
+      </section>}
       <section className="ycat-card">
        <h4>Storefront page</h4>
        {/* These three were model fields the admin never exposed, so the tile on
@@ -213,7 +231,7 @@ export function AdminCategoriesManager({api,canManage=true}:{api:Api;canManage?:
        <label>Parent category
         <select disabled={!canManage} value={draft.parent} onChange={event=>setDraft({...draft,parent:event.target.value})}>
          <option value="">Top level</option>
-         {categories.filter(item=>item.id!==selectedId).map(item=><option key={item.id} value={item.id}>{path(item)}</option>)}
+         {parentChoices.map(item=><option key={item.id} value={item.id}>{path(item)}</option>)}
         </select>
        </label>
        <label>Display order<input type="number" min="0" disabled={!canManage} value={draft.sort_order} onChange={event=>setDraft({...draft,sort_order:event.target.value})}/></label>
@@ -271,7 +289,7 @@ export function AdminCategoriesManager({api,canManage=true}:{api:Api;canManage?:
      <thead><tr>
       {canManage&&<th className="ycat-tick"><input type="checkbox" aria-label="Select all categories" checked={allShown} onChange={toggleAll}/></th>}
       <th>Category</th><th>Handle</th><th>Parent</th>
-      <th className="ycat-num">Products</th><th>Navigation</th><th>Status</th><th></th>
+      <th className="ycat-num">Products</th><th className="ycat-num">Subcategories</th><th>Navigation</th><th>Status</th><th></th>
      </tr></thead>
      <tbody>{visible.map(item=>{
       const parent=categories.find(cat=>cat.id===item.parent);
@@ -280,15 +298,16 @@ export function AdminCategoriesManager({api,canManage=true}:{api:Api;canManage?:
        <td>
         <button className="ycat-title" onClick={()=>start(item)}>
          <span className="ycat-icon"><Folder size={18}/></span>
-         <strong>{item.name}</strong>
+         <strong>{item.name}</strong>{item.parent!==null&&<small className="ycat-type">Subcategory</small>}
         </button>
        </td>
        <td><code>/{item.slug}</code></td>
        <td className="ycat-muted">{parent?parent.name:'—'}</td>
        <td className="ycat-num">{item.product_count??0}</td>
+       <td className="ycat-num">{item.child_count??0}</td>
        <td className="ycat-muted">{item.show_in_navigation?'Shown':'—'}</td>
        <td><span className={`ycat-state ${item.is_active?'active':'draft'}`}>{item.is_active?'Active':'Hidden'}</span></td>
-       <td>{canManage&&<div className="ycat-row-actions"><button className="ycat-text-button" onClick={()=>void toggle(item)}>{item.is_active?'Hide':'Show'}</button><button className="ycat-text-button" disabled={busy} onClick={()=>void remove(item)}><Trash size={14}/> Delete</button></div>}</td>
+       <td>{canManage&&<div className="ycat-row-actions"><button className="ycat-text-button" onClick={()=>start(undefined,item.id)}><Plus size={14}/> Add subcategory</button><button className="ycat-text-button" onClick={()=>void toggle(item)}>{item.is_active?'Hide':'Show'}</button><button className="ycat-text-button" disabled={busy} onClick={()=>void remove(item)}><Trash size={14}/> Delete</button></div>}</td>
       </tr>;
      })}</tbody>
     </table>

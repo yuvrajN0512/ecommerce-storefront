@@ -1,5 +1,9 @@
 # Prototype Instructions
 
+## Admin subcategories (4 October 2026)
+
+Keep subcategories manageable from their parent category editor and the category list. A new child must start with its parent selected. Show the child count in the list, exclude descendants from an edited category's parent choices, and show parent names when selecting a product category.
+
 ## Optional product colour (4 October 2026)
 
 The admin product form must allow products without a colour name or swatch. Show the swatch editor only when a colour name is entered, and clear the swatch when the colour name is removed.
