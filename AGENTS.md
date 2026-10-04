@@ -1,5 +1,9 @@
 # Prototype Instructions
 
+## Storefront navigation hover (4 October 2026)
+
+Do not draw an orange underline under storefront navigation links on hover. Use orange text for hover, keyboard focus and the current page instead.
+
 ## Product listing filter decision (4 October 2026)
 
 Remove the visible Brand/All brands filter from every storefront product listing. Keep brand links from the home page working through their URL parameter, so a customer who selects a brand tile still sees those products. Price and Sort filters remain visible.
