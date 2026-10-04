@@ -61,13 +61,13 @@ export function Home({products}:{products:Product[]}){
   *
   *  These used to come from the `CATEGORIES` constant in catalogue.ts, so a
   *  category added, renamed or hidden in the admin changed nothing here. They
-  *  are the active categories now, in the admin's own display order, and every
+  *  are the active parent categories now, in the admin's own display order, and every
   *  tile opens that category's landing page — which is admin-managed too, and
   *  says so plainly when nothing has been assigned to it yet.
   *
   *  Artwork falls back the way it always did: the admin's own image first, then
   *  a local override, then a photograph of something in the category. */
- const categoryTiles=useMemo(()=>categories.map(category=>{
+ const categoryTiles=useMemo(()=>categories.filter(category=>category.parent===null).map(category=>{
   const inRange=categoryProducts(category,products);
   const image=category.image_url||CATEGORY_IMAGES[category.name]
    ||(inRange.find(item=>item.in_stock&&item.image)||inRange[0])?.image||'';
