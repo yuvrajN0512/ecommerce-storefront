@@ -241,14 +241,14 @@ function Footer(){
 }
 
 /** A storefront filter with its menu anchored below the field at every width. */
-function ShopFilter({label,value,options,onChange}:{label:string;value:string;options:[string,string][];onChange:(value:string)=>void}){
+function ShopFilter({label,value,options,onChange,isOpen,onToggle}:{label:string;value:string;options:[string,string][];onChange:(value:string)=>void;isOpen:boolean;onToggle:()=>void}){
  const selected=options.find(([key])=>key===value)?.[1]||options[0][1];
- return <details className="shop-filter">
-  <summary aria-label={label}>{selected}<CaretDown size={14} aria-hidden="true"/></summary>
+ return <details className="shop-filter" open={isOpen}>
+  <summary aria-label={label} onClick={event=>{event.preventDefault();onToggle()}}>{selected}<CaretDown size={14} aria-hidden="true"/></summary>
   <div className="shop-filter-menu" role="group" aria-label={label}>
    {options.map(([key,name])=><button key={key} type="button" className={key===value?'selected':''}
     aria-current={key===value?'true':undefined}
-    onClick={event=>{onChange(key);event.currentTarget.closest('details')?.removeAttribute('open')}}>{name}</button>)}
+    onClick={()=>onChange(key)}>{name}</button>)}
   </div>
  </details>;
 }
@@ -256,6 +256,15 @@ function ShopFilter({label,value,options,onChange}:{label:string;value:string;op
 /** Catalogue browsing: search, category, brand and price, all reflected in the URL. */
 function Shop({products}:{products:Product[]}){
  const [params,setParams]=useSearchParams();
+ const [openFilter,setOpenFilter]=useState<'price'|'sort'|null>(null);
+ useEffect(()=>{
+  if(!openFilter)return;
+  const closeOutside=(event:PointerEvent)=>{if(!(event.target as Element).closest('.shop-filter'))setOpenFilter(null)};
+  const closeEscape=(event:KeyboardEvent)=>{if(event.key==='Escape')setOpenFilter(null)};
+  document.addEventListener('pointerdown',closeOutside);
+  document.addEventListener('keydown',closeEscape);
+  return()=>{document.removeEventListener('pointerdown',closeOutside);document.removeEventListener('keydown',closeEscape)};
+ },[openFilter]);
  const category=params.get('category')||'';
  const brand=params.get('brand')||'';
  const query=(params.get('q')||'').toLowerCase();
@@ -282,6 +291,7 @@ function Shop({products}:{products:Product[]}){
  const pageProducts=visible.slice((page-1)*24,page*24);
 
  function set(key:string,value:string){
+  setOpenFilter(null);
   const next=new URLSearchParams(params);
   if(value)next.set(key,value); else next.delete(key);
   next.delete('page');
@@ -302,10 +312,10 @@ function Shop({products}:{products:Product[]}){
   </div>
 
   <div className="shop-filters">
-   <ShopFilter label="Maximum price" value={String(maxPrice||'')} options={[
+   <ShopFilter label="Maximum price" value={String(maxPrice||'')} isOpen={openFilter==='price'} onToggle={()=>setOpenFilter(current=>current==='price'?null:'price')} options={[
     ['','Any price'],['2000','Under ₹2,000'],['10000','Under ₹10,000'],['50000','Under ₹50,000'],['100000','Under ₹1,00,000'],
    ]} onChange={value=>set('max',value)}/>
-   <ShopFilter label="Sort by" value={sort} options={[
+   <ShopFilter label="Sort by" value={sort} isOpen={openFilter==='sort'} onToggle={()=>setOpenFilter(current=>current==='sort'?null:'sort')} options={[
     ['featured','Featured'],['low','Price, low to high'],['high','Price, high to low'],['name','Name A–Z'],
    ]} onChange={value=>set('sort',value)}/>
    {/* maxPrice is a Number, so a bare && would render a literal 0 when unset */}

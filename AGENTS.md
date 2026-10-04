@@ -1,5 +1,9 @@
 # Prototype Instructions
 
+## Storefront filter menus (4 October 2026)
+
+On the shop page, Price and Sort dropdowns must be mutually exclusive. Opening one closes the other; Escape and clicking outside close the open menu.
+
 ## Admin subcategories (4 October 2026)
 
 Keep subcategories manageable from their parent category editor and the category list. A new child must start with its parent selected. Show the child count in the list, exclude descendants from an edited category's parent choices, and show parent names when selecting a product category.
