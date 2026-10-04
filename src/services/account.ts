@@ -1,5 +1,5 @@
 import {initializeApp,type FirebaseApp} from 'firebase/app';
-import {GoogleAuthProvider,getAuth,getRedirectResult,signInWithRedirect,signOut as firebaseSignOut} from 'firebase/auth';
+import {GoogleAuthProvider,createUserWithEmailAndPassword,getAuth,getRedirectResult,sendEmailVerification,sendPasswordResetEmail,signInWithEmailAndPassword,signInWithRedirect,signOut as firebaseSignOut} from 'firebase/auth';
 import {apiGet,apiPost} from './api';
 
 export type Account={authenticated:true;email:string;name:string;photo_url:string;mobile:string};
@@ -24,7 +24,7 @@ export const firebaseConfigured=Boolean(config.apiKey&&config.authDomain&&config
 
 let app:FirebaseApp|null=null;
 function firebase(){
- if(!firebaseConfigured)throw new Error('Google sign-in is not configured for this store yet.');
+ if(!firebaseConfigured)throw new Error('Customer sign-in is not configured for this store yet.');
  if(!app)app=initializeApp(config);
  return app;
 }
@@ -53,6 +53,31 @@ export async function signIn():Promise<void>{
  const provider=new GoogleAuthProvider();
  provider.setCustomParameters({prompt:'select_account'});
  await signInWithRedirect(auth,provider);
+}
+
+/** Exchange a verified Firebase email/password identity for the store session.
+ *  Passwords remain with Firebase and are never sent to our server. */
+export async function signInWithEmail(email:string,password:string):Promise<Account>{
+ const auth=getAuth(firebase());
+ try{
+  const result=await withTimeout(signInWithEmailAndPassword(auth,email,password),15,'Email sign-in');
+  await result.user.reload();
+  if(!result.user.emailVerified)throw new Error('Verify your email using the link Firebase sent you, then sign in again.');
+  return await apiPost<Account>('account/login/',{id_token:await result.user.getIdToken(true)});
+ }finally{await firebaseSignOut(auth).catch(()=>{/* The store session is authoritative. */})}
+}
+
+export async function createEmailAccount(email:string,password:string):Promise<void>{
+ const auth=getAuth(firebase());
+ try{
+  const result=await withTimeout(createUserWithEmailAndPassword(auth,email,password),15,'Account creation');
+  await sendEmailVerification(result.user);
+ }
+ finally{await firebaseSignOut(auth).catch(()=>{})}
+}
+
+export async function resetEmailPassword(email:string):Promise<void>{
+ await withTimeout(sendPasswordResetEmail(getAuth(firebase()),email),15,'Password reset');
 }
 
 /** Finish a sign-in that this page load is the return leg of.

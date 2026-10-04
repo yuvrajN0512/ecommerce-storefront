@@ -6,8 +6,9 @@ export type AccountState={
  ready:boolean;
  busy:boolean;
  error:string;
- // Navigates away to Google; the account arrives on the return leg.
+ // Google navigates away; email/password completes on this page.
  signIn:()=>Promise<null>;
+ signInEmail:(email:string,password:string)=>Promise<Account>;
  signOut:()=>Promise<void>;
 };
 

@@ -60,10 +60,8 @@ export function Checkout({products,bag,onPlaced}:{products:Product[];bag:BagLine
   <Link to="/bag" className="breadcrumb"><ArrowLeft size={18}/> Back to bag</Link>
   <div className="checkout-gate">
    <h1>Sign in to check out</h1>
-   <p>Your order, its updates and your delivery details are kept with your Google account. It takes one tap.</p>
-   {/* Through the sign-in page, so the Google redirect returns somewhere that
-       knows to send them back here afterwards. */}
-   <Link className="button" to="/signin?next=/checkout">Continue with Google</Link>
+   <p>Your order, its updates and your delivery details are kept with your account.</p>
+   <Link className="button" to="/signin?next=/checkout">Sign in or create account</Link>
    {accountError&&<p className="checkout-gate-error" role="alert">{accountError}</p>}
    <Link className="checkout-gate-back" to="/bag">Back to your bag</Link>
   </div>

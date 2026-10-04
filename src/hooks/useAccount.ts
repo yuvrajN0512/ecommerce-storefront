@@ -1,6 +1,6 @@
 import {useCallback,useEffect,useState} from 'react';
 import type {Account} from '../services/account';
-import {completeSignIn,getAccount,signIn as startSignIn,signOut as endSignOut} from '../services/account';
+import {completeSignIn,getAccount,signIn as startSignIn,signInWithEmail,signOut as endSignOut} from '../services/account';
 
 type State={account:Account|null;ready:boolean;busy:boolean;error:string};
 
@@ -55,5 +55,17 @@ export function useAccount(){
   setState({account:null,ready:true,busy:false,error:''});
  },[]);
 
- return {...state,signIn,signOut};
+ const signInEmail=useCallback(async(email:string,password:string)=>{
+  setState(current=>({...current,busy:true,error:''}));
+  try{
+   const account=await signInWithEmail(email,password);
+   setState({account,ready:true,busy:false,error:''});
+   return account;
+  }catch(error){
+   setState(current=>({...current,busy:false}));
+   throw error;
+  }
+ },[]);
+
+ return {...state,signIn,signInEmail,signOut};
 }

@@ -701,8 +701,10 @@ do nothing until some are filed under it with weights set.
 ## Sign-in is required to order (30 September 2026)
 
 This reverses the guest-checkout decision of 21 September, at the owner's
-request. Google sign-in through Firebase is the only method; there is no
-password and no phone sign-in.
+request. Firebase supports email/password sign-in as well as the original
+Google sign-in. Email/password registration sends a verification link; the
+server accepts only verified Firebase emails. Keep Google available for
+customers whose existing orders belong to their Google Firebase UID.
 
 A customer is a `Customer` row keyed on the **Firebase UID**, never the email.
 Google addresses can change, and matching on one would let a changed address

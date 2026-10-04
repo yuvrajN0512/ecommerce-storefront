@@ -44,8 +44,8 @@ export function Account(){
  if(!account)return <main className="page-wrap">
   <div className="account-gate">
    <h1>Your orders</h1>
-   <p>Sign in with the Google account you ordered with to see your order history.</p>
-   <Link className="button" to="/signin?next=/account">Continue with Google</Link>
+   <p>Sign in with the account you ordered with to see your order history.</p>
+   <Link className="button" to="/signin?next=/account">Sign in</Link>
    <Link className="account-gate-back" to="/shop">Browse the shop</Link>
   </div>
  </main>;
