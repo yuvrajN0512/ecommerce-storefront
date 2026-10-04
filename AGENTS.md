@@ -1,5 +1,9 @@
 # Prototype Instructions
 
+## Product listing filter decision (4 October 2026)
+
+Remove the visible Brand/All brands filter from every storefront product listing. Keep brand links from the home page working through their URL parameter, so a customer who selects a brand tile still sees those products. Price and Sort filters remain visible.
+
 ## Storefront strip, catalogue and staff session (4 October 2026)
 
 Keep the offer strip orange, with a continuous leftward text marquee and soft fades at both edges. The opening words should be visible when the strip first appears; pause it on hover or focus and retain a manual pause control. On All products, show Brand, Price and Sort menus below their controls, limit brands to the selected category, and paginate products. Deduplicate simultaneous public reads and keep successful public catalogue/content responses briefly in session storage. Never put staff or customer data or passwords in that cache. Staff sessions end after 30 minutes; clear transient client state on lock or sign-out and retain only the username for the next sign-in. Let the browser password manager handle password autofill.

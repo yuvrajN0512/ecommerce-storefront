@@ -263,7 +263,6 @@ function Shop({products}:{products:Product[]}){
  const maxPrice=Number(params.get('max')||0);
  const requestedPage=Math.max(1,Number(params.get('page'))||1);
 
- const brands=useMemo(()=>[...new Set(products.filter(p=>!category||p.category===category).map(p=>p.brand).filter(Boolean))].sort(),[products,category]);
  const visible=useMemo(()=>{
   let list=products.filter(product=>
    (!category||product.category===category)&&
@@ -303,7 +302,6 @@ function Shop({products}:{products:Product[]}){
   </div>
 
   <div className="shop-filters">
-   <ShopFilter label="Brand" value={brand} options={[['','All brands'],...brands.map(name=>[name,name] as [string,string])]} onChange={value=>set('brand',value)}/>
    <ShopFilter label="Maximum price" value={String(maxPrice||'')} options={[
     ['','Any price'],['2000','Under ₹2,000'],['10000','Under ₹10,000'],['50000','Under ₹50,000'],['100000','Under ₹1,00,000'],
    ]} onChange={value=>set('max',value)}/>
