@@ -13,6 +13,11 @@ export function AdminDropdown({label,value,options,onChange,disabled=false}:{lab
 
  useEffect(()=>{
   if(!open)return;
+  const menu=root.current?.querySelector('.adm-dropdown-list');
+  if(menu){
+   const overflow=menu.getBoundingClientRect().bottom-window.innerHeight+16;
+   if(overflow>0)window.scrollBy({top:overflow,behavior:'smooth'});
+  }
   const outside=(event:PointerEvent)=>{if(!root.current?.contains(event.target as Node))setOpen(false)};
   const escape=(event:KeyboardEvent)=>{if(event.key==='Escape'){setOpen(false);root.current?.querySelector('button')?.focus()}};
   document.addEventListener('pointerdown',outside);
