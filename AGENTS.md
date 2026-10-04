@@ -1,5 +1,9 @@
 # Prototype Instructions
 
+## Admin category dropdown direction (4 October 2026)
+
+Category and product editor dropdowns should open below their field, including on smaller screens. Use a scrollable menu for long category lists rather than a browser-native select popup that may flip upward.
+
 ## Existing storefront subcategories in admin (4 October 2026)
 
 The existing brand/material entries under storefront category navigation are editable child Category records in admin. Keep each child's `brand_filter` so its old `/shop?category=...&brand=...` link keeps working. The migration seeds these children from active catalogue products without changing `Product.category_ref`, which also affects shipping rates. New child categories without a brand filter use their own category page.

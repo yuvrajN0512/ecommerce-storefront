@@ -1,6 +1,7 @@
 import {useCallback,useEffect,useMemo,useState,type FormEvent} from 'react';
 import {ArrowLeft,Folder,MagnifyingGlass,Plus,Trash} from '@phosphor-icons/react';
 import {AdminImageField} from './AdminImageField';
+import {AdminDropdown} from './AdminDropdown';
 import './AdminCategoriesManager.css';
 
 type Api=<T>(path:string,method?:string,body?:unknown)=>Promise<T>;
@@ -229,12 +230,8 @@ export function AdminCategoriesManager({api,canManage=true}:{api:Api;canManage?:
       </section>
       <section className="ycat-card">
        <h4>Organization</h4>
-       <label>Parent category
-        <select disabled={!canManage} value={draft.parent} onChange={event=>setDraft({...draft,parent:event.target.value})}>
-         <option value="">Top level</option>
-         {parentChoices.map(item=><option key={item.id} value={item.id}>{path(item)}</option>)}
-        </select>
-       </label>
+       <div className="ycat-dropdown-field"><span>Parent category</span><AdminDropdown label="Parent category" disabled={!canManage} value={draft.parent} onChange={parent=>setDraft({...draft,parent})}
+        options={[{value:'',label:'Top level'},...parentChoices.map(item=>({value:String(item.id),label:path(item)}))]}/></div>
        {draft.parent&&<><label>Products with brand (optional)
         <input disabled={!canManage} value={draft.brand_filter} onChange={event=>setDraft({...draft,brand_filter:event.target.value})} placeholder="e.g. TinkerX PLA"/>
        </label><p className="ycat-help">Existing storefront submenu entries use this to show the matching products under their parent. Leave blank for a subcategory whose products you assign directly.</p></>}
@@ -273,9 +270,7 @@ export function AdminCategoriesManager({api,canManage=true}:{api:Api;canManage?:
      <MagnifyingGlass size={17}/>
      <input aria-label="Search categories" placeholder="Search and filter categories" value={search} onChange={event=>requery(()=>setSearch(event.target.value))}/>
     </label>
-    <select aria-label="Sort categories" value={sort} onChange={event=>requery(()=>setSort(event.target.value))}>
-     {SORTS.map(item=><option key={item.key} value={item.key}>{item.label}</option>)}
-    </select>
+    <AdminDropdown label="Sort categories" value={sort} onChange={value=>requery(()=>setSort(value))} options={SORTS.map(item=>({value:item.key,label:item.label}))}/>
    </div>
 
    {picked.length>0&&canManage&&<div className="ycat-bulk" role="status">

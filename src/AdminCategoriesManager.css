@@ -74,3 +74,5 @@
 @media(max-width:900px){
  .ycat-editor{grid-template-columns:minmax(0,1fr)}
 }
+.ycat-dropdown-field{display:grid;gap:7px;margin-bottom:13px;font-size:12px;font-weight:600;color:#5c5c5c}
+.ycat-filters .adm-dropdown{min-width:190px}
