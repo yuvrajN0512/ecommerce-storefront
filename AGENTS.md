@@ -1,5 +1,9 @@
 # Prototype Instructions
 
+## Optional product colour (4 October 2026)
+
+The admin product form must allow products without a colour name or swatch. Show the swatch editor only when a colour name is entered, and clear the swatch when the colour name is removed.
+
 ## Storefront navigation hover (4 October 2026)
 
 Do not draw an orange underline under storefront navigation links on hover. Use orange text for hover, keyboard focus and the current page instead.
