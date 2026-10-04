@@ -13,7 +13,8 @@ export type Product = {
 /** An active category, managed in the admin. `products` holds the ids assigned to
  *  it through `category_ref`. */
 export type Category = {
- name:string; slug:string; description:string; headline:string; image_url:string;
+ id:number; name:string; slug:string; parent:number|null; brand_filter:string;
+ description:string; headline:string; image_url:string;
  eyebrow:string; seo_title:string; seo_description:string; show_in_navigation:boolean; products:string[];
 };
 /** A bag line points at a product and the option chosen on it. */

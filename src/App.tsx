@@ -6,7 +6,7 @@ import {CategoryLanding} from './CategoryLanding';
 import {useCategories} from './hooks/useCategories';
 import {useStoreDetails} from './hooks/useStoreDetails';
 import {useTuckNav} from './hooks/useTuckNav';
-import {categoryBrands,navigationCategories} from './services/categories';
+import {navigationCategories} from './services/categories';
 import {getProducts} from './services/catalog';
 import {loadBag,saveBag} from './features/cart/storage';
 import {AddToBagProvider} from './features/cart/context';
@@ -79,7 +79,7 @@ function AccountButton(){
  </div>;
 }
 
-function Header({count,products}:{count:number;products:Product[]}){
+function Header({count}:{count:number}){
  const [menu,setMenu]=useState(false);
  // Which range is expanded in the drawer. Desktop opens on hover and ignores this.
  const [openRange,setOpenRange]=useState('');
@@ -93,12 +93,16 @@ function Header({count,products}:{count:number;products:Product[]}){
  // Which entry the visitor is inside, so the bar can mark it rather than looking
  // identical on every screen.
  const categories=useCategories();
- // The ranges in the bar, from the admin rather than the MENU constant. Each one
- // carries the makers actually stocked in it, so the dropdown cannot list a brand
- // the shop no longer sells.
+ // Both ranges and their subcategories come from the admin's category tree.
  const ranges=useMemo(()=>navigationCategories(categories).map(category=>({
-  name:category.name,slug:category.slug,children:categoryBrands(category,products),
- })),[categories,products]);
+  name:category.name,slug:category.slug,
+  children:categories.filter(child=>child.parent===category.id).map(child=>({
+   name:child.name,
+   to:child.brand_filter
+    ?`/shop?category=${encodeURIComponent(category.name)}&brand=${encodeURIComponent(child.brand_filter)}`
+    :`/category/${child.slug}`,
+  })),
+ })),[categories]);
  const activeCategory=new URLSearchParams(queryString).get('category')||'';
  // Services and Support are written in the admin, so the bar is built from what
  // the server publishes; Blog and Contact are app routes and stay fixed.
@@ -163,22 +167,21 @@ function Header({count,products}:{count:number;products:Product[]}){
      const open=openRange===range.slug;
      // Marked whether the visitor came via the range's landing page or the
      // shop filtered to it, since the dropdown still links to the latter.
-     const current=activeCategory===range.name||pathname===`/category/${range.slug}`;
+     const current=activeCategory===range.name||pathname===`/category/${range.slug}`||range.children.some(child=>child.to===pathname);
      return <div key={range.slug} className={`nav-range${open?' open':''}${current?' current':''}`}>
       <Link to={`/category/${range.slug}`} onClick={leave}
             aria-current={current?'page':undefined}>{range.name}</Link>
       {range.children.length>0&&<>
-       {/* Drawer-only control: the range name stays a link, this opens its brands.
+       {/* Drawer-only control: the range name stays a link, this opens its subcategories.
            Desktop hides it and keeps the hover dropdown. */}
        <button className="nav-range-toggle" type="button" aria-expanded={open}
-               aria-label={`${open?'Hide':'Show'} ${range.name} brands`}
+               aria-label={`${open?'Hide':'Show'} ${range.name} subcategories`}
                onClick={()=>setOpenRange(current=>current===range.slug?'':range.slug)}>
         <CaretDown size={14} weight="bold"/>
        </button>
        <div className="nav-submenu">
         {range.children.map(child=>
-         <Link key={child} onClick={leave}
-               to={`/shop?category=${encodeURIComponent(range.name)}&brand=${encodeURIComponent(child)}`}>{child}</Link>)}
+         <Link key={child.to} onClick={leave} to={child.to}>{child.name}</Link>)}
        </div>
       </>}
      </div>;
@@ -605,7 +608,7 @@ export default function App(){
   <a className="skip-link" href="#content">Skip to content</a>
   <ScrollReset/>
   <OfferStrip/>
-  <Header count={validBag.reduce((total,line)=>total+line.quantity,0)} products={products}/>
+  <Header count={validBag.reduce((total,line)=>total+line.quantity,0)}/>
   <div id="content">
    {pathname!=='/signin'&&loading&&!products.length
     ? <StorefrontSkeleton pathname={pathname}/>

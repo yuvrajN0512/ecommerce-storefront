@@ -5,10 +5,10 @@ import './AdminCategoriesManager.css';
 
 type Api=<T>(path:string,method?:string,body?:unknown)=>Promise<T>;
 type Page<T>={results:T[];next:string|null};
-type Category={id:number;name:string;slug:string;parent:number|null;description:string;sort_order:number;is_active:boolean;show_in_navigation:boolean;image_url:string;headline:string;eyebrow:string;seo_title:string;seo_description:string;product_count:number;child_count:number};
-type Draft={name:string;slug:string;parent:string;description:string;sort_order:string;is_active:boolean;show_in_navigation:boolean;image_url:string;headline:string;eyebrow:string;seo_title:string;seo_description:string};
+type Category={id:number;name:string;slug:string;parent:number|null;brand_filter:string;description:string;sort_order:number;is_active:boolean;show_in_navigation:boolean;image_url:string;headline:string;eyebrow:string;seo_title:string;seo_description:string;product_count:number;child_count:number};
+type Draft={name:string;slug:string;parent:string;brand_filter:string;description:string;sort_order:string;is_active:boolean;show_in_navigation:boolean;image_url:string;headline:string;eyebrow:string;seo_title:string;seo_description:string};
 
-const blank:Draft={name:'',slug:'',parent:'',description:'',sort_order:'0',is_active:true,show_in_navigation:false,image_url:'',headline:'',eyebrow:'',seo_title:'',seo_description:''};
+const blank:Draft={name:'',slug:'',parent:'',brand_filter:'',description:'',sort_order:'0',is_active:true,show_in_navigation:false,image_url:'',headline:'',eyebrow:'',seo_title:'',seo_description:''};
 const slugify=(value:string)=>value.toLowerCase().trim().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
 
 /** Saved views, as Shopify's resource lists carry them. */
@@ -84,7 +84,7 @@ export function AdminCategoriesManager({api,canManage=true}:{api:Api;canManage?:
 
  function start(item?:Category,parentId?:number){
   setSelectedId(item?.id??null);
-  setDraft(item?{name:item.name,slug:item.slug,parent:item.parent?String(item.parent):'',description:item.description,sort_order:String(item.sort_order),is_active:item.is_active,show_in_navigation:item.show_in_navigation,image_url:item.image_url||'',headline:item.headline||'',eyebrow:item.eyebrow||'',seo_title:item.seo_title||'',seo_description:item.seo_description||''}:{...blank,parent:parentId?String(parentId):''});
+  setDraft(item?{name:item.name,slug:item.slug,parent:item.parent?String(item.parent):'',brand_filter:item.brand_filter||'',description:item.description,sort_order:String(item.sort_order),is_active:item.is_active,show_in_navigation:item.show_in_navigation,image_url:item.image_url||'',headline:item.headline||'',eyebrow:item.eyebrow||'',seo_title:item.seo_title||'',seo_description:item.seo_description||''}:{...blank,parent:parentId?String(parentId):''});
   setOpen(true);setError('');setNotice('');window.scrollTo(0,0);
  }
 
@@ -109,6 +109,7 @@ export function AdminCategoriesManager({api,canManage=true}:{api:Api;canManage?:
    await api(`categories/${selectedId?`${selectedId}/`:''}`,selectedId?'PATCH':'POST',{
     name:draft.name.trim(),slug:slugify(draft.slug||draft.name),
     parent:draft.parent?Number(draft.parent):null,
+    brand_filter:draft.parent?draft.brand_filter.trim():'',
     description:draft.description.trim(),sort_order:Number(draft.sort_order),
     is_active:draft.is_active,show_in_navigation:draft.show_in_navigation,
     image_url:draft.image_url.trim(),headline:draft.headline.trim(),eyebrow:draft.eyebrow.trim(),
@@ -234,6 +235,9 @@ export function AdminCategoriesManager({api,canManage=true}:{api:Api;canManage?:
          {parentChoices.map(item=><option key={item.id} value={item.id}>{path(item)}</option>)}
         </select>
        </label>
+       {draft.parent&&<><label>Products with brand (optional)
+        <input disabled={!canManage} value={draft.brand_filter} onChange={event=>setDraft({...draft,brand_filter:event.target.value})} placeholder="e.g. TinkerX PLA"/>
+       </label><p className="ycat-help">Existing storefront submenu entries use this to show the matching products under their parent. Leave blank for a subcategory whose products you assign directly.</p></>}
        <label>Display order<input type="number" min="0" disabled={!canManage} value={draft.sort_order} onChange={event=>setDraft({...draft,sort_order:event.target.value})}/></label>
       </section>
      </aside>
