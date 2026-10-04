@@ -1810,14 +1810,17 @@ a.contact-line:hover span{color:var(--accent)}
    A page rather than only a button, because signing in navigates away to Google
    and has to come back somewhere: this is where the return leg lands, and it
    forwards to wherever the customer was going. */
-.signin-page{padding-bottom:90px}
+.signin-page{min-height:calc(100vh - 330px);padding-top:64px;padding-bottom:96px}
+.signin-shell{width:100%;max-width:440px;margin:0 auto}
+.signin-back{display:inline-flex;align-items:center;gap:7px;margin-bottom:18px;color:var(--ink-2);font-size:13px;text-decoration:none}
+.signin-back:hover{color:var(--accent)}
 /* border-box because this storefront has no global reset: without it the 32px
    padding is added to the 100% width and the card runs off a phone screen. */
-.signin-card{box-sizing:border-box;width:100%;max-width:440px;margin:28px auto 0;padding:32px;
- text-align:center;border:1px solid var(--line-soft);border-radius:18px}
-.signin-card h1{font:800 clamp(24px,3.2vw,32px)/1.12 'Archivo',system-ui,sans-serif;
- letter-spacing:-.03em;color:var(--ink);margin:8px 0 12px}
-.signin-lead{margin:0 0 24px;font-size:14.5px;line-height:1.6;color:var(--ink-2)}
+.signin-card{box-sizing:border-box;width:100%;padding:36px;
+ text-align:center;background:#fff;border:1px solid var(--line-soft);border-radius:14px;box-shadow:0 10px 30px rgba(24,24,24,.04)}
+.signin-card h1{font:750 clamp(25px,3vw,30px)/1.2 'Archivo',system-ui,sans-serif;
+ letter-spacing:-.03em;color:var(--ink);margin:0 0 8px}
+.signin-lead{margin:0 0 28px;font-size:14px;line-height:1.6;color:var(--ink-2)}
 .signin-button{width:100%;justify-content:center}
 .signin-form{display:grid;gap:14px;text-align:left}
 .signin-form label{display:grid;gap:6px;font-size:13px;font-weight:650;color:var(--ink-2)}
@@ -1832,20 +1835,12 @@ a.contact-line:hover span{color:var(--accent)}
 .signin-message{margin:14px 0 0;color:#246541;font-size:13px;line-height:1.5}
 .signin-error{margin:14px 0 0;font-size:13px;line-height:1.5;color:var(--red,#a33f39)}
 
-.signin-reasons{list-style:none;margin:26px 0 0;padding:22px 0 0;border-top:1px solid var(--line-soft);
- display:grid;gap:10px;text-align:left}
-.signin-reasons li{display:flex;align-items:flex-start;gap:9px;font-size:13.5px;line-height:1.5;color:var(--ink-2)}
-.signin-reasons svg{flex:none;margin-top:2px;color:#2f6b47}
-
-.signin-privacy{display:flex;align-items:flex-start;gap:8px;margin:20px 0 0;
- font-size:12.5px;line-height:1.5;color:var(--ink-3);text-align:left}
-.signin-privacy svg{flex:none;margin-top:2px}
-
-.signin-guest{width:100%;max-width:440px;margin:20px auto 0;font-size:13px;line-height:1.6;
+.signin-guest{margin:18px 0 0;font-size:13px;line-height:1.6;
  color:var(--ink-3);text-align:center}
 
 @media(max-width:640px){
- .signin-card{padding:24px 20px;margin-top:18px}
+ .signin-page{padding-top:32px;padding-bottom:64px}
+ .signin-card{padding:28px 22px}
 }
 
 /* "Open in Maps" under the address: an action, set small and in the accent so

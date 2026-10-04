@@ -1,8 +1,7 @@
 import {useEffect,useState,type FormEvent} from 'react';
 import {Link,useNavigate,useSearchParams} from 'react-router-dom';
-import {ArrowLeft,Check,ShieldCheck} from '@phosphor-icons/react';
+import {ArrowLeft} from '@phosphor-icons/react';
 import {useAccountContext} from '../features/account/context';
-import {PageHero} from './PageHero';
 import {createEmailAccount,resetEmailPassword} from '../services/account';
 
 /** Somewhere safe to send a customer after signing in.
@@ -16,12 +15,6 @@ function safeNext(value:string|null){
  if(!value||!value.startsWith('/')||value.startsWith('//'))return '/account';
  return value;
 }
-
-const REASONS=[
- 'Your orders and their updates stay in one place',
- 'Delivery details are remembered for next time',
- 'Use the same account whenever you return',
-];
 
 /** The sign-in page.
  *
@@ -71,14 +64,11 @@ export function SignIn(){
  }
 
  return <main className="page-wrap signin-page">
-  <Link to="/shop" className="breadcrumb"><ArrowLeft size={18}/> Back to the shop</Link>
-  <PageHero image={15584332} alt="The toolhead of a Bambu Lab printer in close-up"
-            eyebrow="YOUR ACCOUNT" title="Sign in to 3D Evolution"
-            kicker="Your orders and their updates, kept in one place." short/>
-  <div className="signin-card">
-   <p className="signin-lead">
-    Sign in with your email and password to keep your orders and delivery details together.
-   </p>
+  <div className="signin-shell">
+   <Link to="/shop" className="signin-back"><ArrowLeft size={17}/> Back to shop</Link>
+   <div className="signin-card">
+    <h1>{mode==='register'?'Create your account':mode==='reset'?'Reset your password':'Sign in'}</h1>
+    <p className="signin-lead">{mode==='register'?'Create an account to view your orders.':mode==='reset'?'Enter your email and we’ll send you a reset link.':'Welcome back. Sign in to your account.'}</p>
    <form className="signin-form" onSubmit={submit}>
     <label>Email<input type="email" autoComplete="email" required value={email} onChange={event=>setEmail(event.target.value)}/></label>
     {mode!=='reset'&&<label>Password<input type="password" autoComplete={mode==='register'?'new-password':'current-password'} required minLength={6} value={password} onChange={event=>setPassword(event.target.value)}/></label>}
@@ -88,27 +78,14 @@ export function SignIn(){
    {message&&<p className="signin-message" role="status">{message}</p>}
    {(formError||error)&&<p className="signin-error" role="alert">{formError||error}</p>}
    <div className="signin-links">
-    <button type="button" onClick={()=>{setMode(mode==='register'?'login':'register');setFormError('');setMessage('')}}>{mode==='register'?'Already have an account? Sign in':'Create an account'}</button>
+    {mode!=='reset'&&<button type="button" onClick={()=>{setMode(mode==='register'?'login':'register');setFormError('');setMessage('')}}>{mode==='register'?'Already have an account? Sign in':'Create an account'}</button>}
     <button type="button" onClick={()=>{setMode(mode==='reset'?'login':'reset');setFormError('');setMessage('')}}>{mode==='reset'?'Back to sign in':'Forgot password?'}</button>
    </div>
-   <div className="signin-divider">or</div>
-   <button className="signin-google" type="button" disabled={busy||working||!ready} onClick={()=>void signIn()}>{busy?'Taking you to Google…':'Continue with Google'}</button>
+   {mode!=='reset'&&<><div className="signin-divider">or</div>
+   <button className="signin-google" type="button" disabled={busy||working||!ready} onClick={()=>void signIn()}>{busy?'Taking you to Google…':'Continue with Google'}</button></>}
 
-   <ul className="signin-reasons">
-    {REASONS.map(reason=><li key={reason}><Check size={15} weight="bold"/> {reason}</li>)}
-   </ul>
-
-   <p className="signin-privacy">
-    <ShieldCheck size={15}/>
-    Firebase handles your password. The store only receives a verified sign-in token.
-   </p>
+   </div>
+   <p className="signin-guest">Ordered as a guest? <Link to="/contact">Contact us</Link> with your order number and mobile number.</p>
   </div>
-
-  {/* The orders placed before accounts existed belong to nobody, so say where
-      they are rather than letting someone think signing in will surface them. */}
-  <p className="signin-guest">
-   Ordered before as a guest? Ask us on the <Link to="/contact">Contact</Link> page
-   with your order number and the mobile number you used.
-  </p>
  </main>;
 }

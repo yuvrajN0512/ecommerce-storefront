@@ -607,7 +607,7 @@ export default function App(){
   <AddToBagProvider value={add}>
   <a className="skip-link" href="#content">Skip to content</a>
   <ScrollReset/>
-  <OfferStrip/>
+  {pathname!=='/signin'&&<OfferStrip/>}
   <Header count={validBag.reduce((total,line)=>total+line.quantity,0)}/>
   <div id="content">
    {pathname!=='/signin'&&loading&&!products.length
