@@ -1,5 +1,13 @@
 # Prototype Instructions
 
+## Admin save feedback (5 October 2026)
+
+Show a brief, accessible popup after a successful admin save or other write action. Do not show success for failed requests, sign-in, or sign-out. Keep inline form feedback for details and use the shared admin request flow for consistent popup feedback across pages.
+
+## Shipping provider decision (5 October 2026)
+
+The owner does not use iCarry. Staff enter the chosen courier and its tracking number when dispatching an order. Keep iCarry credentials, API actions, and provider-specific fields out of active code and configuration. Historical migrations remain part of the database upgrade path.
+
 ## Admin category dropdown direction (4 October 2026)
 
 Category and product editor dropdowns should open below their field, including on smaller screens. Use a scrollable menu for long category lists rather than a browser-native select popup that may flip upward.
@@ -83,7 +91,7 @@ Guest checkout must not ask for an email address. Collect a mobile number for or
 
 ## Nationwide delivery and providers (22 September 2026)
 
-Yuvii accepts delivery addresses across India. Keep a six-digit PIN code in checkout addresses, but do not require staff to maintain a serviceable-PIN allowlist. Use one store-wide shipping fee with an optional free-shipping threshold. The owner's chosen providers are iCarry for shipping and Razorpay for online payments; integrations are pending and must not be presented as active before they are connected and tested.
+Yuvii accepts delivery addresses across India. Keep a six-digit PIN code in checkout addresses, but do not require staff to maintain a serviceable-PIN allowlist. Use one store-wide shipping fee with an optional free-shipping threshold. Razorpay is the chosen provider for online payments; integrations must not be presented as active before they are connected and tested. The shipping provider decision above supersedes the original iCarry plan.
 
 
 ## Admin dashboard direction (24 September 2026)
