@@ -1,5 +1,6 @@
 import {useCallback,useEffect,useRef,useState,type FormEvent} from 'react';
 import {ArrowClockwise,ArrowRight,CaretDown,CheckCircle,House,Tag,ClipboardText,Package,Gear,SignOut,Storefront,WarningCircle,Users,Folder,Ticket,CreditCard,Stack,Truck,List,X,ChatCircleText,Notebook,Question,FileText} from '@phosphor-icons/react';
+import {AdminLocationManager} from './AdminLocationManager';
 import {SettingsDetails} from './AdminModules';
 import {AdminOverview,type OverviewData} from './AdminOverview';
 import './AdminOverview.css';
@@ -22,7 +23,7 @@ import {clearPublicCache} from './services/api';
 import './admin.css';
 import './admin-theme.css';
 
-type Section='overview'|'orders'|'payments'|'products'|'inventory'|'categories'|'brands'|'enquiries'|'storefront'|'pages'|'blog'|'faqs'|'coupons'|'customers'|'shipping_rates'|'settings';
+type Section='overview'|'orders'|'payments'|'products'|'inventory'|'categories'|'brands'|'enquiries'|'storefront'|'pages'|'blog'|'faqs'|'coupons'|'customers'|'shipping_rates'|'settings'|'location';
 type Dashboard=OverviewData;
 type Order={id:number;number:string;guest_name:string;mobile:string;city:string;pincode:string;status:string;payment_method:string;payment_status:string;total_paise:number;created_at:string;items:{name:string;size:string;quantity:number}[];tracking_number:string};
 type Settings={checkout_enabled:boolean;cod_enabled:boolean;tax_policy_confirmed:boolean;store_name:string;hidden_sections:string[]};
@@ -83,6 +84,7 @@ const nav:NavItem[]=[
  ]},
  {key:'coupons',label:'Discounts',Icon:Ticket,need:'discounts.manage'},
  {key:'shipping_rates',label:'Shipping and delivery',Icon:Truck,need:'shipping.rates'},
+ {key:'location',label:'Location',Icon:Storefront,need:'settings.manage'},
  {key:'settings',label:'Settings',Icon:Gear,need:'settings.manage'},
 ];
 const flatNav:NavItem[]=nav.flatMap(item=>[item,...(item.children||[])]);
@@ -165,7 +167,8 @@ export function AdminApp(){
  
  {section==='products'&&<ProductManager api={request}/>}
  {section==='inventory'&&<AdminInventoryManager api={request} refresh={revision} canDelete={allowed.has('products.edit')}/>}
- {section==='settings'&&settings&&<div className="adm-settings-shell">
+ {section==='location'&&<AdminLocationManager api={request}/>}
+  {section==='settings'&&settings&&<div className="adm-settings-shell">
   <nav className="adm-settings-nav" aria-label="Settings sections">
    {SETTINGS_TABS.filter(tab=>!tab.need||allowed.has(tab.need)).map(tab=>
     <button key={tab.key} type="button" className={settingsTab===tab.key?'active':''}

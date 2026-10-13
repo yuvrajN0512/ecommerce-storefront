@@ -824,3 +824,7 @@ Two guards came out of this and should stay:
 
 `.signin-card` sets `box-sizing:border-box` explicitly. The storefront has no
 global reset, so padding would otherwise be added to a 100% width.
+
+## Preorder and location decision (13 October 2026)
+
+Carts containing a preorder accept manual payment only, enforced on the server. After successful placement show a popup saying “We will contact you soon”; payment remains pending until staff records it. Manual preorders do not open Razorpay or expire as online checkout attempts. Regular carts retain their existing payment choices. The Location page shows the store address, contact number, email and map link from StoreSettings; staff can add or update them using the Location editor.

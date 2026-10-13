@@ -56,6 +56,7 @@ export const CATEGORY_TINTS:Record<string,{ink:string;wash:string}>={
  *  than a menu with a single item behind a caret.
  */
 export const UTILITY_MENU:{name:string;to:string;children:{label:string;to:string}[]}[]=[
+ {name:"Location",to:"/location",children:[]},
  {name:'About',to:'/about',children:[]},
  {name:'Blog',to:'/blog',children:[]},
  {name:'Contact',to:'/contact',children:[]},
