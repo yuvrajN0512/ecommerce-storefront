@@ -13,6 +13,7 @@ import {categoryProducts} from '../services/categories';
 import {CATEGORY_IMAGES,CATEGORY_TINTS} from '../catalogue';
 import {useBrands} from '../hooks/useBrands';
 import {isBrand,type Brand} from '../services/brands';
+import {usePageTitle} from '../hooks/usePageTitle';
 
 /** The price cap for the "Printers under ..." shelf. Stated once: it was written
  *  into the filter and again into the heading, so changing one would have left
@@ -21,6 +22,7 @@ const AFFORDABLE_CAP=50000;
 const AFFORDABLE_LABEL=new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR',maximumFractionDigits:0}).format(AFFORDABLE_CAP);
 
 export function Home({products}:{products:Product[]}){
+ usePageTitle('3D Evolution | 3D printers, filament and resin in India');
  const promos=usePromoBanners();
  const brands=useBrands();
  const faqs=useFaqs();

@@ -824,3 +824,35 @@ Two guards came out of this and should stay:
 
 `.signin-card` sets `box-sizing:border-box` explicitly. The storefront has no
 global reset, so padding would otherwise be added to a 100% width.
+
+## Pay later at checkout (20 October 2026)
+
+`manual` is now a checkout choice, labelled "Pay later", behind the
+`StoreSettings.manual_payment_enabled` switch in Settings > Checkout (off by
+default; the option is hidden at checkout while off). The customer places the
+order and the team calls or messages them to collect payment -- no UPI or bank
+details are shown. The order is `payment_status=pending` with no
+`payment_expires_at` and no Razorpay order, and the order-placed email says the
+team will be in touch. The existing "payment must be captured before
+fulfilment" gate applies, so staff record the payment with "Record payment" on
+the order before confirming it; an unpaid pay-later order can still be cancelled.
+
+## SEO: the shell is rewritten per page (20 October 2026)
+
+`backend/store/seo.py` serves every storefront address. It strips the build's
+default `<title>`, description and robots tags from `index.html` and writes the
+page's own: title, description, canonical, Open Graph/Twitter, and schema.org
+JSON-LD (Organization + WebSite on home, Product + BreadcrumbList on products,
+BreadcrumbList on categories, BlogPosting on posts). Link previews on WhatsApp
+and Facebook depend on this because they never run JavaScript.
+
+A missing or draft product, category, post or page, and any unknown address,
+answers **404** with `noindex`. Checkout, account, bag, sign-in and `/staff`
+answer 200 with `noindex,nofollow`. `robots.txt` and `sitemap.xml` are Django
+views; do not add static copies to `public/`, which WhiteNoise would serve first.
+`WHITENOISE_INDEX_FILE` is off so `/` reaches the view too. Set `SITE_URL` in
+production so canonical links name the real domain.
+
+`index.html` no longer carries `noindex`. Client-side, `usePageTitle` keeps the
+tab title right while navigating without a reload.
+

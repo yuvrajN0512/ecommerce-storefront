@@ -1,5 +1,6 @@
 import {useCallback,useEffect,useMemo,useState} from 'react';
 import {Link,Route,Routes,useLocation,useNavigate,useParams,useSearchParams} from 'react-router-dom';
+import {usePageTitle} from './hooks/usePageTitle';
 import {ArrowRight,CaretDown,Check,Handbag,List,MagnifyingGlass,MagnifyingGlassPlus,Minus,Plus,X} from '@phosphor-icons/react';
 import type {BagLine,Product} from './types/catalog';
 import {CategoryLanding} from './CategoryLanding';
@@ -270,6 +271,7 @@ function Shop({products}:{products:Product[]}){
  },[openFilter]);
  const category=params.get('category')||'';
  const brand=params.get('brand')||'';
+ usePageTitle(`${[brand,category].filter(Boolean).join(' ')||'All products'} | 3D Evolution`);
  const query=(params.get('q')||'').toLowerCase();
  const sort=params.get('sort')||'featured';
  const maxPrice=Number(params.get('max')||0);
@@ -345,6 +347,7 @@ function DetailRoute(props:{products:Product[];onAdd:(line:BagLine)=>void}){
 
 function Detail({id,products,onAdd}:{id?:string;products:Product[];onAdd:(line:BagLine)=>void}){
  const product=products.find(item=>item.id===id);
+ usePageTitle(product?`${product.name} | 3D Evolution`:undefined);
  const [axes,setAxes]=useState<Axes|null>(null);
  const [quantity,setQuantity]=useState(1);
  const [shot,setShot]=useState('');
@@ -551,6 +554,7 @@ function Bag({products,bag,onChange}:{products:Product[];bag:BagLine[];onChange:
 }
 
 function NotFound(){
+ usePageTitle('Page not found | 3D Evolution');
  return <main className="page-wrap">
   <PageHero image={18296466} alt="A 3D printer part-way through a print, lit in red"
             eyebrow="404" title="That page does not exist."
