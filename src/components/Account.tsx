@@ -18,6 +18,7 @@ const words=(value:string)=>value.replace(/_/g,' ').replace(/^./,c=>c.toUpperCas
 /** Payment statuses, spelled as the admin spells them. `words()` alone gave
  *  "Cod due", because it only sentence-cases and cannot know COD is an
  *  initialism. */
+const METHOD:Record<string,string>={cod:'COD',online:'Online',manual:'Pay later'};
 const PAYMENT:Record<string,string>={cod_due:'COD due',pending:'Pending',paid:'Paid',failed:'Failed',refunded:'Refunded'};
 const payment=(value:string)=>PAYMENT[value]??words(value);
 
@@ -100,7 +101,7 @@ export function Account(){
     </ul>
 
     <div className="account-order-foot">
-     <span>{order.payment_method.toUpperCase()} · {payment(order.payment_status)}</span>
+     <span>{METHOD[order.payment_method]||order.payment_method.toUpperCase()} · {payment(order.payment_status)}</span>
      {order.return_status&&<span className="account-return">Return {words(order.return_status)}
       {order.refund_status?` · refund ${words(order.refund_status)}`:''}</span>}
     </div>
