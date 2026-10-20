@@ -9,10 +9,12 @@ import {createEmailAccount,resetEmailPassword} from '../services/account';
  *  Only a path on this site is accepted. `next` arrives in the URL, so without
  *  this check a link could carry somebody off to another domain straight after
  *  they signed in, which is exactly the shape of a phishing hop. A protocol-
- *  relative `//evil.com` is a URL, not a path, so it is refused too.
+ *  relative `//evil.com` is a URL, not a path, so it is refused too. With no
+ *  usable destination the customer lands on the home page, and never back on
+ *  the sign-in page itself.
  */
 function safeNext(value:string|null){
- if(!value||!value.startsWith('/')||value.startsWith('//'))return '/account';
+ if(!value||!value.startsWith('/')||value.startsWith('//')||value.startsWith('/signin'))return '/';
  return value;
 }
 

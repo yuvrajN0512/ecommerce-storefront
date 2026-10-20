@@ -56,11 +56,15 @@ function ScrollReset(){
 function AccountButton(){
  const {account,ready,busy,error,signOut}=useAccountContext();
  const [open,setOpen]=useState(false);
+ // Signing in returns the shopper to the page they were on: the bag, a
+ // product, the home page. The sign-in page itself is never a destination.
+ const {pathname,search}=useLocation();
+ const signInLink=pathname==='/signin'?'/signin':`/signin?next=${encodeURIComponent(pathname+search)}`;
  if(!ready)return <span className="account-slot" aria-hidden="true"/>;
  // A failure here used to be silent, which looked identical to the button not
  // working: the popup would close and nothing on the page would change.
  if(!account)return <div className="account-signin-wrap">
-  <Link className="account-signin" to="/signin">Sign in</Link>
+  <Link className="account-signin" to={signInLink}>Sign in</Link>
   {error&&<p className="account-signin-error" role="alert">{error}</p>}
  </div>;
  const initial=(account.name||account.email||'?').slice(0,1).toUpperCase();
