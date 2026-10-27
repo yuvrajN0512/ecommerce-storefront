@@ -1,8 +1,8 @@
 import type {Product} from '../types/catalog';
-import {readAxes,reachable,type Axes} from '../utils/variants';
+import {readAxes,offered,pickAxis,type Axes} from '../utils/variants';
 
-export function VariantPicker({product,axes,onChange}:{
- product:Product;axes:Axes;onChange:(next:Axes)=>void;
+export function VariantPicker({product,axes,onChange,hideColour}:{
+ product:Product;axes:Axes;onChange:(next:Axes)=>void;hideColour?:boolean;
 }){
  const {ones,twos}=readAxes(product);
  // A colour axis is drawn as swatches; without a hex there is nothing to show
@@ -10,14 +10,14 @@ export function VariantPicker({product,axes,onChange}:{
  const swatched=twos.length>0&&product.options.some(option=>option.option_two&&option.color_hex);
 
  return <div className="variant-picker">
-  {twos.length>0&&<Axis
+  {twos.length>0&&!hideColour&&<Axis
    label={product.option_two_name||'Colour'}
    value={axes.two}
    values={twos}
    swatches={swatched}
    hexFor={value=>product.options.find(option=>option.option_two===value)?.color_hex||''}
-   enabled={value=>reachable(product.options,'option_two',value,axes.one)}
-   onPick={value=>onChange({...axes,two:value})}/>}
+   enabled={value=>offered(product.options,'option_two',value)}
+   onPick={value=>onChange(pickAxis(product,axes,'option_two',value))}/>}
 
   {ones.length>0&&<Axis
    label={product.option_one_name||'Size'}
@@ -25,8 +25,8 @@ export function VariantPicker({product,axes,onChange}:{
    values={ones}
    swatches={false}
    hexFor={()=>''}
-   enabled={value=>reachable(product.options,'option_one',value,axes.two)}
-   onPick={value=>onChange({...axes,one:value})}/>}
+   enabled={value=>offered(product.options,'option_one',value)}
+   onPick={value=>onChange(pickAxis(product,axes,'option_one',value))}/>}
  </div>;
 }
 

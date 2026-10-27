@@ -7,6 +7,10 @@ type Category={id:number;name:string};
 type Rate={id:number;category:number|null;category_name?:string;min_grams:number;max_grams:number|null;
  home_state_fee_paise:number|null;standard_fee_paise:number};
 
+// Sold by the kilogram, so only these can be priced by weight. The names are exact:
+// "Resin Printer" is a machine and keeps the flat rate. Add a name to offer another.
+const SOLD_BY_WEIGHT=['Filament','Resin'];
+
 const kg=(grams:number|null)=>grams===null?'':String(grams/1000);
 const grams=(value:string)=>Math.round(Number(value)*1000);
 const rupees=(paise:number|null)=>typeof paise!=='number'||!Number.isFinite(paise)?'':(paise/100).toFixed(2);
@@ -30,7 +34,7 @@ export function AdminWeightRates({api,homeState}:{api:Api;homeState:string}){
    .then(page=>setRates(page.results))
    .catch(e=>setError((e as Error).message));
   api<Page<Category>>('categories/')
-   .then(page=>setCategories(page.results))
+   .then(page=>setCategories(page.results.filter(c=>SOLD_BY_WEIGHT.includes(c.name))))
    .catch(()=>{/* the bands still list without the picker */});
  },[api]);
  useEffect(()=>{const timer=setTimeout(load,0);return()=>clearTimeout(timer)},[load]);
@@ -132,13 +136,13 @@ export function AdminWeightRates({api,homeState}:{api:Api;homeState:string}){
     <p className="adm-weight-warn">Leave the last band's <strong>To</strong> empty so anything heavier is still priced here. Without it, a heavier parcel falls back to the flat rate above.</p>}
   </div>)}
 
-  {groups.length===0&&<p className="adm-ship-hint">No category is priced by weight yet.</p>}
+  {groups.length===0&&<p className="adm-ship-hint">Nothing is priced by weight yet. Add filament below to charge it by the kilogram.</p>}
 
   <div className="adm-weight-add">
-   <label>Price a category by weight
+   <label>Price a range by weight
     <select value={adding} disabled={busy||!untouched.length}
             onChange={event=>setAdding(event.target.value?Number(event.target.value):'')}>
-     <option value="">{untouched.length?'Choose a category':'Every category already has bands'}</option>
+     <option value="">{untouched.length?'Choose a range':'Every range already has bands'}</option>
      {untouched.map(category=><option key={category.id} value={category.id}>{category.name}</option>)}
     </select>
    </label>

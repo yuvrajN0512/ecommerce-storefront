@@ -11,15 +11,10 @@ import {useFaqs} from '../hooks/useFaqs';
 import {useStoreDetails} from '../hooks/useStoreDetails';
 import {categoryProducts} from '../services/categories';
 import {CATEGORY_IMAGES,CATEGORY_TINTS} from '../catalogue';
+import {SHELVES} from '../shelves';
 import {useBrands} from '../hooks/useBrands';
 import {isBrand,type Brand} from '../services/brands';
 import {usePageTitle} from '../hooks/usePageTitle';
-
-/** The price cap for the "Printers under ..." shelf. Stated once: it was written
- *  into the filter and again into the heading, so changing one would have left
- *  the other advertising a different price. */
-const AFFORDABLE_CAP=50000;
-const AFFORDABLE_LABEL=new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR',maximumFractionDigits:0}).format(AFFORDABLE_CAP);
 
 export function Home({products}:{products:Product[]}){
  usePageTitle('3D Evolution | 3D printers, filament and resin in India');
@@ -33,23 +28,21 @@ export function Home({products}:{products:Product[]}){
   const inStock=products.filter(p=>p.in_stock);
   const byCategory=(name:string)=>inStock.filter(p=>p.category===name);
   return {
-   // The owner's pick for "Browse our latest products". With nothing ticked it
-   // falls back to the first eight in stock, which is what the shelf always was,
-   // so the row is never empty on a store that has not chosen any.
-   latest:(inStock.filter(p=>p.show_in_latest).length?inStock.filter(p=>p.show_in_latest):inStock).slice(0,8),
-   hot:inStock.filter(p=>p.featured).slice(0,8),
-   // Nothing to tick: a printer priced at or under the cap appears here as soon
-   // as it is in stock. The categories are matched by name rather than a fixed
-   // list of two, so a printer range added in the admin later qualifies without
-   // an edit here.
-   // The owner's pick for the under-cap shelf. With nothing ticked it falls
-   // back to any in-stock printer at or under the cap, which is what the row
-   // always was, so it is never empty on a store that has not chosen any.
-   affordable:(()=>{
-    const picked=inStock.filter(p=>p.show_in_affordable);
-    const under=inStock.filter(p=>p.category.toLowerCase().includes('printer')&&p.price<=AFFORDABLE_CAP);
-    return (picked.length?picked:under).slice(0,8);
-   })(),
+   // The three owner-picked rows, matched by the shared definitions so that
+   // each row's "View all" lands on exactly the products it is showing. The
+   // tick in the product editor is the only thing that puts a product in one.
+   // Deliberately taken from every product rather than the in-stock ones: a
+   // ticked product that has sold out still belongs on the shelf, carrying its
+   // Sold out badge. Filtering by stock first meant a tick on a sold-out
+   // product did nothing at all. With nothing ticked the list is empty and
+   // Shelf renders no section, so the row is absent rather than guessing.
+   latest:products.filter(SHELVES.latest.match).slice(0,8),
+   hot:products.filter(SHELVES.hot.match).slice(0,8),
+   // Same terms again. Note the cap in this row's title filters nothing — it
+   // only writes the heading — so a ticked product appears whatever it costs.
+   // The owner chooses what sits under that heading, which is the point, but
+   // it is theirs to keep honest.
+   affordable:products.filter(SHELVES.affordable.match).slice(0,8),
    filament:byCategory('Filament').slice(0,8),
    // Straight from the admin, in the owner's display order. A maker with
    // nothing in stock keeps its tile off the wall rather than linking to an
@@ -109,11 +102,11 @@ export function Home({products}:{products:Product[]}){
 
   <PromoSlot slot="categories" promos={promos}/>
 
-  <Shelf title="Browse our latest products" link="/shop" items={shelves.latest}/>
+  <Shelf title={SHELVES.latest.title} link="/shop?shelf=latest" items={shelves.latest}/>
 
   <PromoSlot slot="latest" promos={promos}/>
 
-  <Shelf title="Hot selling" link="/shop?category=3D+Printer" items={shelves.hot}/>
+  <Shelf title={SHELVES.hot.title} link="/shop?shelf=hot" items={shelves.hot}/>
 
   <PromoSlot slot="hot" promos={promos}/>
 
@@ -130,7 +123,7 @@ export function Home({products}:{products:Product[]}){
 
   <PromoSlot slot="brands" promos={promos}/>
 
-  {shelves.affordable.length>0&&<Shelf title={`Printers under ${AFFORDABLE_LABEL}`} link="/shop?category=3D+Printer" items={shelves.affordable}/>}
+  {shelves.affordable.length>0&&<Shelf title={SHELVES.affordable.title} link="/shop?shelf=affordable" items={shelves.affordable}/>}
 
   <PromoSlot slot="affordable" promos={promos}/>
 

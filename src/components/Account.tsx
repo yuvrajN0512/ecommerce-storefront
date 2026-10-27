@@ -15,11 +15,9 @@ type Order={
 
 const when=(value:string)=>new Date(value).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'});
 const words=(value:string)=>value.replace(/_/g,' ').replace(/^./,c=>c.toUpperCase());
-/** Payment statuses, spelled as the admin spells them. `words()` alone gave
- *  "Cod due", because it only sentence-cases and cannot know COD is an
- *  initialism. */
-const METHOD:Record<string,string>={cod:'COD',online:'Online',manual:'Pay later'};
-const PAYMENT:Record<string,string>={cod_due:'COD due',pending:'Pending',paid:'Paid',failed:'Failed',refunded:'Refunded'};
+/** Payment statuses and methods, spelled as the admin spells them. */
+const METHOD:Record<string,string>={online:'Online',manual:'Pay later'};
+const PAYMENT:Record<string,string>={pending:'Pending',paid:'Paid',failed:'Failed',refunded:'Refunded'};
 const payment=(value:string)=>PAYMENT[value]??words(value);
 
 export function Account(){

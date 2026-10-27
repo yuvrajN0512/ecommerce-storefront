@@ -1,7 +1,7 @@
 import {useCallback,useEffect,useMemo,useState} from 'react';
 import {Link,Route,Routes,useLocation,useNavigate,useParams,useSearchParams} from 'react-router-dom';
 import {usePageTitle} from './hooks/usePageTitle';
-import {ArrowRight,CaretDown,Check,Handbag,List,MagnifyingGlass,MagnifyingGlassPlus,Minus,Plus,X} from '@phosphor-icons/react';
+import {ArrowRight,CaretDown,CaretRight,Check,Handbag,List,MagnifyingGlass,MagnifyingGlassPlus,Minus,Plus,ShareNetwork,X} from '@phosphor-icons/react';
 import type {BagLine,Product} from './types/catalog';
 import {CategoryLanding} from './CategoryLanding';
 import {useCategories} from './hooks/useCategories';
@@ -9,7 +9,9 @@ import {useStoreDetails} from './hooks/useStoreDetails';
 import {useTuckNav} from './hooks/useTuckNav';
 import {navigationCategories} from './services/categories';
 import {getProducts} from './services/catalog';
-import {loadBag,saveBag} from './features/cart/storage';
+import {PUBLIC_STAMP_KEY} from './services/api';
+import {SHELVES,isShelfKey} from './shelves';
+import {loadBag,saveBag,encodeBag,decodeBag,mergeBags} from './features/cart/storage';
 import {AddToBagProvider} from './features/cart/context';
 import {AccountProvider,useAccountContext} from './features/account/context';
 import {useAccount} from './hooks/useAccount';
@@ -17,7 +19,7 @@ import {useScrollReveal} from './hooks/useScrollReveal';
 import {formatPrice} from './utils/money';
 import {ProductCard} from './components/ProductCard';
 import {VariantPicker} from './components/VariantPicker';
-import {readAxes,variantFor,openingAxes,type Axes} from './utils/variants';
+import {readAxes,variantFor,openingAxes,colourSiblings,type Axes} from './utils/variants';
 import {Home} from './components/Home';
 import {OfferStrip} from './components/OfferStrip';
 import {UTILITY_MENU} from './catalogue';
@@ -32,7 +34,6 @@ import {PrintCube} from './components/PrintCube';
 import {WhatsAppButton} from './components/WhatsAppButton';
 import {StorefrontSkeleton} from './components/StorefrontSkeleton';
 import {Lightbox} from './components/Lightbox';
-import {ProductVideo} from './components/ProductVideo';
 import {DeliveryEstimate,type Quote} from './components/DeliveryEstimate';
 import {Account} from './components/Account';
 import {SignIn} from './components/SignIn';
@@ -84,7 +85,10 @@ function AccountButton(){
  </div>;
 }
 
-function Header({count}:{count:number}){
+/** One entry in the product-range menu, and whatever hangs beneath it. */
+type NavNode={name:string;to:string;children:NavNode[]};
+
+function Header({count,products}:{count:number;products:Product[]}){
  const [menu,setMenu]=useState(false);
  // Which range is expanded in the drawer. Desktop opens on hover and ignores this.
  const [openRange,setOpenRange]=useState('');
@@ -98,16 +102,39 @@ function Header({count}:{count:number}){
  // Which entry the visitor is inside, so the bar can mark it rather than looking
  // identical on every screen.
  const categories=useCategories();
- // Both ranges and their subcategories come from the admin's category tree.
- const ranges=useMemo(()=>navigationCategories(categories).map(category=>({
-  name:category.name,slug:category.slug,
-  children:categories.filter(child=>child.parent===category.id).map(child=>({
-   name:child.name,
-   to:child.brand_filter
-    ?`/shop?category=${encodeURIComponent(category.name)}&brand=${encodeURIComponent(child.brand_filter)}`
-    :`/category/${child.slug}`,
-  })),
- })),[categories]);
+ // Both ranges and their subcategories come from the admin's category tree,
+ // to whatever depth it is nested: Filament holds TinkerX, which holds PLA.
+ const ranges=useMemo(()=>{
+  /** A level of the menu, and every level beneath it.
+    *
+    *  `rangeName` stays the top-level range all the way down, because that is
+    *  what a product's own category reads -- a TinkerX PLA spool is filed under
+    *  Filament, not under TinkerX. The brand is what narrows it, and the shop's
+    *  brand filter claims the family, so TinkerX lists every TinkerX material
+    *  and TinkerX PLA lists one.
+    *
+    *  `depth` only guards against a category made its own ancestor in the
+    *  admin, which would otherwise recurse until the tab died. */
+  const branch=(parentId:number,rangeName:string,depth=0):NavNode[]=>depth>3?[]:
+   categories.filter(child=>child.parent===parentId).map(child=>{
+    const children=branch(child.id,rangeName,depth+1);
+    // Nothing nested below means this is the narrowest entry there is, so it
+    // asks for its brand exactly. A brand that holds materials keeps the family
+    // match, which is what makes TinkerX list all of them.
+    const exact=children.length?'':'&exact=1';
+    return {
+     name:child.name,
+     to:child.brand_filter
+      ?`/shop?category=${encodeURIComponent(rangeName)}&brand=${encodeURIComponent(child.brand_filter)}${exact}`
+      :`/category/${child.slug}`,
+     children,
+    };
+   });
+  return navigationCategories(categories).map(category=>({
+   name:category.name,slug:category.slug,
+   children:branch(category.id,category.name),
+  }));
+ },[categories]);
  const activeCategory=new URLSearchParams(queryString).get('category')||'';
  // Services and Support are written in the admin, so the bar is built from what
  // the server publishes; Blog and Contact are app routes and stay fixed.
@@ -118,8 +145,30 @@ function Header({count}:{count:number}){
  // A clicked link keeps focus, and the panel opens on focus for keyboard users, so
  // without this the menu you just left stays open beside the one you move to.
  function leave(event:React.MouseEvent<HTMLAnchorElement>){closeMenu();event.currentTarget.blur()}
+ /** What the box matches on. The same text the shop page searches, so a
+  *  suggestion and the full results page can never disagree. */
+ const haystack=(product:Product)=>
+  `${product.name} ${product.brand} ${product.category} ${product.tags.join(' ')}`.toLowerCase();
+ // Suggestions from the first character typed. The whole catalogue is already
+ // in memory, so this costs nothing and saves pressing Enter to see whether a
+ // product exists at all.
+ const typed=query.trim().toLowerCase();
+ const suggestions=typed
+  ? products.filter(product=>
+     (!scope||product.category===scope)&&haystack(product).includes(typed)).slice(0,6)
+  : [];
+ const [picking,setPicking]=useState(false);
+ // Clicking anywhere else puts the list away, the same way the shop filters behave.
+ useEffect(()=>{
+  if(!picking)return;
+  const away=(event:PointerEvent)=>{if(!(event.target as Element).closest('.header-search'))setPicking(false)};
+  document.addEventListener('pointerdown',away);
+  return ()=>document.removeEventListener('pointerdown',away);
+ },[picking]);
+ function go(to:string){setPicking(false);setQuery('');closeMenu();navigate(to)}
  function search(event:React.FormEvent){
   event.preventDefault();
+  setPicking(false);
   // The scope is part of the search, so "resin" inside Filament does not drag
   // back every resin printer the shop sells.
   const params=new URLSearchParams();
@@ -146,11 +195,37 @@ function Header({count}:{count:number}){
      </select>
      <CaretDown size={13} weight="bold" aria-hidden="true"/>
     </label>
-    <input value={query} onChange={event=>setQuery(event.target.value)}
-           placeholder="What are you looking for?" aria-label="Search products"/>
+    <input value={query} onChange={event=>{setQuery(event.target.value);setPicking(true)}}
+           onFocus={()=>setPicking(true)}
+           onKeyDown={event=>{if(event.key==='Escape')setPicking(false)}}
+           placeholder="What are you looking for?" aria-label="Search products"
+           role="combobox" aria-expanded={picking&&suggestions.length>0} aria-controls="header-suggestions"
+           autoComplete="off"/>
     <button type="submit" className="header-search-go" aria-label="Search">
      <MagnifyingGlass size={18} weight="bold"/>
     </button>
+    {/* Matches from the first character typed, so a shopper can see whether a
+        thing exists without committing to a full results page. Enter still
+        goes to the shop with the same query. */}
+    {picking&&suggestions.length>0&&<ul className="header-suggestions" id="header-suggestions" role="listbox">
+     {suggestions.map(item=><li key={item.id} role="option" aria-selected="false">
+      <button type="button" onMouseDown={event=>event.preventDefault()}
+              onClick={()=>go(`/product/${item.id}`)}>
+       {item.image&&<img src={item.image} alt="" width="34" height="34" loading="lazy"/>}
+       <span>
+        <strong>{item.name}</strong>
+        <small>{item.category}{item.in_stock?'':' · Sold out'}</small>
+       </span>
+       <b>{formatPrice(item.price)}</b>
+      </button>
+     </li>)}
+     <li className="header-suggestions-all">
+      <button type="button" onMouseDown={event=>event.preventDefault()}
+              onClick={()=>go(`/shop?q=${encodeURIComponent(query.trim())}${scope?`&category=${encodeURIComponent(scope)}`:''}`)}>
+       See all results for “{query.trim()}”
+      </button>
+     </li>
+    </ul>}
    </form>
 
    <div className="header-actions">
@@ -185,8 +260,17 @@ function Header({count}:{count:number}){
         <CaretDown size={14} weight="bold"/>
        </button>
        <div className="nav-submenu">
-        {range.children.map(child=>
-         <Link key={child.to} onClick={leave} to={child.to}>{child.name}</Link>)}
+        {range.children.map(child=>child.children.length
+         // A brand that holds materials opens them beside itself; its own link
+         // still works and lists the whole brand.
+         ? <div className="nav-subrange" key={child.to}>
+            <Link onClick={leave} to={child.to}>{child.name}<CaretRight size={12} weight="bold" aria-hidden="true"/></Link>
+            <div className="nav-subsubmenu">
+             {child.children.map(item=>
+              <Link key={item.to} onClick={leave} to={item.to}>{item.name}</Link>)}
+            </div>
+           </div>
+         : <Link key={child.to} onClick={leave} to={child.to}>{child.name}</Link>)}
        </div>
       </>}
      </div>;
@@ -223,7 +307,7 @@ function Footer(){
  const details=useStoreDetails();
  const tagline=details?.footer_tagline||'Printers, filament, resin and the tools around them.\nA unit of Wyngroups.';
  const address=details?.store_address||'11L Saint Thomas Road, Palayamkottai,\nTirunelveli, Tamil Nadu 627002, India';
- const payment=details?.footer_payment_note||'UPI, card and net banking via Razorpay.\nCash on delivery available.';
+ const payment=details?.footer_payment_note||'UPI, card and net banking via Razorpay.\nPay later by bank transfer or UPI.';
  const email=details?.contact_email||'3devolution.in@gmail.com';
  const lines=(text:string)=>text.split('\n').map((line,index)=><span key={index}>{index>0&&<br/>}{line}</span>);
  return <footer className="site-footer">
@@ -275,7 +359,17 @@ function Shop({products}:{products:Product[]}){
  },[openFilter]);
  const category=params.get('category')||'';
  const brand=params.get('brand')||'';
- usePageTitle(`${[brand,category].filter(Boolean).join(' ')||'All products'} | 3D Evolution`);
+ // "TinkerX PLA" and "TinkerX PLA Matte" are separate menu entries, and the
+ // first is a prefix of the second, so family matching makes PLA swallow every
+ // Matte spool. A menu entry with nothing nested under it asks for its brand
+ // exactly; a link written by hand keeps claiming the family.
+ const exactBrand=params.get('exact')==='1';
+ // Where a home page row's "View all" lands. The row shows the first eight of
+ // its products; this shows the rest of the same set, under the same title,
+ // rather than a category that only approximates it.
+ const shelfKey=params.get('shelf')||'';
+ const shelf=isShelfKey(shelfKey)?SHELVES[shelfKey]:null;
+ usePageTitle(`${shelf?.title||[brand,category].filter(Boolean).join(' ')||'All products'} | 3D Evolution`);
  const query=(params.get('q')||'').toLowerCase();
  const sort=params.get('sort')||'featured';
  const maxPrice=Number(params.get('max')||0);
@@ -283,18 +377,21 @@ function Shop({products}:{products:Product[]}){
 
  const visible=useMemo(()=>{
   let list=products.filter(product=>
+   (!shelf||shelf.match(product))&&
    (!category||product.category===category)&&
    // "TinkerX" has to bring back every TinkerX material, while "TinkerX PLA"
    // from the nav still narrows to just that one.
-   (!brand||matchesBrandName(brand,product.brand))&&
+   (!brand||(exactBrand?product.brand===brand:matchesBrandName(brand,product.brand)))&&
    (!maxPrice||product.price<=maxPrice)&&
    (!query||`${product.name} ${product.brand} ${product.category} ${product.tags.join(' ')}`.toLowerCase().includes(query)));
   if(sort==='low')list=[...list].sort((a,b)=>a.price-b.price);
   if(sort==='high')list=[...list].sort((a,b)=>b.price-a.price);
   if(sort==='name')list=[...list].sort((a,b)=>a.name.localeCompare(b.name));
+  // One tile per product: a family of colourways is one thing on the shelf,
+  // and its colours are chosen on the product page.
   // A sold-out product is still worth showing, but not first.
   return [...list].sort((a,b)=>Number(b.in_stock)-Number(a.in_stock));
- },[products,category,brand,query,sort,maxPrice]);
+ },[products,shelf,category,brand,exactBrand,query,sort,maxPrice]);
  const pageCount=Math.max(1,Math.ceil(visible.length/24));
  const page=Math.min(requestedPage,pageCount);
  const pageProducts=visible.slice((page-1)*24,page*24);
@@ -314,9 +411,9 @@ function Shop({products}:{products:Product[]}){
  }
 
  return <main className="page-wrap shop-page">
-  <p className="breadcrumb"><Link to="/">Home</Link> / {category||brand||(query?`“${params.get('q')}”`:'All products')}</p>
+  <p className="breadcrumb"><Link to="/">Home</Link> / {shelf?.title||category||brand||(query?`“${params.get('q')}”`:'All products')}</p>
   <div className="shop-head">
-   <h1>{category||brand||(query?`Results for “${params.get('q')}”`:'All products')}</h1>
+   <h1>{shelf?.title||category||brand||(query?`Results for “${params.get('q')}”`:'All products')}</h1>
    <span className="shop-count">{visible.length} {visible.length===1?'product':'products'}</span>
   </div>
 
@@ -343,13 +440,17 @@ function Shop({products}:{products:Product[]}){
  </main>;
 }
 
-/** Keyed by the URL so a new product starts with its own selection. */
+/** Keyed by the URL so a new product starts with its own selection. The
+ *  colourway is part of that key: a shelf tile links to one colour, and two
+ *  tiles of the same product must not reuse each other's selection. */
 function DetailRoute(props:{products:Product[];onAdd:(line:BagLine)=>void}){
  const {id}=useParams();
- return <Detail key={id} id={id} {...props}/>;
+ const [params]=useSearchParams();
+ const wanted=params.get('variant')||'';
+ return <Detail key={`${id}:${wanted}`} id={id} wanted={wanted} {...props}/>;
 }
 
-function Detail({id,products,onAdd}:{id?:string;products:Product[];onAdd:(line:BagLine)=>void}){
+function Detail({id,wanted,products,onAdd}:{id?:string;wanted?:string;products:Product[];onAdd:(line:BagLine)=>void}){
  const product=products.find(item=>item.id===id);
  usePageTitle(product?`${product.name} | 3D Evolution`:undefined);
  const [axes,setAxes]=useState<Axes|null>(null);
@@ -368,7 +469,11 @@ function Detail({id,products,onAdd}:{id?:string;products:Product[];onAdd:(line:B
 
  // The opening selection is derived, not stored, so a product that loads after
  // first paint still lands on a buyable variant without an effect to sync it.
- const chosen=axes||openingAxes(product);
+ // A tile on the shelf names the colourway it stood for, so the page opens on
+ // it rather than on whatever the product's first variant happens to be. An
+ // unknown or stale sku falls back to the usual opening selection.
+ const asked=wanted?product.options.find(option=>option.id===wanted):undefined;
+ const chosen=axes||(asked?{one:asked.option_one,two:asked.option_two}:openingAxes(product));
  const {hasChoice}=readAxes(product);
  const selected=variantFor(product,chosen);
  // The strip belongs to the colour on show, not to the product: one product
@@ -385,6 +490,9 @@ function Detail({id,products,onAdd}:{id?:string;products:Product[];onAdd:(line:B
  // The chosen shot and the lightbox share one index, so paging in one moves the other.
  const current=Math.max(0,gallery.indexOf(shown));
  const price=selected?selected.price:product.price;
+ // Colours live on sibling products rather than on this one.
+ const siblings=colourSiblings(product,products);
+ const thisColour=siblings.find(item=>item.current);
 
  return <main className="page-wrap detail-page">
   <p className="breadcrumb">
@@ -423,7 +531,25 @@ function Detail({id,products,onAdd}:{id?:string;products:Product[];onAdd:(line:B
     {product.is_preorder&&<p className="detail-preorder">Pre-order</p>}
     <p className={`detail-stock${product.in_stock?'':' out'}`}>{product.in_stock?'In stock':'Sold out'}</p>
 
-    {hasChoice&&<VariantPicker product={product} axes={chosen}
+    {/* Every colour in the family, each its own product. Picking one opens
+        that product, so the row reads like a colour choice even though the
+        colours are not variants of this record. */}
+    {siblings.length>1&&<div className="variant-picker">
+     <div className="variant-axis">
+      <span className="variant-label">Colour{thisColour&&<em>{thisColour.colour}</em>}</span>
+      <div className="variant-values as-swatches" role="list" aria-label="Colour">
+       {siblings.map(item=>item.current
+        ? <span key={item.slug} role="listitem" aria-current="true" aria-label={`Colour ${item.colour}`}
+                title={item.colour} className="variant-value active"
+                style={{['--swatch' as string]:item.hex||'#d9d9d9'}}><span className="variant-swatch"/></span>
+        : <Link key={item.slug} role="listitem" to={`/product/${item.slug}`} title={item.colour}
+                aria-label={`Colour ${item.colour}`}
+                className={`variant-value${item.in_stock?'':' out'}`}
+                style={{['--swatch' as string]:item.hex||'#d9d9d9'}}><span className="variant-swatch"/></Link>)}
+      </div>
+     </div>
+    </div>}
+    {hasChoice&&<VariantPicker product={product} axes={chosen} hideColour={siblings.length>1}
       onChange={next=>{setAxes(next);setShot('')}}/>}
 
     <div className="detail-buy">
@@ -446,7 +572,6 @@ function Detail({id,products,onAdd}:{id?:string;products:Product[];onAdd:(line:B
      </button>
     </div>
 
-    <ProductVideo url={product.video_url} title={product.name}/>
     {product.description&&<div className="detail-description"><h2>About this product</h2><p>{product.description}</p></div>}
     <dl className="detail-facts">
      <div><dt>Category</dt><dd>{product.category}</dd></div>
@@ -458,7 +583,68 @@ function Detail({id,products,onAdd}:{id?:string;products:Product[];onAdd:(line:B
  </main>;
 }
 
+/** Send this bag to someone.
+ *
+ *  Uses the device share sheet where there is one — phones, mostly — and falls
+ *  back to copying the link, which is what a desktop browser can actually do.
+ *  The link carries the lines only; prices are read from the catalogue when it
+ *  is opened, so a shared bag cannot quote a price that has since moved. */
+function ShareBag({bag}:{bag:BagLine[]}){
+ const [said,setSaid]=useState('');
+ const [shown,setShown]=useState(false);
+ useEffect(()=>{
+  if(!said)return;
+  const timer=window.setTimeout(()=>setSaid(''),2600);
+  return ()=>window.clearTimeout(timer);
+ },[said]);
+ if(!bag.length)return null;
+ const url=`${window.location.origin}/bag?items=${encodeBag(bag)}`;
+ async function share(){
+  const data={title:`${STORE} bag`,text:'Here is my bag at 3D Evolution.',url};
+  if(navigator.share){
+   try{await navigator.share(data);return}
+   catch(error){
+    // Dismissing the share sheet is a decision, not a failure.
+    if((error as Error)?.name==='AbortError')return;
+    // Anything else falls through to copying rather than dead-ending.
+   }
+  }
+  try{
+   await navigator.clipboard.writeText(url);
+   setSaid('Link copied');
+  }catch{
+   // Clipboard access can be refused outright. Show the link so it can still
+   // be copied by hand instead of leaving the customer with nothing.
+   setShown(true);
+  }
+ }
+ return <div className="bag-share">
+  <button type="button" className="bag-share-button" onClick={()=>void share()}>
+   <ShareNetwork size={16}/> Share bag
+  </button>
+  <span className="bag-share-said" role="status" aria-live="polite">{said}</span>
+  {shown&&<input className="bag-share-link" readOnly value={url} aria-label="Link to this bag"
+                 onFocus={event=>event.currentTarget.select()}/>}
+ </div>;
+}
+
 function Bag({products,bag,onChange}:{products:Product[];bag:BagLine[];onChange:(bag:BagLine[])=>void}){
+ // A shared bag arrives as ?items=... It is folded into whatever is here
+ // rather than replacing it, so opening a friend's link never throws away
+ // what you had already chosen. The parameter is dropped once it is read, so
+ // a reload does not add the same lines twice.
+ const [params,setParams]=useSearchParams();
+ const shared=params.get('items')||'';
+ useEffect(()=>{
+  if(!shared)return;
+  const incoming=decodeBag(shared);
+  if(incoming.length)onChange(mergeBags(bag,incoming));
+  const next=new URLSearchParams(params);
+  next.delete('items');
+  setParams(next,{replace:true});
+  // bag is deliberately not a dependency: this runs once per shared link.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+ },[shared]);
  // The quote is stored with the bag it was worked out for. Changing a quantity
  // after checking makes the figure stale, so it is compared during render rather
  // than cleared from an effect: there is no frame where an old price is shown
@@ -489,8 +675,11 @@ function Bag({products,bag,onChange}:{products:Product[];bag:BagLine[];onChange:
 
  return <main className="page-wrap bag-page">
   <header className="bag-head">
-   <h1>Your bag</h1>
-   <p>{count} {count===1?'item':'items'}</p>
+   <div>
+    <h1>Your bag</h1>
+    <p>{count} {count===1?'item':'items'}</p>
+   </div>
+   <ShareBag bag={bag}/>
   </header>
   <div className="bag-grid">
    <section className="bag-lines" aria-label="Items in your bag">
@@ -501,13 +690,19 @@ function Bag({products,bag,onChange}:{products:Product[];bag:BagLine[];onChange:
       key={`${line.productId}-${line.option}`}
       className="bag-line reveal"
       style={{'--stagger':`${Math.min(position,6)*55}ms`} as React.CSSProperties}>
+      {/* The colourway in the bag, not the product's cover shot. One product
+          now carries a whole family, so every line showed the same spool and a
+          bag of four colours looked like four of the same thing. */}
       <Link className="bag-line-photo" to={`/product/${product.id}`}>
-       <img src={product.image} alt="" width="96" height="96" loading="lazy"/>
+       <img src={option?.image||product.image} alt="" width="96" height="96" loading="lazy"/>
       </Link>
       <div className="bag-line-info">
        {product.brand&&<span className="bag-line-brand">{product.brand}</span>}
        <Link to={`/product/${product.id}`}>{product.name}</Link>
-       {option&&option.label!==product.name&&<small>{option.label}</small>}
+       {option&&option.label!==product.name&&<small className="bag-line-option">
+        {option.color_hex&&<i className="bag-line-swatch" style={{background:option.color_hex}} aria-hidden="true"/>}
+        {option.label}
+       </small>}
        <span className="bag-line-unit">{formatPrice(unit)} each</span>
       </div>
       <div className="bag-line-controls">
@@ -538,7 +733,7 @@ function Bag({products,bag,onChange}:{products:Product[];bag:BagLine[];onChange:
     <Link className="bag-continue" to="/shop">Continue shopping</Link>
     <ul className="bag-trust">
      <li><Check size={14}/> UPI, card and net banking via Razorpay</li>
-     <li><Check size={14}/> Cash on delivery available</li>
+     <li><Check size={14}/> Pay later by bank transfer or UPI</li>
      <li><Check size={14}/> Tracked dispatch from our own warehouse</li>
     </ul>
    </aside>
@@ -588,6 +783,14 @@ export default function App(){
   void fetchCatalogue(controller.signal);
   return ()=>controller.abort();
  },[fetchCatalogue]);
+ // Staff saved something in another tab. localStorage fires this across tabs,
+ // so a storefront left open picks the change up instead of showing what it
+ // loaded before the edit.
+ useEffect(()=>{
+  const onBump=(event:StorageEvent)=>{if(event.key===PUBLIC_STAMP_KEY)void fetchCatalogue()};
+  window.addEventListener('storage',onBump);
+  return ()=>window.removeEventListener('storage',onBump);
+ },[fetchCatalogue]);
  function retry(){setLoading(true);setError('');void fetchCatalogue()}
  useEffect(()=>{saveBag(bag)},[bag]);
  // Sections fade up as they come into view; re-scan when the route or the catalogue changes.
@@ -616,7 +819,7 @@ export default function App(){
   <a className="skip-link" href="#content">Skip to content</a>
   <ScrollReset/>
   {pathname!=='/signin'&&<OfferStrip/>}
-  <Header count={validBag.reduce((total,line)=>total+line.quantity,0)}/>
+  <Header count={validBag.reduce((total,line)=>total+line.quantity,0)} products={products}/>
   <div id="content">
    {pathname!=='/signin'&&loading&&!products.length
     ? <StorefrontSkeleton pathname={pathname}/>

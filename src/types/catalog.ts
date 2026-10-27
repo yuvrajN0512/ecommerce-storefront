@@ -5,7 +5,7 @@ export type ProductOption = {id:string; label:string; price:number; in_stock:boo
 export type Product = {
  id:string; name:string; category:string; brand:string;
  price:number; compare_at:number|null;
- image:string; gallery:string[]; video_url?:string;
+ image:string; gallery:string[];
  options:ProductOption[]; option_one_name:string; option_two_name:string;
  in_stock:boolean; is_preorder?:boolean; featured:boolean; show_in_latest:boolean;
  show_in_affordable?:boolean; tags:string[]; description:string;

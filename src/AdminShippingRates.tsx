@@ -10,6 +10,7 @@ type Page<T>={results:T[]};
 type Settings={home_state:string;home_state_shipping_fee_paise:number|null;standard_shipping_fee_paise:number;free_shipping_threshold_paise:number};
 
 const PRODUCT_SCOPE='All products';
+const IS_PRINTER=/printer/i;
 
 
 // null (no rate set) and a missing field both mean "blank", never NaN in an input.
@@ -40,8 +41,12 @@ export function AdminShippingRates({api}:{api:Api}){
    setThreshold(rupees(row.free_shipping_threshold_paise));
   }).catch(e=>{setError((e as Error).message);setLoadFailed(true)});
   // Per-category rates live on the categories themselves, so they load alongside.
+  // Only the printers are listed. A rate resolves on the product's own category and
+  // never walks up to its parent, so the brand sub-categories -- which hold no
+  // products -- could never price anything, and filament is priced by weight below.
+  // Widen IS_PRINTER to list another type here.
   api<Page<Cat>>('categories/').then(page=>{
-   const rows=page.results.map(c=>({id:c.id,name:c.name,
+   const rows=page.results.filter(c=>IS_PRINTER.test(c.name)).map(c=>({id:c.id,name:c.name,
     home:rupees(c.home_state_shipping_fee_paise),rest:rupees(c.standard_shipping_fee_paise)}));
    setCats(rows);setSavedCats(rows);
   }).catch(()=>{/* the store rates still work without them */});
@@ -176,12 +181,12 @@ export function AdminShippingRates({api}:{api:Api}){
   <section className="adm-panel adm-profile">
    <div className="adm-profile-head">
     <div>
-     <h2>Rates by product type</h2>
-     <p>Give a category its own delivery price. Leave both boxes empty and it uses the general rates above.</p>
+     <h2>Printer delivery rates</h2>
+     <p>One price inside {homeState}, one for the rest of India. Leave both boxes empty and printers use the general rates above.</p>
     </div>
     <span className="adm-profile-count">{cats.filter(c=>c.home.trim()!==''||c.rest.trim()!=='').length} of {cats.length} set</span>
    </div>
-   <div className="adm-rate-head adm-cat-head"><span>Product category</span><span className="adm-num">{homeState}</span><span className="adm-num">Rest of India</span></div>
+   <div className="adm-rate-head adm-cat-head"><span>Printer type</span><span className="adm-num">{homeState}</span><span className="adm-num">Rest of India</span></div>
    {cats.map((cat,index)=>
     <div className="adm-rate adm-cat-rate" key={cat.id}>
      <span className="adm-rate-name">{cat.name}
@@ -204,7 +209,6 @@ export function AdminShippingRates({api}:{api:Api}){
       </div>
      </span>
     </div>)}
-   <p className="adm-ship-hint">When an order mixes categories, the dearest rate in the basket is charged once — one parcel, one rate.</p>
   </section>
 
   <section className="adm-panel">

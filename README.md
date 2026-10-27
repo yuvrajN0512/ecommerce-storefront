@@ -1,6 +1,6 @@
 # Yuvii storefront preview
 
-Responsive React and TypeScript storefront for the approved Yuvii desktop/mobile design. This is a customer-facing preview, not a live store. It uses six clearly identified sample products and locally saved bag selections. Accounts, stock checks, orders, COD and online payment are intentionally unavailable until the Django backend is built and integrated.
+Responsive React and TypeScript storefront for the approved Yuvii desktop/mobile design. This is a customer-facing preview, not a live store. It uses six clearly identified sample products and locally saved bag selections. Accounts, stock checks, orders, manual and online payment are intentionally unavailable until the Django backend is built and integrated.
 
 ## Run locally
 

@@ -96,9 +96,26 @@ h1,h2,h3{font-family:'Archivo',system-ui,sans-serif;font-weight:700;letter-spaci
 /* The search: one pill holding the scope and the words, with the action at the
    end of it. A rounded field on a dark bar needs its own surface rather than
    an outline, or it reads as a gap in the header. */
-.header-search{display:flex;align-items:center;flex:1 1 440px;min-width:0;max-width:620px;
+.header-search{position:relative;display:flex;align-items:center;flex:1 1 440px;min-width:0;max-width:620px;
  height:46px;padding:0 0 0 4px;border-radius:999px;background:#1a1a1a;
  border:1px solid #262626;transition:border-color .18s,background .18s}
+
+/* Suggestions under the search box. Anchored to the form, which is already
+   positioned, so it sits over the page rather than pushing the header open. */
+.header-suggestions{position:absolute;top:calc(100% + 6px);left:0;right:0;z-index:40;margin:0;padding:6px;
+ list-style:none;background:#fff;border:1px solid var(--line);border-radius:12px;
+ box-shadow:0 18px 40px rgba(0,0,0,.16);max-height:min(60vh,420px);overflow:auto}
+.header-suggestions li{margin:0}
+.header-suggestions button{display:flex;align-items:center;gap:11px;width:100%;padding:9px 10px;
+ border:0;background:none;border-radius:8px;text-align:left;cursor:pointer;color:var(--ink)}
+.header-suggestions button:hover{background:#f4f4f4}
+.header-suggestions img{width:34px;height:34px;object-fit:cover;border-radius:6px;flex:none;background:#f0f0f0}
+.header-suggestions span{flex:1;min-width:0;display:grid;gap:2px}
+.header-suggestions strong{font-size:13px;font-weight:550;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.header-suggestions small{font-size:11px;color:var(--ink-3)}
+.header-suggestions b{font-size:13px;white-space:nowrap}
+.header-suggestions-all{border-top:1px solid var(--line);margin-top:4px;padding-top:4px}
+.header-suggestions-all button{font-size:12.5px;color:var(--ink-2);justify-content:center}
 .header-search:focus-within{border-color:var(--red);background:#1f1f1f}
 .header-scope{position:relative;display:flex;align-items:center;flex:none;color:#bdbdbd}
 .header-scope select{appearance:none;border:0;background:transparent;color:inherit;
@@ -274,6 +291,10 @@ h1,h2,h3{font-family:'Archivo',system-ui,sans-serif;font-weight:700;letter-spaci
 .bag-line-info a{font-size:14.5px;font-weight:550;line-height:1.4}
 .bag-line-info a:hover{color:var(--accent)}
 .bag-line-info small{font-size:12.5px;color:var(--ink-3)}
+/* The colour dot sits on the option line so a bag of one product in four
+   colourways reads as four different things at a glance. */
+.bag-line-option{display:flex;align-items:center;gap:6px}
+.bag-line-swatch{width:11px;height:11px;border-radius:50%;flex:none;box-shadow:inset 0 0 0 1px #0000002e}
 .bag-line-info strong{font-size:15px;margin-top:2px}
 .bag-line-quantity{display:flex;align-items:center;gap:4px;border:1px solid var(--line);border-radius:9px;padding:3px}
 .bag-line-quantity button{width:30px;height:30px;display:grid;place-items:center;border:0;background:none;border-radius:6px}
@@ -361,6 +382,16 @@ h1,h2,h3{font-family:'Archivo',system-ui,sans-serif;font-weight:700;letter-spaci
 .nav-range:hover .nav-submenu,.nav-range:focus-within .nav-submenu{display:block}
 .nav-submenu a{display:block;padding:8px 10px;font-size:13.5px;color:var(--ink-2);border-radius:6px;white-space:nowrap}
 .nav-submenu a:hover{background:var(--shade);color:var(--accent)}
+/* A third level: a brand inside a range, holding its materials. The panel opens
+   beside its brand rather than below it, because the range's own panel is
+   already using the space underneath. */
+.nav-subrange{position:relative}
+.nav-subrange>a{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.nav-subsubmenu{position:absolute;top:-6px;left:100%;z-index:51;display:none;min-width:184px;padding:6px;
+ background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 12px 30px rgba(16,19,26,.13)}
+.nav-subrange:hover>.nav-subsubmenu,.nav-subrange:focus-within>.nav-subsubmenu{display:block}
+.nav-subsubmenu a{display:block;padding:8px 10px;font-size:13.5px;color:var(--ink-2);border-radius:6px;white-space:nowrap}
+.nav-subsubmenu a:hover{background:var(--shade);color:var(--accent)}
 /* the drawer's expander; desktop opens on hover so it has no use for it */
 .nav-range-toggle{display:none;border:0;background:none;color:var(--ink-3);padding:8px;line-height:0;
  border-radius:7px;transition:transform .2s,background .15s,color .15s}
@@ -708,7 +739,20 @@ html,body{max-width:100%;overflow-x:clip}
 /* ================= the bag =================
    Lines on the left, a summary that stays with you on the right. */
 .bag-page{max-width:1240px}
-.bag-head{display:flex;align-items:baseline;gap:14px;margin:0 0 26px}
+.bag-head{display:flex;align-items:baseline;justify-content:space-between;gap:14px;margin:0 0 26px;flex-wrap:wrap}
+.bag-head>div{display:flex;align-items:baseline;gap:14px}
+/* Sharing a bag is a quiet action beside the heading, not a call to action
+   competing with Checkout. */
+.bag-share{display:flex;align-items:center;gap:10px}
+.bag-share-button{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);
+ background:#fff;border-radius:9px;padding:9px 14px;font-size:13px;color:var(--ink-2);cursor:pointer}
+.bag-share-button:hover{border-color:var(--ink-3);color:var(--ink)}
+.bag-share-said{font-size:12.5px;color:var(--ink-3)}
+/* Shown only when the browser refuses both the share sheet and the
+   clipboard, so the link can still be copied by hand. */
+.bag-share-link{border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:12px;
+ min-width:min(320px,70vw);color:var(--ink-2);background:#fff}
+@media(max-width:600px){.bag-share{width:100%}.bag-share-button{flex:1;justify-content:center}}
 .bag-head h1{font-size:clamp(25px,3vw,33px);letter-spacing:-.03em;margin:0}
 .bag-head p{margin:0;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#9a9a9a}
 .bag-grid{display:grid;grid-template-columns:minmax(0,1fr) 370px;gap:32px;align-items:start}
@@ -1328,6 +1372,15 @@ a.contact-line:hover span{color:var(--accent)}
 .nav-submenu a:hover{background:#1f1f1f;color:#fff;padding-left:16px}
 .nav-range:hover .nav-submenu,.nav-range:has(:focus-visible) .nav-submenu{display:block;animation:submenu-open .16s ease-out}
 
+/* the brand's own flyout, matching the panel it grows out of */
+.nav-subsubmenu{top:-10px;min-width:200px;padding:10px;margin-left:4px;
+ background:#141414;border:0;border-left:3px solid var(--red);border-radius:0 10px 10px 0;
+ box-shadow:0 22px 44px rgba(0,0,0,.55)}
+.nav-subsubmenu a{display:block;padding:10px 12px;font-size:13px;font-weight:500;color:#b5b5b5;
+ border-radius:7px;transition:background .14s,color .14s,padding-left .14s}
+.nav-subsubmenu a:hover{background:#1f1f1f;color:#fff;padding-left:16px}
+.nav-subrange:hover>.nav-subsubmenu,.nav-subrange:has(:focus-visible)>.nav-subsubmenu{display:block;animation:submenu-open .16s ease-out}
+
 .nav-utility>a{color:#8a8a8a}
 .nav-range:not(.nav-utility)+.nav-utility{border-left:1px solid #262626;margin-left:auto;padding-left:6px}
 
@@ -1350,6 +1403,12 @@ a.contact-line:hover span{color:var(--accent)}
  .nav-submenu{background:transparent;border:0;box-shadow:none;border-radius:0;padding:2px 0 10px 12px}
  .nav-submenu a{color:var(--ink-3);padding:8px 0;border-radius:0}
  .nav-submenu a:hover{background:none;color:var(--accent);padding-left:0}
+ /* no sideways room in the drawer, so the brand's materials simply indent */
+ .nav-subsubmenu{position:static;display:block;min-width:0;margin:0;padding:0 0 4px 14px;
+  background:transparent;border:0;border-radius:0;box-shadow:none;animation:none}
+ .nav-subsubmenu a{color:var(--ink-3);padding:7px 0;border-radius:0;font-size:12.5px}
+ .nav-subsubmenu a:hover{background:none;color:var(--accent);padding-left:0}
+ .nav-subrange>a svg{display:none}
  .nav-utility>a{color:var(--ink)}
  .nav-range:not(.nav-utility)+.nav-utility{border-left:0;margin-left:0;padding-left:0}
 }
@@ -1371,14 +1430,6 @@ a.contact-line:hover span{color:var(--accent)}
 .policy-body h2{font-size:17px;margin:28px 0 10px;letter-spacing:-.01em}
 .policy-body h2:first-child{margin-top:0}
 
-/* ---------- product video ---------- */
-.detail-video{margin-top:28px}
-.detail-video h2{font-size:17px;margin:0 0 12px}
-.detail-video-frame{position:relative;aspect-ratio:16/9;border-radius:12px;overflow:hidden;
- background:#0b0b0b;border:1px solid var(--line)}
-.detail-video-frame iframe,.detail-video-frame video{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}
-.detail-video-link{display:inline-flex;align-items:center;gap:8px;font-size:14px;color:var(--accent)}
-.detail-video-link:hover{text-decoration:underline}
 
 /* ================= homepage strips and sections =================
    A promotional strip sits between two sections; a service card row and a
@@ -1695,7 +1746,7 @@ a.contact-line:hover span{color:var(--accent)}
    The state is asked for alongside the PIN because the state is what sets the
    rate; a PIN alone would quote the rest-of-India price to a Tamil Nadu customer. */
 .bag-estimate{margin:0 0 14px;padding:14px 0 0;border-top:1px solid var(--line-soft)}
-.bag-estimate form{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;align-items:end}
+.bag-estimate form{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:end}
 .bag-estimate label{display:grid;gap:5px;min-width:0}
 .bag-estimate label span{font-size:11.5px;font-weight:600;color:var(--ink-3)}
 .bag-estimate input,.bag-estimate select{width:100%;min-width:0;border:1px solid var(--line);
@@ -1707,13 +1758,6 @@ a.contact-line:hover span{color:var(--accent)}
 .bag-estimate button:disabled{opacity:.55;cursor:default}
 .bag-estimate-error{margin:9px 0 0;font-size:12.5px;color:var(--red,#a33f39)}
 .bag-estimate-result{margin:9px 0 0;font-size:12.5px;color:var(--ink-3)}
-
-@media(max-width:640px){
- /* three controls will not sit on one row at this width without the PIN field
-    becoming unusable, so the button takes its own line */
- .bag-estimate form{grid-template-columns:1fr 1fr}
- .bag-estimate button{grid-column:1 / -1}
-}
 
 /* ---------- account and the checkout gate (30 September 2026) ----------
    Ordering needs a Google account now. The header carries the sign-in, and

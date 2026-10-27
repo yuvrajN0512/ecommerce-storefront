@@ -133,9 +133,12 @@
 .adm-badge.packed,.adm-badge.shipped{background:#eceff2;color:#41505e}
 .adm-badge.delivered,.adm-badge.active,.adm-badge.available{background:#e8eeea;color:#33584a}
 .adm-badge.cancelled,.adm-badge.inactive{background:#f3e9e8;color:#6f4340}
-.adm-alert,.adm-success{border-radius:8px;font-size:13px;padding:11px 13px;border:1px solid transparent}
+.adm-alert,.adm-success{display:flex;align-items:center;gap:9px;border-radius:8px;font-size:13px;padding:11px 13px;border:1px solid transparent}
 .adm-alert{background:#fdf1ef;border-color:#f0d9d5;color:#7a3b33}
-.adm-success{background:#eef3ef;border-color:#d9e5dd;color:#2f5540}
+/* Success reads as green. The old wash was so close to grey that a save and a
+   failure looked alike at a glance. */
+.adm-success{background:#e7f6ec;border-color:#9fd6b2;color:#14672f}
+.adm-success svg{color:#1a8343;flex:none}
 .adm-toast{position:fixed;top:max(18px,env(safe-area-inset-top));right:18px;z-index:80;
  display:flex;align-items:center;gap:10px;width:max-content;max-width:min(360px,calc(100vw - 32px));
  padding:12px 12px 12px 14px;border:1px solid #efd4cb;border-left:4px solid var(--adm-accent);
@@ -446,11 +449,11 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px soli
 
 /* payment pills reuse the muted status set */
 .yorders-pill.pay-paid{background:#e8eeea;color:#33584a}
-.yorders-pill.pay-cod_due,.yorders-pill.pay-pending{background:#f5efe2;color:#6b5626}
+.yorders-pill.pay-pending{background:#f5efe2;color:#6b5626}
 .yorders-pill.pay-failed{background:#f3e9e8;color:#6f4340}
 .yorders-pill.pay-refunded{background:#ededed;color:var(--adm-ink-2)}
 .yorders-pill.on_hold{background:#ededed;color:var(--adm-ink-2)}
-/* labels are written correctly in the markup ("COD due", "In progress"); a
+/* labels are written correctly in the markup ("Manual payment", "In progress"); a
    capitalize rule was title-casing them */
 .yorders-pill{text-transform:none}
 
@@ -461,7 +464,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px soli
 .yorders-manual-row input{flex:1 1 200px;min-width:0}
 .yorders-manual small{font-size:12px;color:var(--adm-ink-4);line-height:1.5}
 .yorders-manual-ref{display:flex;align-items:center;gap:7px;margin:10px 0 0;font-size:12.5px;color:var(--adm-ink-3)}
-/* headings are written correctly; stop title-casing phrases like "Cash on delivery" */
+/* headings are written correctly; stop title-casing phrases like "Manual payment" */
 .yorders-aside h3,.yorders-flow h2,.yorders-detail-head h1{text-transform:none}
 
 /* ================= Users and permissions ================= */
@@ -765,7 +768,7 @@ tr:hover .yorders-row-arrow{transform:translateX(3px);color:var(--adm-ink-3)}
    orange = someone must act, blue-grey = in transit, green = done,
    muted = closed without a sale. */
 .yorders-pill{font-size:11.5px;font-weight:600;padding:5px 10px;text-transform:none;letter-spacing:.01em}
-.yorders-pill.placed,.yorders-pill.confirmed,.yorders-pill.processing,.yorders-pill.cod_due,.yorders-pill.pending,.yorders-pill.pay-cod_due,.yorders-pill.pay-pending{
+.yorders-pill.placed,.yorders-pill.confirmed,.yorders-pill.processing,.yorders-pill.pending,.yorders-pill.pay-pending{
  background:#fdeee9;color:#a82b0b}
 .yorders-pill.packed,.yorders-pill.shipped{background:#eef2f7;color:#41618c}
 .yorders-pill.delivered,.yorders-pill.pay-paid{background:#eaf4ee;color:#2f6b47}
@@ -1190,7 +1193,7 @@ tr:hover .yprod-open{transform:translateX(3px);color:var(--adm-ink-3)}
 .yops-badge{font-size:11.5px;font-weight:600;padding:5px 10px;text-transform:none;
  letter-spacing:.01em;background:#f2f2f2;color:var(--adm-ink-3);border-radius:20px}
 .yops-badge.paid,.yops-badge.captured,.yops-badge.received{background:#eaf4ee;color:#2f6b47}
-.yops-badge.pending,.yops-badge.cod_due,.yops-badge.attempted{background:#fdeee9;color:#a82b0b}
+.yops-badge.pending,.yops-badge.attempted{background:#fdeee9;color:#a82b0b}
 .yops-badge.failed,.yops-badge.rejected{background:#fbeceb;color:#a33f39}
 .yops-badge.refunded,.yops-badge.cancelled{background:#f2f2f2;color:var(--adm-ink-3)}
 

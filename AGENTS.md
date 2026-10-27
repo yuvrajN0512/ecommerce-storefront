@@ -1,5 +1,25 @@
 # Prototype Instructions
 
+## Cash on delivery folded into manual payment (26 October 2026)
+
+The owner removed cash on delivery. There is one offline method now, "Manual
+payment", covering every rupee collected outside the store: a bank transfer, a
+UPI collection, or cash. Checkout offers Online or Pay later; the COD option,
+the `cod_enabled` store setting and the per-pincode `cod_allowed` flag are all
+gone, and so is the `cod_due` payment status.
+
+Nothing is fulfilled until the money is recorded. COD was the one method that
+shipped unpaid, and folding it in retired that exception deliberately: staff
+record the bank, UPI or cash reference on the order with
+`record-manual-payment`, and only then can it be packed or shipped. The
+separate `collect_cod` staff endpoint and its button are gone, because that one
+reference-free shortcut was the thing that let goods leave unpaid. Bulk capture
+skips manual orders for the same reason — it will not invent a reference.
+
+Migration `0065` rewrote every existing `cod` order to `manual` and every
+`cod_due` status to `pending`. Its reverse is best-effort only: it cannot tell a
+converted order from one placed as manual afterwards.
+
 ## Admin save feedback (5 October 2026)
 
 Show a brief, accessible popup after a successful admin save or other write action. Do not show success for failed requests, sign-in, or sign-out. Keep inline form feedback for details and use the shared admin request flow for consistent popup feedback across pages.

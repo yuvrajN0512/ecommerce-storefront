@@ -96,13 +96,7 @@ const date = (value: string) =>
   });
 const label = (value: string) => value.replaceAll("_", " ");
 const methodLabel = (value: string) =>
-  value === "cod"
-    ? "COD"
-    : value === "online"
-      ? "Online"
-      : value === "manual"
-        ? "Manual"
-        : label(value);
+  value === "online" ? "Online" : value === "manual" ? "Manual" : label(value);
 const shortDate = (value: string) =>
   new Date(value).toLocaleDateString("en-IN", {
     day: "2-digit",
@@ -123,7 +117,6 @@ const FULFILMENT: Record<string, string> = {
   refunded: "Refunded",
 };
 const PAYMENT: Record<string, string> = {
-  cod_due: "COD due",
   pending: "Pending",
   paid: "Paid",
   failed: "Failed",
@@ -391,21 +384,6 @@ export function OrderManager({
       setBusy(false);
     }
   }
-  async function collect() {
-    if (!selected) return;
-    setBusy(true);
-    setError("");
-    setNotice("");
-    try {
-      await api<Order>(`orders/${selected.id}/collect_cod/`, "POST");
-      await reloadSelected(selected.id);
-      setNotice("COD collection recorded.");
-    } catch (e) {
-      setError((e as Error).message);
-    } finally {
-      setBusy(false);
-    }
-  }
   async function reviewPayment() {
     if (!selected) return;
     setBusy(true);
@@ -522,7 +500,7 @@ export function OrderManager({
       await api(
         `returns/${returnRequest.id}/refund/`,
         "POST",
-        selected.payment_method === "cod"
+        selected.payment_method === "manual"
           ? { manual_reference: refundRef.trim() }
           : {},
       );
@@ -758,7 +736,8 @@ export function OrderManager({
                   </p>
                 )}
                 {canCancel &&
-                  selected.payment_method === "cod" &&
+                  selected.payment_method === "manual" &&
+                  selected.payment_status !== "paid" &&
                   ["placed", "confirmed", "processing", "packed"].includes(
                     selected.status,
                   ) && (
@@ -895,7 +874,7 @@ export function OrderManager({
                           )}
                           {returnRequest.status === "received" && (
                             <>
-                              {selected.payment_method === "cod" && (
+                              {selected.payment_method === "manual" && (
                                 <label>
                                   Manual refund reference
                                   <input
@@ -910,7 +889,7 @@ export function OrderManager({
                                 className="adm-primary"
                                 disabled={
                                   busy ||
-                                  (selected.payment_method === "cod" &&
+                                  (selected.payment_method === "manual" &&
                                     !refundRef.trim())
                                 }
                                 onClick={() => void refundReturn()}
@@ -971,11 +950,9 @@ export function OrderManager({
               <section className="yorders-panel">
                 <p className="yorders-kicker">PAYMENT</p>
                 <h3>
-                  {selected.payment_method === "cod"
-                    ? "Cash on delivery"
-                    : selected.payment_method === "manual"
-                      ? "Manual payment"
-                      : "Online payment"}
+                  {selected.payment_method === "manual"
+                    ? "Manual payment"
+                    : "Online payment"}
                 </h3>
                 <p>
                   Payment status{" "}
@@ -986,24 +963,12 @@ export function OrderManager({
                       label(selected.payment_status)}
                   </strong>
                 </p>
-                {selected.payment_method === "cod" &&
-                  selected.payment_status === "cod_due" && (
+                {selected.payment_method === "manual" &&
+                  selected.payment_status === "pending" && (
                     <p className="yorders-due">
                       Amount to collect{" "}
                       <strong>{money(selected.total_paise)}</strong>
                     </p>
-                  )}
-                {canPay &&
-                  selected.status === "delivered" &&
-                  selected.payment_method === "cod" &&
-                  selected.payment_status === "cod_due" && (
-                    <button
-                      className="adm-primary"
-                      disabled={busy}
-                      onClick={() => void collect()}
-                    >
-                      <Money size={17} /> Record COD collection
-                    </button>
                   )}
                 {selected.payment_method === "manual" &&
                   selected.manual_payment_reference && (
@@ -1171,7 +1136,6 @@ export function OrderManager({
                 }}
               >
                 <option value="">All methods</option>
-                <option value="cod">Cash on delivery</option>
                 <option value="online">Online</option>
                 <option value="manual">Manual payment</option>
               </select>
@@ -1184,7 +1148,6 @@ export function OrderManager({
                 }}
               >
                 <option value="">All payments</option>
-                <option value="cod_due">COD due</option>
                 <option value="pending">Pending</option>
                 <option value="paid">Paid</option>
                 <option value="failed">Failed</option>
