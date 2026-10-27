@@ -131,10 +131,10 @@ export function Home({products}:{products:Product[]}){
 
   <section className="feature reveal">
    <div className="feature-copy">
-    <p className="eyebrow">TinkerX</p>
+    <p className="eyebrow">Filament shop</p>
     <h2>The widest range of premium filament.</h2>
-    <p>PLA, PLA Matte, PETG, ABS and TPU, wound consistently and priced for people who print every week.</p>
-    <Link className="button" to="/shop?brand=TinkerX">Shop TinkerX <ArrowRight size={17}/></Link>
+    <p>TinkerX, JAMG HE Silk and Elegoo. PLA, PLA Matte, PETG, ABS, TPU and silk, wound consistently and priced for people who print every week.</p>
+    <Link className="button" to="/shop?category=Filament">Shop the filaments <ArrowRight size={17}/></Link>
    </div>
    {shelves.filament[0]&&<img className="feature-image" src={shelves.filament[0].image} alt="" loading="lazy"/>}
   </section>
