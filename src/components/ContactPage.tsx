@@ -4,7 +4,7 @@ import {ArrowRight, EnvelopeSimple, MapPin, Phone, CheckCircle, Package, Wrench,
 import {publicGet, apiPost, ApiError} from '../services/api';
 import {PageHero} from './PageHero';
 
-type Policies = {store_name:string; contact_email:string; contact_phone:string; gst_number:string};
+type Policies = {store_name:string; contact_email:string; contact_phone:string; gst_number:string;store_address:string};
 
 /** Mirrors ContactMessage.Subject on the server. Kept in the order a shopper
  *  is most likely to need, not the order the model declares them. */
@@ -125,7 +125,7 @@ export function ContactPage(){
 
    <aside className="contact-details">
     <section className="contact-card">
-     <h2>Reach us directly</h2>
+     <h2>Reach us directly</h2><Link to="/location">View our location</Link>
      <a className="contact-line" href={`mailto:${email}`}>
       <EnvelopeSimple size={19}/><span><strong>Email</strong>{email}</span>
      </a>
@@ -135,7 +135,7 @@ export function ContactPage(){
      <div className="contact-line">
       <MapPin size={19}/>
       <span><strong>Workshop and warehouse</strong>
-       11L Saint Thomas Road, Palayamkottai,<br/>Tirunelveli, Tamil Nadu 627002, India</span>
+       <span className="location-address">{policies?.store_address}</span></span>
      </div>
      {policies?.gst_number && <p className="contact-gst">GST {policies.gst_number}</p>}
     </section>

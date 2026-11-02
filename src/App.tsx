@@ -28,6 +28,7 @@ import {matchesBrandName} from './services/brands';
 import {Checkout} from './components/Checkout';
 import {PolicyPage} from './components/PolicyPage';
 import {PageHero} from './components/PageHero';
+import {LocationPage} from './components/LocationPage';
 import {ContactPage} from './components/ContactPage';
 import {BlogPage,BlogPostPage} from './components/BlogPage';
 import {PrintCube} from './components/PrintCube';
@@ -318,6 +319,7 @@ function Footer(){
    </div>
    <div className="footer-note">
     <h3>Contact</h3>
+    <Link to="/location">Location</Link>
     <a href={`mailto:${email}`}>{email}</a>
     {details?.contact_phone&&<a href={`tel:${details.contact_phone.replace(/\s/g,'')}`}>{details.contact_phone}</a>}
     <address>{lines(address)}</address>
@@ -837,6 +839,7 @@ export default function App(){
         <Route path="/policies/:slug" element={<PolicyPage/>}/>
         {/* Written in the admin like the service pages, not in this file. */}
         <Route path="/about" element={<ServicePage/>}/>
+        <Route path="/location" element={<LocationPage/>}/>
         <Route path="/contact" element={<ContactPage/>}/>
         <Route path="/blog" element={<BlogPage/>}/>
         <Route path="/blog/:slug" element={<BlogPostPage/>}/>

@@ -845,6 +845,10 @@ Two guards came out of this and should stay:
 `.signin-card` sets `box-sizing:border-box` explicitly. The storefront has no
 global reset, so padding would otherwise be added to a 100% width.
 
+## Preorder and location decision (13 October 2026)
+
+Carts containing a preorder accept manual payment ("Pay later") only, enforced on the server, and they get it even while `manual_payment_enabled` is off -- otherwise a preorder could not be bought. The quote reports `manual_required` alongside `manual_available`. After successful placement show a popup saying “We will contact you soon”; payment remains pending until staff records it. Manual preorders do not open Razorpay or expire as online checkout attempts. Regular carts keep online payment and, when the owner has it on, Pay later. Cash on delivery stays retired (see "Pay later at checkout" below). The Location page shows the store address, contact number, email and map link from StoreSettings; staff can add or update them using the Location editor.
+
 ## Pay later at checkout (20 October 2026)
 
 `manual` is now a checkout choice, labelled "Pay later", behind the
