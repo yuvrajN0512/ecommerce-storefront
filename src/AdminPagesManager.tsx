@@ -2,6 +2,7 @@ import {useCallback,useEffect,useMemo,useState,type FormEvent} from 'react';
 import {ArrowLeft,ArrowDown,ArrowUp,FileText,MagnifyingGlass,Plus,Trash} from '@phosphor-icons/react';
 import {AdminImageField} from './AdminImageField';
 import {SkeletonTable} from './components/Skeleton';
+import {showAdminError} from './adminErrors';
 import './AdminPagesManager.css';
 
 type Api=<T>(path:string,method?:string,body?:unknown)=>Promise<T>;
@@ -124,7 +125,11 @@ export function AdminPagesManager({api,canManage=true,canEditContact=false}:{
  }
 
  async function save(event:FormEvent){
-  event.preventDefault();setBusy(true);setError('');
+  event.preventDefault();setError('');
+  if(draft.points.length>12){const message='Reduce summary points to 12 or fewer.';setError(message);showAdminError(message,'points');return}
+  const longPoint=draft.points.findIndex(point=>Array.from(point.trim()).length>240);
+  if(longPoint!==-1){const message=`Summary point ${longPoint+1} is too long. Shorten it to 240 characters or fewer.`;setError(message);showAdminError(message,'points');return}
+  setBusy(true);
   try{
    await api(`pages/${selectedId?`${selectedId}/`:''}`,selectedId?'PATCH':'POST',{
     ...draft,
@@ -206,7 +211,7 @@ export function AdminPagesManager({api,canManage=true,canEditContact=false}:{
        <label>Summary points<textarea rows={4} disabled={!canManage} value={toLines(draft.points)}
          onChange={event=>patch({points:fromLines(event.target.value)})}
          placeholder={'One per line.\nThey appear as the list under the intro.'}/></label>
-       <p className="ypage-help">One point per line, up to 12. Blank lines are ignored.</p>
+       <p className="ypage-help">One point per line, up to 12 points and 240 characters per point. Blank lines are ignored.</p>
       </section>
 
       <section className="ypage-card">

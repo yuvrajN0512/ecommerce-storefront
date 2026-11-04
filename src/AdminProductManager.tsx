@@ -4,6 +4,7 @@ import {AdminProductList} from './AdminProductList';
 import './AdminProductEditor.css';
 import {AdminImageField} from './AdminImageField';
 import {AdminDropdown} from './AdminDropdown';
+import {adminErrorMessage} from './adminErrors';
 
 type Api=<T>(path:string,method?:string,body?:unknown)=>Promise<T>;
 type Page<T>={results:T[];next?:string|null};
@@ -58,8 +59,8 @@ export function ProductManager({api}:{api:Api}){
  function removePendingPrimary(){if(!editing?.image&&!form.image_url&&galleryFiles.length){setImageFile(galleryFiles[0]);setPrimaryPreview(galleryPreviews[0]);removePendingGallery(0)}else{setImageFile(null);setPrimaryPreview('')}}
  function makePrimary(index:number){const file=galleryFiles[index],preview=galleryPreviews[index];if(!file||!preview)return;const nextFiles=galleryFiles.filter((_,position)=>position!==index),nextPreviews=galleryPreviews.filter((_,position)=>position!==index);if(imageFile&&primaryPreview){nextFiles.unshift(imageFile);nextPreviews.unshift(primaryPreview)}setImageFile(file);setPrimaryPreview(preview);setGalleryFiles(nextFiles);setGalleryPreviews(nextPreviews)}
  async function openById(id:number|null){if(id===null){open(null);return}try{open(await api<Product>(`products/${id}/`))}catch(e){setError((e as Error).message)}}
- async function uploadImage(id:number){if(!imageFile)return;const payload=new FormData();payload.append('image',imageFile);const response=await fetch(`/api/v1/staff/products/${id}/`,{method:'PATCH',credentials:'include',headers:{'X-CSRFToken':csrf()},body:payload});if(!response.ok)throw new Error('Product saved, but its photo upload failed. Choose the photo and save again.')}
- async function uploadGallery(id:number){if(!galleryFiles.length)return;const payload=new FormData();galleryFiles.forEach(file=>payload.append('images',file));const response=await fetch(`/api/v1/staff/products/${id}/upload-gallery/`,{method:'POST',credentials:'include',headers:{'X-CSRFToken':csrf()},body:payload});if(!response.ok){const data=await response.json().catch(()=>({}));throw new Error(data.images?.[0]||'Product saved, but gallery photos could not be uploaded.')} }
+ async function uploadImage(id:number){if(!imageFile)return;const payload=new FormData();payload.append('image',imageFile);const response=await fetch(`/api/v1/staff/products/${id}/`,{method:'PATCH',credentials:'include',headers:{'X-CSRFToken':csrf()},body:payload});if(!response.ok){const data=await response.json().catch(()=>({}));throw new Error(`Product saved, but its photo upload failed. ${adminErrorMessage(data,'Choose the photo and save again.')}`)}}
+ async function uploadGallery(id:number){if(!galleryFiles.length)return;const payload=new FormData();galleryFiles.forEach(file=>payload.append('images',file));const response=await fetch(`/api/v1/staff/products/${id}/upload-gallery/`,{method:'POST',credentials:'include',headers:{'X-CSRFToken':csrf()},body:payload});if(!response.ok){const data=await response.json().catch(()=>({}));throw new Error(`Product saved, but gallery photos could not be uploaded. ${adminErrorMessage(data,'Try again.')}`)} }
  /** A product sold in one finish needs a price and nothing else: colour, size
  *  and SKU are all optional, and a SKU is generated when left blank because
  *  the column is unique and cannot be empty. Adding a variant to a product
@@ -156,7 +157,7 @@ function VariantGallery({value,onChange}:{value:string;onChange:(next:string)=>v
     const response=await fetch('/api/v1/staff/uploads/',{method:'POST',credentials:'include',
      headers:{'X-CSRFToken':csrf()},body});
     const data=await response.json().catch(()=>({detail:'The server did not return a response.'}));
-    if(!response.ok)throw new Error(typeof data.detail==='string'?data.detail:Object.values(data).flat().join(' '));
+    if(!response.ok)throw new Error(adminErrorMessage(data,`Upload failed (${response.status}).`));
     added.push(data.url);
    }
    onChange([...urls,...added].join('\n'));

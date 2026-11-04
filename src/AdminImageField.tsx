@@ -1,5 +1,6 @@
 import {useId,useRef,useState} from 'react';
 import {Image as ImageIcon,Trash,UploadSimple} from '@phosphor-icons/react';
+import {adminErrorMessage} from './adminErrors';
 
 type Api=<T>(path:string,method?:string,body?:unknown)=>Promise<T>;
 type Props={
@@ -38,7 +39,7 @@ export function AdminImageField({label,value,folder,onChange,required,hint,allow
     body,
    });
    const data=await response.json().catch(()=>({detail:'The server did not return a response.'}));
-   if(!response.ok)throw new Error(typeof data.detail==='string'?data.detail:Object.values(data).flat().join(' '));
+   if(!response.ok)throw new Error(adminErrorMessage(data,`Upload failed (${response.status}).`));
    onChange(data.url);
   }catch(e){setError((e as Error).message)}finally{
    setBusy(false);
