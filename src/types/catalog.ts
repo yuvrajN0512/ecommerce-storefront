@@ -7,7 +7,7 @@ export type Product = {
  price:number; compare_at:number|null;
  image:string; gallery:string[];
  options:ProductOption[]; option_one_name:string; option_two_name:string;
- in_stock:boolean; is_preorder?:boolean; featured:boolean; show_in_latest:boolean;
+ in_stock:boolean; is_preorder?:boolean; is_reserve?:boolean; featured:boolean; show_in_latest:boolean;
  show_in_affordable?:boolean; tags:string[]; description:string;
 };
 /** An active category, managed in the admin. `products` holds the ids assigned to

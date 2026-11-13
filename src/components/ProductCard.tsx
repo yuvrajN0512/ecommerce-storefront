@@ -24,8 +24,13 @@ export function ProductCard({product,compact=false}:{product:Product;compact?:bo
  return <article className={`product-card${compact?' compact':''}${inStock?'':' is-out'}`}>
   <Link to={href} className="product-photo" aria-label={`View ${title}`}>
    <img src={photo} alt={title} loading="lazy" width="600" height="600"/>
-   {product.is_preorder?<span className="product-flag preorder">Pre-order</span>:!inStock&&<span className="product-flag out">Sold out</span>}
-   {!product.is_preorder&&inStock&&saving>0&&<span className="product-flag save">−{saving}%</span>}
+   {/* Reserve outranks Pre-order: it changes how the thing is paid for and
+       lifts the stock limit, so it is the louder promise of the two. A
+       reserved product never reads as sold out. */}
+   {product.is_reserve?<span className="product-flag reserve">Reserve</span>
+    :product.is_preorder?<span className="product-flag preorder">Pre-order</span>
+    :!inStock&&<span className="product-flag out">Sold out</span>}
+   {!product.is_reserve&&!product.is_preorder&&inStock&&saving>0&&<span className="product-flag save">−{saving}%</span>}
   </Link>
   <div className="product-info">
    {product.brand&&<small className="product-brand">{product.brand}</small>}

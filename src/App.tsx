@@ -116,7 +116,12 @@ function Header({count,products}:{count:number;products:Product[]}){
     *  `depth` only guards against a category made its own ancestor in the
     *  admin, which would otherwise recurse until the tab died. */
   const branch=(parentId:number,rangeName:string,depth=0):NavNode[]=>depth>3?[]:
-   categories.filter(child=>child.parent===parentId).map(child=>{
+   // "Show in navigation" decides a subcategory's place in the menu, exactly as
+   // it already does for a top-level range. A child record can exist purely to
+   // keep an old /shop?category=...&brand=... link resolving without also
+   // having to appear under its parent, which is how Spare Parts carries Bambu
+   // Lab with no dropdown of its own.
+   categories.filter(child=>child.parent===parentId&&child.show_in_navigation).map(child=>{
     const children=branch(child.id,rangeName,depth+1);
     // Nothing nested below means this is the narrowest entry there is, so it
     // asks for its brand exactly. A brand that holds materials keeps the family
@@ -528,8 +533,11 @@ function Detail({id,wanted,products,onAdd}:{id?:string;wanted?:string;products:P
      <strong>{formatPrice(price)}</strong>
      {product.compare_at&&product.compare_at>price&&<s>{formatPrice(product.compare_at)}</s>}
     </p>
-    {product.is_preorder&&<p className="detail-preorder">Pre-order</p>}
-    <p className={`detail-stock${product.in_stock?'':' out'}`}>{product.in_stock?'In stock':'Sold out'}</p>
+    {product.is_reserve?<p className="detail-preorder detail-reserve">Reserve</p>
+     :product.is_preorder&&<p className="detail-preorder">Pre-order</p>}
+    {/* A reserved product is ordered ahead of the stock, so saying "In stock"
+        would overstate what is on the shelf. It says what it is instead. */}
+    <p className={`detail-stock${product.in_stock?'':' out'}`}>{product.is_reserve?'Available to reserve':product.in_stock?'In stock':'Sold out'}</p>
 
     {/* Every colour in the family, each its own product. Picking one opens
         that product, so the row reads like a colour choice even though the
@@ -565,7 +573,7 @@ function Detail({id,wanted,products,onAdd}:{id?:string;wanted?:string;products:P
      <button className={`button detail-add${added?' is-added':''}`} disabled={!product.in_stock||!selected||!selected.in_stock}
             onClick={()=>{if(!selected)return;onAdd({productId:product.id,option:selected.id,quantity});setAdded(true)}}>
      <span className="detail-add-label">
-      {product.in_stock?(selected?.in_stock?'Add to bag':(selected?'Sold out':'Choose an option')):'Sold out'}
+      {product.in_stock?(selected?.in_stock?(product.is_reserve?'Reserve this item':'Add to bag'):(selected?'Sold out':'Choose an option')):'Sold out'}
      </span>
      {/* The live region is the toast, so this confirmation is decorative only. */}
      <span className="detail-add-done" aria-hidden="true"><Check size={19} weight="bold"/> Added</span>

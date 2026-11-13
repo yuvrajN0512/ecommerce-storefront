@@ -1730,7 +1730,7 @@ a.contact-line:hover span{color:var(--accent)}
 }
 
 /* Product labels managed by staff. */
-.product-flag.preorder{background:#0b0b0b;color:#fff}.detail-preorder{display:inline-block;background:#0b0b0b;color:#fff;border-radius:4px;padding:5px 10px;font-size:13px;font-weight:600}
+.product-flag.preorder{background:#0b0b0b;color:#fff}.product-flag.reserve{background:var(--red);color:#fff}.detail-preorder{display:inline-block;background:#0b0b0b;color:#fff;border-radius:4px;padding:5px 10px;font-size:13px;font-weight:600}.detail-preorder.detail-reserve{background:var(--red)}
 
 /* A category with no image yet: initials hold the circle so the row keeps its
    rhythm. Muted rather than tinted — it is a placeholder, not a brand mark. */
@@ -1898,3 +1898,26 @@ a.contact-line:hover span{color:var(--accent)}
    it reads as the thing to tap rather than another line of the address. */
 .service-contact-text em{display:block;margin-top:5px;font-style:normal;
  font-size:12px;font-weight:650;color:var(--accent)}
+
+/* Delivery as the checkout describes it: what carries the order, from which
+   zone, and when it should land. A basket spanning shipping profiles posts as
+   more than one parcel, so each is listed with its own charge. */
+.checkout-ship-method{display:block;margin-top:2px;color:#7a7a7a;font-size:11.5px;font-weight:500}
+.checkout-eta strong{font-weight:600}
+.checkout-parcels{list-style:none;margin:10px 0 0;padding:10px 0 0;border-top:1px solid #ececec}
+.checkout-parcels li{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:3px 0;font-size:13px}
+.checkout-parcels li small{display:block;color:#8a8a8a;font-size:11.5px}
+
+/* How the basket travels: posted, driven round by the shop, or collected.
+   Shares the payment-method shape so step two reads as one decision. */
+.delivery-modes{display:flex;flex-direction:column;gap:9px;margin:0 0 26px}
+.delivery-mode{display:flex;align-items:center;gap:13px;padding:13px 15px;border:1px solid #dcdcdc;
+ border-radius:10px;cursor:pointer}
+.delivery-mode:hover{border-color:#b4b4b4}
+.delivery-mode.selected{border-color:var(--red);box-shadow:0 0 0 1px var(--red) inset}
+.delivery-mode input{flex-shrink:0;accent-color:var(--red)}
+.delivery-mode span{flex:1;display:flex;flex-direction:column;gap:2px}
+.delivery-mode strong{font-size:14px}
+.delivery-mode small{color:#6f6f6f;font-size:12px;line-height:1.45}
+.delivery-mode b{font-size:14px;white-space:nowrap}
+.checkout-pay-heading{margin-top:4px}

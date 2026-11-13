@@ -1,5 +1,274 @@
 # Prototype Instructions
 
+## Fulfilment messages ride the outbox that already exists (13 November 2026)
+
+Four new event types -- `tracking_assigned`, `order_out_for_delivery`,
+`order_delivery_failed`, `order_delayed` -- go through `queue_notification` and
+`NotificationEvent` like every other message. No second notification service.
+**Email works with no extra configuration.** WhatsApp needs a Meta-approved
+template per type (`WHATSAPP_TEMPLATE_<TYPE>`); without one the event queues and
+waits, exactly as the existing types do.
+
+The outbox's unique constraint on (order, event_type, channel) means **two
+boxes on the same van is one piece of news**. Movement in transit tells nobody:
+every hop would be noise, and the customer did not ask for a diary. A tracking
+number corrected after a typo raises nothing -- that is the shop fixing its own
+records.
+
+A **delay is the absence of an event**, so nothing can raise it from the
+inside. `manage.py flag_late_deliveries` sweeps for parcels past their promised
+date; it reports by default and only messages with `--queue`, because a new
+shop wants to know how many it would tell before telling them.
+
+### A parcel may leave before its number is typed in
+
+An order is not shipped without a tracking number -- that rule predates this
+module and the warehouse relies on it. But a box physically goes out before the
+paperwork catches up, so **the parcel moves and the order waits**; `set_tracking`
+brings the order up to date when the number arrives. Marking a parcel shipped
+with no number used to raise a validation error and fail the whole dispatch.
+
+## Delivery reports count two different things (13 November 2026)
+
+Parcels are counted by **when they were packed**, because that is when the work
+happened and what a warehouse week is measured by. Money is counted on **paid
+orders placed in the window**, because an unpaid order has collected nothing
+and counting it would flatter the figure. The two populations are deliberately
+not the same set.
+
+No average invents data. Time to arrive is measured only over parcels that
+actually arrived and carry both timestamps; courier cost only over parcels
+whose bill has been entered. **Both report how many parcels they rest on**, so
+a figure drawn from three parcels cannot be mistaken for the month, and an
+unbilled parcel is never counted as free. The difference between charged and
+billed says plainly when it is incomplete.
+
+`Shipment.cost_paise` is what the courier charged the shop, typed in from their
+bill. Null means nobody has entered it yet, which the report states rather than
+treating as zero.
+
+Cash on delivery is absent from these reports, as it is from the rest of the
+shop.
+
+## Parcels move on their own (13 November 2026)
+
+A `Shipment` is kept apart from `Order.status` deliberately. That field defines
+which orders hold committed stock (`Order.UNFULFILLED_STATUSES`), so folding
+eight courier states into it would put every inventory figure in the shop at
+the mercy of a tracking update.
+
+The order follows at **two points only**: it becomes Shipped when every line is
+on its way, and Delivered when every parcel has arrived. Everything between is
+the courier's business and changes nothing about stock. A **failed delivery
+moves the order nowhere** -- it is usually re-attempted, and changing the order
+would take it out of the fulfilment queue exactly when somebody needs it.
+
+An order may hold several parcels; `ShipmentItem` records which lines went in
+which box, and a parcel **returned to origin gives its contents back** to be
+sent again. A parcel's status moves only through a `ShipmentTrackingEvent`, and
+the serializer makes `status` read-only so the history can never be bypassed.
+Events are append-only: a courier that reports delivered and then corrects
+itself leaves both entries, because the question staff ask later is what we
+were told and when.
+
+`ShippingCarrier` is a record, not an integration. **No credential is stored**:
+`credentials_env` holds the *name* of an environment variable and the
+serializer refuses anything that looks like a pasted key, so a secret cannot
+reach the admin page through a field somebody forgot to exclude. "Test
+connection" says plainly that nothing is connected rather than showing a green
+tick the owner only disbelieves when a real booking fails.
+
+The old `ship_manually` screen still works and now records a parcel beside the
+flat `courier`/`tracking_number` fields the account page and invoices read, so
+one dispatch leaves one history whichever screen did it. None of this is
+customer-facing: the owner does not want shoppers tracking orders.
+
+## Delivery dates are counted in working days (13 November 2026)
+
+`store/calendar.py` works out when an order actually arrives. A shop does not
+work in elapsed days: it opens Monday to Saturday, shuts on holidays, and stops
+collecting at a cutoff. "Three to five days" therefore answers a different
+question from "which date", and the date is what a customer plans around.
+
+A `DeliveryEstimateRule` holds processing days, a transit window, a cutoff time
+and the weekdays the shop is open. A rule naming a zone overrides the general
+one for that zone alone. `DeliveryHoliday` is one shared list, not a copy per
+rule, because a public holiday shuts the whole shop and parallel lists are how
+one of them ends up promising delivery on Diwali.
+
+Weekends and holidays are **stepped over, not counted**. Past the cutoff
+counting starts tomorrow, which is what makes "order before 2pm" mean
+anything. Dates are worked out in the shop's timezone, not the server's and not
+the shopper's. `working_days` saved empty means "not configured" and falls back
+to Monday-Saturday, because a rule with no open day would promise a date that
+never comes; the editor refuses to save it that way.
+
+**No rule means no date**, not a guess: the checkout falls back to the day
+counts, and an order placed then simply has no promised date. An order keeps
+`estimated_dispatch_date` and `estimated_delivery_date` as real dates, because
+"3 to 6 days" cannot be checked against afterwards.
+
+`ShippingPackage` holds the boxes the shop owns, in whole centimetres and grams
+to match `Variant`. A box needs all three sides; an envelope does not.
+
+## Collection and local delivery (13 November 2026)
+
+A **StoreLocation** is a real place the shop keeps stock. One model for both a
+pickup counter and a dispatch origin, because they are the same thing seen from
+different ends and two would have the owner typing one address twice.
+
+Neither collection nor local delivery is a shipment. Nothing is handed to a
+courier, so **both sit outside profiles, zones and rates entirely** and are
+offered beside posting as their own answers. That is the point of having them:
+a basket no courier will carry can still be collected, and the checkout says
+so rather than refusing the order.
+
+Local delivery eligibility is decided by the **pincode list**. `radius` is
+recorded because the owner thinks in kilometres from the shop, but **nothing
+measures distance** -- there is no geocoding service configured. Switching
+local delivery on with a radius and no pincodes is refused by the serializer,
+because it would look like a working rule while serving nobody.
+
+The server decides what each mode costs, again, when the order is placed. A
+mode the shopper was not offered -- collection from a counter since closed, a
+local round outside its area or under its minimum -- is refused rather than
+honoured. `Order.delivery_mode` records which way it went, and
+`pickup_location_name` is copied as text so closing a counter cannot blank out
+where an old order said to go.
+
+A location that orders were collected from cannot be deleted. Switch it off and
+it stops being offered.
+
+## Checkout prices delivery from the shipping module (13 November 2026)
+
+`checkout/quote/` now answers with `deliverable`, `shipping_parcels`,
+`shipping_method`, `shipping_zone` and an estimated day range, and the bag and
+the checkout both read it. An address no rate covers is **refused at step one**,
+where the address that caused it can be corrected, rather than at a Place order
+button two steps later. The bag estimator says the same thing in its own words
+and drops back to "Calculated at checkout" rather than showing the last price
+it knew.
+
+An order **keeps what it was charged and promised** as plain text:
+`shipping_method`, `shipping_zone_name`, `estimated_min_days` and
+`estimated_max_days`, beside the `shipping_paise` that was already frozen.
+Snapshots, not a foreign key, so renaming, repricing or deleting a rate next
+month cannot rewrite an old receipt.
+
+The charge is taken again from the rates under lock when the order is placed,
+so a figure posted by the browser is ignored and a rate that moved between
+quoting and confirming is honoured at its later value. An order spanning
+profiles records each parcel, and the estimate given is the **slowest** of
+them, because the order is complete when its last parcel lands.
+
+A customer-facing choice between service levels (Standard against Express) is
+**not** built. Rates do not yet distinguish a pricing band from a service
+option, and offering the list as a picker would let a shopper select a cheap
+flat rate over the weight band meant to carry the parcel.
+
+## Shipping profiles govern products (13 November 2026)
+
+A **profile** owns a set of zones and rates, and the products those rules
+govern. `ShippingProfileProduct` is a one-to-one on the product, so a product
+cannot sit in two profiles and have two prices with no rule to choose between
+them -- the database refuses it rather than leaving checkout to guess.
+
+Only a product that has been moved needs a row. The **default profile owns
+everything by absence**, so a shop with one profile keeps an empty table
+however large the catalogue, and the default's product list is read as the
+complement rather than stored.
+
+A basket spanning profiles is **two parcels and the charges add up**; within a
+profile the dearest eligible rate still carries that parcel, and each group
+clears its own free-shipping threshold on its own subtotal. If any one profile
+has no rate for the address the **whole order is refused** -- shipping half a
+basket and dropping the rest is not an answer. A product in a profile that has
+been switched off is refused for the same reason, rather than quietly falling
+back to the default and charging the wrong price.
+
+Variant-level assignment from the original brief is not built. Products are
+the unit here, and a half-finished variant override would be worse than none.
+
+## Delivery is priced from zones (13 November 2026)
+
+The old pricing is gone at the owner's instruction: the flat and home-state
+rates and the free-shipping threshold on StoreSettings, the per-category rates
+on Category, and the `ShippingWeightRate` table. Migration `0075` drops them
+and **deletes the figures that were in them**; the owner chose a clean slate
+over carrying the old rates across.
+
+Delivery is now priced by `store/shipping.py` and nowhere else, so the admin
+and checkout cannot disagree. A **profile** owns **zones**; a zone names the
+states and pincodes it reaches, or is the **fallback** that takes everywhere
+else, including a basket quoted before the shopper has chosen a state. A zone's
+**rates** say what it costs, each with order-value and weight windows and an
+optional category scope.
+
+One parcel carries one rate, and it is the **dearest** the basket qualifies
+for. Charging the cheapest would let a flat rate quietly cancel every weight
+band above it.
+
+**A zone with no rate cannot be delivered to.** The quote returns
+`deliverable: false` and checkout refuses the order rather than shipping it
+free, because a missing rate means no price has been decided. The admin shows
+a banner saying so. `PincodeServiceability` holds exceptions only -- a pincode
+not listed is delivered to normally.
+
+`home_state` stays on StoreSettings as a plain fact about the shop and no
+longer prices anything.
+
+## Subcategories choose their own place in the menu (13 November 2026)
+
+"Show in navigation" now decides whether a **subcategory** appears under its
+parent, exactly as it already decided whether a range appeared in the bar. The
+storefront used to build a dropdown from every child record it could find and
+never read the flag on them, so the admin tick did nothing on a child and a
+subcategory could not be taken down.
+
+A child record can therefore exist purely to keep an old
+`/shop?category=...&brand=...` link resolving without also standing in the
+menu. **Spare Parts** is the first of these: its Bambu Lab child is unticked,
+so Spare Parts has no dropdown while that link still returns its products.
+
+Migration `0073` ticked every subcategory standing in the menu at the time,
+except Spare Parts', so the change did not empty the shop's dropdowns. New
+subcategories start unticked, so tick "Show in navigation" to put one in the
+menu.
+
+## Reserved products are paid by hand (13 November 2026)
+
+A product can be ticked **Reserve** in the admin product editor, beside the
+Pre-order badge. A reserved product is held for the customer and the money is
+collected by hand, so any basket holding one is offered **Pay later only** --
+online payment is withdrawn from checkout entirely rather than shown greyed
+out, and placing an online order for it is refused by the server.
+
+Ticking Reserve is itself the decision to collect that product by hand, so
+pay-later is offered for it even where `StoreSettings.manual_payment_enabled`
+is off for the rest of the shop. Without that a reserved product could not be
+bought at all. The rule is carried by the product, not by a store-wide switch.
+
+Reserve is read off the requested products before the cart is priced, so a
+basket that cannot be priced -- a line that has since sold out -- still fails
+on the payment method first, as it always did.
+
+A reserved product is **never shown as sold out** and can be ordered with no
+stock on hand: it is ordered ahead of the stock rather than out of it, so the
+oversell guard is lifted for it alone. Everything the storefront asks --
+the Sold out badge, the card button, the detail page line, the variant
+swatches, Add to bag -- reads the one `in_stock` flag the API publishes, so
+suppressing it there covers every surface. `Variant.available` floors at zero,
+so the extra commitment shows as committed units and never a negative count.
+This is the deliberate difference from Pre-order, which is a badge only and
+keeps stock limits. Unreserved products are refused when sold out, as before.
+
+A reserved product wears an orange **Reserve** badge in place of Sold out, on
+the card and on its page, and its button reads "Reserve this item". Reserve
+outranks Pre-order where both are ticked: it changes how the thing is paid for
+and lifts the stock limit, so it is the louder promise. The stock line reads
+"Available to reserve" rather than "In stock", which would overstate what is
+actually on the shelf.
+
 ## Cash on delivery folded into manual payment (26 October 2026)
 
 The owner removed cash on delivery. There is one offline method now, "Manual
