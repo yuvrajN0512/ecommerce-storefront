@@ -1921,3 +1921,6 @@ a.contact-line:hover span{color:var(--accent)}
 .delivery-mode small{color:#6f6f6f;font-size:12px;line-height:1.45}
 .delivery-mode b{font-size:14px;white-space:nowrap}
 .checkout-pay-heading{margin-top:4px}
+
+/* The Location page, and the popup a preorder gets once it is placed. */
+.location-card{max-width:720px;margin-top:28px}.location-address{white-space:pre-line}.location-card .button{margin-top:20px}.location-card .contact-line{overflow-wrap:anywhere}.preorder-confirmation{border:0;border-radius:12px;padding:28px;max-width:440px;width:calc(100% - 48px);box-sizing:border-box;color:var(--ink);box-shadow:0 24px 80px #0003}.preorder-confirmation::backdrop{background:#0008}.preorder-confirmation h2{margin-top:0}.preorder-confirmation p{line-height:1.6}.preorder-confirmation .button{margin-top:12px}

@@ -243,6 +243,12 @@ collected by hand, so any basket holding one is offered **Pay later only** --
 online payment is withdrawn from checkout entirely rather than shown greyed
 out, and placing an online order for it is refused by the server.
 
+Pre-order and Reserve are separate ticks and compose. Either one on its own
+puts the basket on Pay later, and the quote reports them apart --
+`manual_required` for pre-order, `reserve_required` for reserve -- because the
+checkout words them differently and only Reserve also sells ahead of the
+stock.
+
 Ticking Reserve is itself the decision to collect that product by hand, so
 pay-later is offered for it even where `StoreSettings.manual_payment_enabled`
 is off for the rest of the shop. Without that a reserved product could not be
@@ -1113,6 +1119,10 @@ Two guards came out of this and should stay:
 
 `.signin-card` sets `box-sizing:border-box` explicitly. The storefront has no
 global reset, so padding would otherwise be added to a 100% width.
+
+## Preorder and location decision (13 October 2026)
+
+Carts containing a preorder accept manual payment ("Pay later") only, enforced on the server, and they get it even while `manual_payment_enabled` is off -- otherwise a preorder could not be bought. The quote reports `manual_required` alongside `manual_available`. After successful placement show a popup saying “We will contact you soon”; payment remains pending until staff records it. Manual preorders do not open Razorpay or expire as online checkout attempts. Regular carts keep online payment and, when the owner has it on, Pay later. Cash on delivery stays retired (see "Pay later at checkout" below). The Location page shows the store address, contact number, email and map link from StoreSettings; staff can add or update them using the Location editor.
 
 ## Pay later at checkout (20 October 2026)
 
