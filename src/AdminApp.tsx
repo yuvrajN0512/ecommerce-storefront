@@ -154,7 +154,7 @@ export function AdminApp(){
   const onError=(event:Event)=>{
    const {message,field}=(event as CustomEvent<{message:string;field?:string}>).detail;
    const aliases:Record<string,string>={points:'summary points',blocks:'sections',nav_label:'menu label',slug:'url handle',hero_image_url:'picture'};
-   const wanted=(field&&(aliases[field]||field.replace(/_/g,' '))).toLowerCase();
+   const wanted=field?(aliases[field]||field.replace(/_/g,' ')).toLowerCase():'';
    const labels=Array.from(document.querySelectorAll<HTMLLabelElement>('.adm-content label'));
    const label=wanted?labels.find(item=>item.textContent?.trim().toLowerCase().startsWith(wanted)):undefined;
    const target=label?.querySelector<HTMLElement>('input,textarea,select')||label||document.querySelector<HTMLElement>('.adm-content form');
