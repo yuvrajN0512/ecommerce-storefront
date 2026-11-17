@@ -63,7 +63,7 @@ export function ContactPage(){
   }finally{ setBusy(false) }
  }
 
- const email = policies?.contact_email || '3devolution.in@gmail.com';
+ const email = policies?.contact_email || '';
 
  return <main className="page-wrap contact-page">
   <p className="breadcrumb"><Link to="/">Home</Link> / Contact us</p>
@@ -126,9 +126,9 @@ export function ContactPage(){
    <aside className="contact-details">
     <section className="contact-card">
      <h2>Reach us directly</h2><Link to="/location">View our location</Link>
-     <a className="contact-line" href={`mailto:${email}`}>
+     {email && <a className="contact-line" href={`mailto:${email}`}>
       <EnvelopeSimple size={19}/><span><strong>Email</strong>{email}</span>
-     </a>
+     </a>}
      {policies?.contact_phone && <a className="contact-line" href={`tel:${policies.contact_phone.replace(/\s/g,'')}`}>
       <Phone size={19}/><span><strong>Phone</strong>{policies.contact_phone}</span>
      </a>}

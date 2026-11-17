@@ -6,10 +6,10 @@ import './AdminStorefrontManager.css';
 type Api=<T>(path:string,method?:string,body?:unknown)=>Promise<T>;
 type Page<T>={count:number;next:string|null;results:T[]};
 type Banner={id:number;title:string;subtitle:string;eyebrow:string;button_label:string;
- placement:'offer'|'hero'|'promo';section:string;image:string|null;image_url:string;link_url:string;
+ placement:'offer'|'hero'|'promo'|'popup';section:string;image:string|null;image_url:string;link_url:string;
  is_active:boolean;sort_order:number};
 type Draft={title:string;subtitle:string;eyebrow:string;button_label:string;
- placement:'offer'|'hero'|'promo';section:string;image_url:string;link_url:string;
+ placement:'offer'|'hero'|'promo'|'popup';section:string;image_url:string;link_url:string;
  is_active:boolean;sort_order:string};
 
 /** The homepage slots a promotional strip can sit in, in page order.
@@ -28,7 +28,7 @@ const SLOTS=[
 ] as const;
 const slotLabel=(key:string)=>SLOTS.find(([value])=>value===key)?.[1]??key;
 
-type Placement='offer'|'hero'|'promo';
+type Placement='offer'|'hero'|'promo'|'popup';
 
 /** The three kinds of storefront banner, as saved views, in the order they
  *  appear down the homepage: the offer strip sits above the hero. */
@@ -36,9 +36,10 @@ const VIEWS=[
  {key:'offer',label:'Offer strip'},
  {key:'hero',label:'Hero carousel'},
  {key:'promo',label:'Promotional strips'},
+ {key:'popup',label:'Festival popup'},
 ] as const;
 
-const blank=(placement:'offer'|'hero'|'promo'):Draft=>({
+const blank=(placement:'offer'|'hero'|'promo'|'popup'):Draft=>({
  title:'',subtitle:'',eyebrow:'',button_label:'Shop now',placement,
  section:'categories',image_url:'',link_url:'',is_active:false,sort_order:'0',
 });
@@ -204,16 +205,17 @@ export function AdminStorefrontManager({api,canManage=true}:{api:Api;canManage?:
        <label className="ystore-check">
         <input type="checkbox" disabled={!canManage} checked={draft.is_active} onChange={event=>setDraft({...draft,is_active:event.target.checked})}/> Show on the storefront
        </label>
-       <p className="ystore-help">Saving a shown banner puts it live immediately.</p>
+       <p className="ystore-help">{draft.placement==='popup'?'The first visible popup by display order appears when a visitor enters the site. Hide it when the offer ends.':'Saving a shown banner puts it live immediately.'}</p>
       </section>
       {/* No artwork on the offer strip: it draws text only, so an uploader here
           would invite a picture the storefront then ignores. */}
       {!isOffer&&<section className="ystore-card">
        <h4>Artwork</h4>
+       <p className="ystore-help">{draft.placement==='hero'?'Recommended: 3:1 (for example 1800 × 600 px). Keep important content centred for mobile.':draft.placement==='popup'?'Recommended: square 1:1 (for example 1000 × 1000 px).':'Recommended: wide 3:1 artwork; leave room for text.'}</p>
        {/* The uploader takes a clip as well as a picture: a hero slide renders a
            silent looping video when the file is one. */}
        {canManage
-        ? <AdminImageField label="Image or video" folder="banners" allowVideo value={draft.image_url} onChange={url=>setDraft({...draft,image_url:url})}/>
+        ? <AdminImageField label={draft.placement==='hero'?'Image or video':'Image'} folder="banners" allowVideo={draft.placement==='hero'} value={draft.image_url} onChange={url=>setDraft({...draft,image_url:url})}/>
         : draft.image_url
          ? <img src={draft.image_url} alt={draft.title} style={{maxWidth:'100%',borderRadius:8}}/>
          : <p className="ystore-help">No artwork</p>}
@@ -227,6 +229,7 @@ export function AdminStorefrontManager({api,canManage=true}:{api:Api;canManage?:
          <option value="offer">Offer strip (above the hero)</option>
          <option value="hero">Hero carousel</option>
          <option value="promo">Promotional strip</option>
+         <option value="popup">Festival popup</option>
         </select>
        </label>}
        {draft.placement==='promo'&&<label>Position on the homepage

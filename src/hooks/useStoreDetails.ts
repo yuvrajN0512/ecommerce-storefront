@@ -1,9 +1,9 @@
 import {useEffect,useState} from 'react';
-import {publicGet} from '../services/api';
+import {apiGet,publicGet,PUBLIC_STAMP_KEY} from '../services/api';
 
 /** The parts of the footer the owner writes in the admin. */
 export type StoreDetails = {
- store_name:string; contact_email:string; contact_phone:string; gst_number:string;
+ store_name:string; favicon_url:string; contact_email:string; contact_phone:string; gst_number:string;
  /** The chat button's number and opening line. Blank number hides the button. */
  whatsapp_number:string; whatsapp_message:string;
  /** A map link for the address. Blank leaves the address as plain text. */
@@ -21,7 +21,9 @@ export function useStoreDetails():StoreDetails|null{
  useEffect(()=>{
   let live=true;
   publicGet<StoreDetails>('policies/').then(row=>{if(live)setDetails(row)}).catch(()=>{/* the fallbacks stand */});
-  return()=>{live=false};
+  const refresh=(event:StorageEvent)=>{if(event.key===PUBLIC_STAMP_KEY)void apiGet<StoreDetails>('policies/').then(row=>{if(live)setDetails(row)}).catch(()=>{})};
+  window.addEventListener('storage',refresh);
+  return()=>{live=false;window.removeEventListener('storage',refresh)};
  },[]);
  return details;
 }

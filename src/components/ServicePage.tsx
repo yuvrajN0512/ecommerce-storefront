@@ -21,11 +21,10 @@ export function ServicePage() {
  // support line are answered by different people on different numbers, so a
  // page that names its own contact must not be overwritten by the store-wide
  // one; a page that names none falls back rather than printing nothing.
- const email = page?.contact_email || details?.contact_email || '3devolution.in@gmail.com';
+ const email = page?.contact_email || details?.contact_email || '';
  const phone = page?.contact_phone || details?.contact_phone || '';
  const mapUrl = page?.contact_map_url || details?.map_url || '';
- const address = page?.contact_address || details?.store_address
-  || ['11L Saint Thomas Road, Palayamkottai,', 'Tirunelveli, Tamil Nadu 627002, India'].join('\n');
+ const address = page?.contact_address || details?.store_address || '';
  // Drawn the same whether the row is a link or not, so the two branches below
  // cannot drift apart.
  const addressLines = address.split(/\r?\n/).map((line, index) =>
@@ -96,23 +95,23 @@ export function ServicePage() {
        component, so a page left blank still closes the way it always did. */}
    <section className="service-contact">
     <div className="service-contact-copy">
-     <h2>{page.contact_heading || 'Talk to us'}</h2>
-     <p>{page.contact_body || 'Send the details and we will reply with what it costs and how long it takes.'}</p>
+     <h2>{page.contact_heading}</h2>
+     <p>{page.contact_body}</p>
     </div>
     <ul className="service-contact-list">
-     <li>
+     {email && <li>
       <a href={`mailto:${email}`}>
        <span className="service-contact-mark"><EnvelopeSimple size={19}/></span>
        <span className="service-contact-text"><small>Email</small><strong>{email}</strong></span>
       </a>
-     </li>
+     </li>}
      {phone && <li>
       <a href={`tel:${phone.replace(/[^+\d]/g, '')}`}>
        <span className="service-contact-mark"><Phone size={19}/></span>
        <span className="service-contact-text"><small>Phone</small><strong>{phone}</strong></span>
       </a>
      </li>}
-     <li>
+     {address && <li>
       {/* A map link when one is set, so "Visit" is something a phone can act
           on; plain text when it is not, rather than a link to nowhere. */}
       {mapUrl
@@ -129,7 +128,7 @@ export function ServicePage() {
            <address>{addressLines}</address>
           </span>
          </div>}
-     </li>
+     </li>}
     </ul>
    </section>
 

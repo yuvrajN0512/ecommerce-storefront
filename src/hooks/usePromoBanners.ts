@@ -1,3 +1,4 @@
+import {PUBLIC_STAMP_KEY} from '../services/api';
 import {useEffect,useState} from 'react';
 import type {Banner} from '../types/catalog';
 import {getBanners} from '../services/banners';
@@ -12,7 +13,9 @@ export function usePromoBanners():Banner[]{
   getBanners('promo',controller.signal)
    .then(rows=>{if(!controller.signal.aborted)setPromos(rows)})
    .catch(()=>{/* nothing published, or the API is down: the slots stay closed */});
-  return()=>controller.abort();
+  const refresh=(event:StorageEvent)=>{if(event.key===PUBLIC_STAMP_KEY)void getBanners('promo').then(rows=>{if(!controller.signal.aborted)setPromos(rows)}).catch(()=>{})};
+  window.addEventListener('storage',refresh);
+  return()=>{controller.abort();window.removeEventListener('storage',refresh)};
  },[]);
  return promos;
 }

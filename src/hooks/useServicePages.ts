@@ -1,5 +1,5 @@
 import {useEffect,useState} from 'react';
-import {publicGet} from '../services/api';
+import {apiGet,publicGet,PUBLIC_STAMP_KEY} from '../services/api';
 
 export type ServiceBlock={heading:string;body:string;points:string[];image:string;alt:string};
 export type ServiceNote={heading:string;body:string};
@@ -44,7 +44,9 @@ export function useServicePages():{pages:ServicePageData[];ready:boolean}{
    // The menu falls back to its static entries and the page says it is missing,
    // which is the truth available: the server did not answer.
    .catch(()=>{if(live)setState({pages:[],ready:true})});
-  return()=>{live=false};
+  const refresh=(event:StorageEvent)=>{if(event.key===PUBLIC_STAMP_KEY)void apiGet<ServicePageData[]>('pages/').then(rows=>{if(live)setState({pages:rows,ready:true})}).catch(()=>{})};
+  window.addEventListener('storage',refresh);
+  return()=>{live=false;window.removeEventListener('storage',refresh)};
  },[]);
  return state;
 }

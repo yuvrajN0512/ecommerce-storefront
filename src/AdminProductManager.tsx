@@ -38,18 +38,31 @@ export function ProductManager({api}:{api:Api}){
  // opens on the product rather than on fifteen empty fields.
  const [variantOpen,setVariantOpen]=useState(false);
  const [busy,setBusy]=useState(false),[error,setError]=useState(''),[notice,setNotice]=useState('');
- const categoryOptions=[{value:'',label:'Choose category'},...categories.filter(item=>item.parent===null).sort((a,b)=>a.name.localeCompare(b.name)).flatMap(parent=>[
-  {value:String(parent.id),label:parent.name},
-  ...categories.filter(item=>item.parent===parent.id).sort((a,b)=>a.name.localeCompare(b.name)).map(child=>({value:String(child.id),label:child.name,depth:1})),
- ])];
- const selectedCategory=categories.find(item=>item.parent===form.category_ref&&item.brand_filter&&item.brand_filter.toLowerCase()===form.brand.toLowerCase());
+ const categoryRoot=(item:Category):Category=>{
+  let current=item;
+  const seen=new Set<number>();
+  while(current.brand_filter&&current.parent!==null&&!seen.has(current.id)){
+   seen.add(current.id);
+   const parent=categories.find(candidate=>candidate.id===current.parent);
+   if(!parent)break;
+   current=parent;
+  }
+  return current;
+ };
+ const categoryTree=(parent:number|null,depth=0,seen=new Set<number>()):{value:string;label:string;depth?:number}[]=>
+  categories.filter(item=>item.parent===parent&&!seen.has(item.id)).sort((a,b)=>a.name.localeCompare(b.name)).flatMap(item=>[
+   {value:String(item.id),label:depth>1?`${categories.find(candidate=>candidate.id===item.parent)?.name} → ${item.name}`:item.name,depth},
+   ...categoryTree(item.id,depth+1,new Set([...seen,item.id])),
+  ]);
+ const categoryOptions=[{value:'',label:'Choose category'},...categoryTree(null)];
+ const selectedCategory=categories.find(item=>item.brand_filter&&categoryRoot(item).id===form.category_ref&&item.brand_filter.toLowerCase()===form.brand.toLowerCase());
  function chooseCategory(value:string){
   const chosen=categories.find(item=>item.id===Number(value));
   if(!chosen){setForm(previous=>({...previous,category_ref:null,category:''}));return}
-  const parent=chosen.parent!==null?categories.find(item=>item.id===chosen.parent):undefined;
+  const root=categoryRoot(chosen);
   const brand=chosen.brand_filter.trim();
   const brandRecord=brand?brands.find(item=>item.name.toLowerCase()===brand.toLowerCase()):undefined;
-  setForm(previous=>({...previous,category_ref:brand&&parent?parent.id:chosen.id,category:brand&&parent?parent.name:chosen.name,
+  setForm(previous=>({...previous,category_ref:root.id,category:root.name,
    ...(brand?{brand,brand_ref:brandRecord?.id??null}:{})}));
  }
  useEffect(()=>{let active=true;async function loadCategories(){try{const items:Category[]=[];for(let page=1;page<=100;page++){const data=await api<Page<Category>>(`categories/?page=${page}`);items.push(...data.results);if(!data.next)break}if(active)setCategories(items)}catch(e){if(active)setError((e as Error).message)}}void loadCategories();return()=>{active=false}},[api]);

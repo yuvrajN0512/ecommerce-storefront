@@ -1,3 +1,4 @@
+import {PUBLIC_STAMP_KEY} from '../services/api';
 import {useEffect,useLayoutEffect,useMemo,useRef,useState} from 'react';
 import {Link} from 'react-router-dom';
 import {Pause,Play} from '@phosphor-icons/react';
@@ -59,7 +60,9 @@ export function OfferStrip(){
   getBanners('offer',controller.signal)
    .then(rows=>{if(!controller.signal.aborted)setOffers(rows)})
    .catch(()=>{/* no strip rather than an error where an offer would be */});
-  return()=>controller.abort();
+  const refresh=(event:StorageEvent)=>{if(event.key===PUBLIC_STAMP_KEY)void getBanners('offer').then(rows=>{if(!controller.signal.aborted)setOffers(rows)}).catch(()=>{})};
+  window.addEventListener('storage',refresh);
+  return()=>{controller.abort();window.removeEventListener('storage',refresh)};
  },[]);
 
  // Fill at least one viewport before the loop restarts. A single short offer

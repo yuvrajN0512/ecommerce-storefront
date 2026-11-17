@@ -1,3 +1,4 @@
+import {PUBLIC_STAMP_KEY} from '../services/api';
 import {useCallback,useEffect,useRef,useState} from 'react';
 import {Link} from 'react-router-dom';
 import {CaretLeft,CaretRight} from '@phosphor-icons/react';
@@ -8,7 +9,7 @@ const ROTATE_MS=6500;
 const VIDEO=/\.(mp4|webm|mov|m4v)(\?|$)/i;
 
 /** Until a banner is published the strip holds a quiet branded panel, never marketing copy. */
-const FALLBACK:Banner[]=[{eyebrow:'',title:'',subtitle:'',button_label:'',placement:'hero',section:'',image:'',link_url:'/shop'}];
+const FALLBACK:Banner[]=[];
 
 /** Router links for store paths, plain anchors for anything off-site. */
 function SlideLink({to,className,children}:{to:string;className?:string;children:React.ReactNode}){
@@ -19,7 +20,7 @@ function SlideLink({to,className,children}:{to:string;className?:string;children
 
 /** The artwork is the whole slide: a looping silent video, an image, or the brand panel. */
 function SlideMedia({slide,eager}:{slide:Banner;eager:boolean}){
- if(!slide.image)return <span className="banner-mark"><img src="/3d-evolution-logo.png" alt="3D Evolution" width="830" height="252"/></span>;
+ if(!slide.image)return null;
  if(VIDEO.test(slide.image))return <video src={slide.image} autoPlay muted loop playsInline preload={eager?'auto':'none'}/>;
  return <img src={slide.image} alt={slide.title||''} loading={eager?'eager':'lazy'} decoding="async"/>;
 }
@@ -33,9 +34,11 @@ export function HeroBanner(){
  useEffect(()=>{
   const controller=new AbortController();
   getBanners('hero',controller.signal)
-   .then(rows=>{if(!controller.signal.aborted&&rows.length)setSlides(rows)})
+   .then(rows=>{if(!controller.signal.aborted)setSlides(rows)})
    .catch(()=>{/* the brand panel stays on screen */});
-  return()=>controller.abort();
+  const refresh=(event:StorageEvent)=>{if(event.key===PUBLIC_STAMP_KEY)void getBanners('hero').then(rows=>{if(!controller.signal.aborted)setSlides(rows)}).catch(()=>{})};
+  window.addEventListener('storage',refresh);
+  return()=>{controller.abort();window.removeEventListener('storage',refresh)};
  },[]);
 
  const goTo=useCallback((next:number)=>{
@@ -59,6 +62,7 @@ export function HeroBanner(){
   setIndex(Math.max(0,Math.min(slides.length-1,Math.round(track.scrollLeft/track.clientWidth))));
  }
 
+ if(!slides.length)return null;
  return <section
   className="hero-banner"
   aria-roledescription="carousel"

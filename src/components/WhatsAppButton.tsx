@@ -19,5 +19,6 @@ export function WhatsAppButton(){
  return <a className="wa-button" href={href} target="_blank" rel="noreferrer"
            aria-label="Chat with us on WhatsApp">
   <WhatsappLogo size={30} weight="fill"/>
+  <span>Talk to us</span>
  </a>;
 }

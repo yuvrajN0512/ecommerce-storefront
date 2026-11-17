@@ -1067,6 +1067,12 @@ html,body{background:#fff}
 .page-hero-text .eyebrow{color:#ffb9a6;margin-bottom:8px}
 .page-hero-text h1{color:#fff;margin:0 0 8px;font-size:clamp(28px,5vw,40px)}
 .page-hero-text p{margin:0;max-width:46ch;font-size:clamp(14px,1.6vw,17px);line-height:1.55;color:#f0f0f0}
+.page-hero.no-picture,.page-hero.short.no-picture{min-height:0;background:transparent;border-radius:0;display:block}
+.page-hero.no-picture::after{display:none}
+.page-hero.no-picture .page-hero-text,.page-hero.short.no-picture .page-hero-text{position:static;padding:12px 0}
+.page-hero.no-picture .page-hero-text h1{color:var(--ink)}
+.page-hero.no-picture .page-hero-text p{color:var(--ink)}
+.page-hero.no-picture .page-hero-text .eyebrow{color:var(--accent,#c3330f)}
 /* A page whose subject is the form below it wants a band, not a picture to
    stop and look at: the policy pages, sign-in, 404 and the order tracker.
 

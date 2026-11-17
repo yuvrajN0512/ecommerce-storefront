@@ -99,7 +99,7 @@ const nav:NavItem[]=[
  ]},
  {key:'coupons',label:'Discounts',Icon:Ticket,need:'discounts.manage'},
  {key:'shipping_rates',label:'Shipping and delivery',Icon:Truck,need:'shipping.rates'},
- {key:'location',label:'Location',Icon:Storefront,need:'settings.manage'},
+ {key:'location',label:'Location',Icon:Storefront,need:'shipping.rates'},
  {key:'settings',label:'Settings',Icon:Gear,need:'settings.manage'},
 ];
 const flatNav:NavItem[]=nav.flatMap(item=>[item,...(item.children||[])]);

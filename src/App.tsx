@@ -1,3 +1,5 @@
+import {locationAddress,useLocations} from './hooks/useLocations';
+import {FestivalPopup} from './components/FestivalPopup';
 import {useCallback,useEffect,useMemo,useState} from 'react';
 import {Link,Route,Routes,useLocation,useNavigate,useParams,useSearchParams} from 'react-router-dom';
 import {usePageTitle} from './hooks/usePageTitle';
@@ -311,10 +313,11 @@ function Footer(){
  // Written in the admin under Settings → Store details. The fallbacks are the
  // words that used to be in this template, so the footer never renders empty.
  const details=useStoreDetails();
- const tagline=details?.footer_tagline||'Printers, filament, resin and the tools around them.\nA unit of Wyngroups.';
- const address=details?.store_address||'11L Saint Thomas Road, Palayamkottai,\nTirunelveli, Tamil Nadu 627002, India';
- const payment=details?.footer_payment_note||'UPI, card and net banking via Razorpay.\nPay later by bank transfer or UPI.';
- const email=details?.contact_email||'3devolution.in@gmail.com';
+ const tagline=details?.footer_tagline||'';
+ const locations=useLocations();
+ 
+ const payment=details?.footer_payment_note||'';
+
  const lines=(text:string)=>text.split('\n').map((line,index)=><span key={index}>{index>0&&<br/>}{line}</span>);
  return <footer className="site-footer">
   <div className="footer-inner">
@@ -323,11 +326,9 @@ function Footer(){
     <p>{lines(tagline)}</p>
    </div>
    <div className="footer-note">
-    <h3>Contact</h3>
-    <Link to="/location">Location</Link>
-    <a href={`mailto:${email}`}>{email}</a>
-    {details?.contact_phone&&<a href={`tel:${details.contact_phone.replace(/\s/g,'')}`}>{details.contact_phone}</a>}
-    <address>{lines(address)}</address>
+    <h3><Link to="/location">Location</Link></h3>
+    {details?.store_address&&<div><address>{lines(details.store_address)}</address>{details.contact_phone&&<a href={`tel:${details.contact_phone.replace(/[^+\d]/g,'')}`}>{details.contact_phone}</a>}{details.contact_email&&<a href={`mailto:${details.contact_email}`}>{details.contact_email}</a>}</div>}
+    {locations.map(location=><div key={location.id}><strong>{location.name}</strong>{locationAddress(location)&&<address>{locationAddress(location)}</address>}{location.contact_phone&&<a href={`tel:${location.contact_phone.replace(/[^+\d]/g,'')}`}>{location.contact_phone}</a>}{location.contact_email&&<a href={`mailto:${location.contact_email}`}>{location.contact_email}</a>}</div>)}
     <p>{lines(payment)}</p>
    </div>
   </div>
@@ -828,6 +829,7 @@ export default function App(){
   <AddToBagProvider value={add}>
   <a className="skip-link" href="#content">Skip to content</a>
   <ScrollReset/>
+  {pathname!=='/signin'&&<FestivalPopup/>}
   {pathname!=='/signin'&&<OfferStrip/>}
   <Header count={validBag.reduce((total,line)=>total+line.quantity,0)} products={products}/>
   <div id="content">

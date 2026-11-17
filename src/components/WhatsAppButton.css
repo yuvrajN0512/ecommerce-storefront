@@ -2,13 +2,11 @@
    WhatsApp's own green rather than the store's red: the mark is recognised by
    its colour, and recolouring it to match the site makes it read as a generic
    chat bubble instead of the thing people already trust. */
-/* The mark alone, at every width. A label beside it would be a second thing to
-   read in a corner that is already asking for attention; the logo is the one
-   piece of chrome on this page nobody needs told what it does. */
 .wa-button{
  position:fixed;right:18px;bottom:18px;z-index:9;
- display:grid;place-items:center;
- width:54px;height:54px;border-radius:50%;
+ display:flex;align-items:center;justify-content:center;gap:8px;
+ min-height:54px;padding:0 18px 0 14px;border-radius:999px;
+ font-size:14px;font-weight:700;text-decoration:none;white-space:nowrap;
  background:#25d366;color:#fff;
  box-shadow:0 8px 24px rgba(16,16,16,.22);
  transition:transform .18s cubic-bezier(.22,.61,.36,1),box-shadow .18s}
@@ -19,7 +17,7 @@
 
 @media(max-width:640px){
  /* Lifted clear of the toast, which also sits at the bottom of the viewport. */
- .wa-button{right:14px;bottom:76px;width:52px;height:52px}
+ .wa-button{right:14px;bottom:76px;min-height:52px}
 }
 
 @media(prefers-reduced-motion:reduce){

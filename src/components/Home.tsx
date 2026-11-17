@@ -10,7 +10,7 @@ import {useCategories} from '../hooks/useCategories';
 import {useFaqs} from '../hooks/useFaqs';
 import {useStoreDetails} from '../hooks/useStoreDetails';
 import {categoryProducts} from '../services/categories';
-import {CATEGORY_IMAGES,CATEGORY_TINTS} from '../catalogue';
+import {CATEGORY_TINTS} from '../catalogue';
 import {SHELVES} from '../shelves';
 import {useBrands} from '../hooks/useBrands';
 import {isBrand,type Brand} from '../services/brands';
@@ -64,8 +64,7 @@ export function Home({products}:{products:Product[]}){
   *  a local override, then a photograph of something in the category. */
  const categoryTiles=useMemo(()=>categories.filter(category=>category.parent===null).map(category=>{
   const inRange=categoryProducts(category,products);
-  const image=category.image_url||CATEGORY_IMAGES[category.name]
-   ||(inRange.find(item=>item.in_stock&&item.image)||inRange[0])?.image||'';
+  const image=category.image_url||'';
   return {name:category.name,slug:category.slug,count:inRange.length,image};
  }),[categories,products]);
 
