@@ -459,7 +459,7 @@ The storefront carries the shop's own logo, copied to `public/3d-evolution-logo.
 
 The palette is taken from that logo rather than invented: `--red` #f0431e is the mark's own colour, used for fills and the hero call to action. Link and small text use `--accent` #c3330f, which reaches 5.5:1 on white where the logo red manages only 3.8:1 and would fail. Black is #0b0b0b. Nothing else carries colour.
 
-Contact details are the ones the shop publishes in its privacy policy: 3devolution.in@gmail.com and 11L Saint Thomas Road, Palayamkottai, Tirunelveli, Tamil Nadu 627002. The shop publishes no phone number, so the footer does not invent one. Footer credits match theirs: a privacy policy link, "A unit of Wyngroups", and "Designed and developed by Wynstack".
+Contact details are the ones the shop publishes in its privacy policy: 3devolution.in@gmail.com and 11L Saint Thomas Road, Palayamkottai, Tirunelveli, Tamil Nadu 627002. The shop publishes no phone number, so the footer does not invent one. Footer credits match theirs: a privacy policy link and "A unit of Wyngroups". The "Designed and developed by Wynstack" credit was removed at the owner's request.
 
 `styles.css` styles the bare `footer` element as a four-column grid and `img` as `max-width:100%`; both had to be reset in `storefront.css` for this footer and logo. Expect more of these — check for a matching older rule before adding CSS.
 

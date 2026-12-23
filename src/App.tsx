@@ -335,7 +335,6 @@ function Footer(){
   <div className="footer-base">
    <small>© {new Date().getFullYear()}, {STORE}</small>
    <small><Link to="/policies/privacy-policy">Privacy policy</Link> · <Link to="/policies/terms">Terms</Link> · <Link to="/policies/shipping">Shipping</Link> · <Link to="/policies/returns">Returns</Link></small>
-   <small>Designed and developed by <a href="https://wynstack.com" target="_blank" rel="noreferrer">Wynstack</a></small>
   </div>
  </footer>;
 }
